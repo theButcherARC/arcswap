@@ -3,14 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Playfair_Display } from "next/font/google";
 
-// Exploded view of a batch (landing only, after the hero batch card).
-// As the section travels through the viewport the batch card separates
-// into the five parts a sender checks. Progress is driven by scroll
-// position (the HeroScroll pattern: scroll listener + rAF + a CSS
-// variable), never by observers, and the render applies the sample's
-// cubic ease. Under prefers-reduced-motion the batch renders fully
-// opened and nothing is scroll-driven. The payslip serif follows the
-// PayslipReceipt pattern. All geometry lives in globals.css (.ba-*).
 const serifDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-payslip-serif",
@@ -170,7 +162,10 @@ export default function BatchAnatomy() {
               </p>
             </div>
 
-            <div className="ba-stage relative mx-auto mt-6 w-full max-w-5xl flex-1 sm:mt-8" style={{ minHeight: 400 }}>
+            <div
+              className="ba-stage relative mx-auto mt-6 w-full max-w-5xl flex-1 sm:mt-8"
+              style={{ minHeight: 400 }}
+            >
               <span className="mono-label absolute left-1 top-1 z-[5]">
                 FIG · Anatomy of a batch
               </span>
@@ -182,11 +177,11 @@ export default function BatchAnatomy() {
                 aria-hidden="true"
               >
                 {[
-                  [50, 50, 17, 31],
-                  [50, 50, 83, 31],
-                  [50, 50, 83, 70],
-                  [50, 50, 17, 70],
-                  [50, 50, 50, 84],
+                  [50, 50, 18, 24],
+                  [50, 50, 82, 24],
+                  [50, 50, 82, 76],
+                  [50, 50, 18, 76],
+                  [50, 50, 50, 88],
                 ].map(([x1, y1, x2, y2]) => (
                   <line
                     key={`${x2}-${y2}`}
@@ -197,7 +192,7 @@ export default function BatchAnatomy() {
                     stroke="var(--accent)"
                     strokeWidth="0.35"
                     strokeDasharray="1.4 1.2"
-                    style={{ opacity: "calc(var(--ep, 0) * 0.85)" }}
+                    style={{ opacity: `calc(var(--ep, 0) * 0.85)` }}
                   />
                 ))}
               </svg>
@@ -257,10 +252,7 @@ export default function BatchAnatomy() {
                 <div className="mono-label">Payslip · Receipt</div>
                 <div
                   className="mt-1 text-[22px] font-bold"
-                  style={{
-                    fontFamily:
-                      "var(--font-payslip-serif), Georgia, serif",
-                  }}
+                  style={{ fontFamily: "var(--font-payslip-serif), Georgia, serif" }}
                 >
                   $1,250.00
                 </div>
@@ -307,7 +299,7 @@ export default function BatchAnatomy() {
                 </div>
               ))}
 
-              <span className="mono-label absolute bottom-1 left-1 z-[5] whitespace-nowrap max-[640px]:bottom-auto max-[640px]:left-auto max-[640px]:right-1 max-[640px]:top-1">
+              <span className="mono-label absolute bottom-1 left-1 z-[5] whitespace-nowrap max-[640px]:bottom-auto max-[640px]:left-auto max-[640px]:right-1 max-[640px]:top-8">
                 Scroll · the batch opens
               </span>
             </div>
