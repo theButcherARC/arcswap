@@ -31,6 +31,7 @@
 ### Contracts
 - **USDC** and **EURC** are Circle stablecoins pre-existing on Arc Testnet. Both have 6 decimals.
 - **VibeFlowBatchPay** (0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B), built with Arc Studio, is our own batch contract on Arc Mainnet: one disperse call settles a whole payment run in a single transaction.
+- **VibeIDRegistry** (0xbA5aB20EAe268b6fe2B00260ff2F1c5eEE845De8), built with Arc Studio, is our own handle registry on Arc Mainnet: a wallet registers one handle and the registry resolves it back to the address.
 - **Memos** are emitted by the BatchPay contract itself with every payment; there is no separate memo contract. (The v1 path used Multicall3From + a Memo contract; retired.)
 
 ### Services
@@ -67,6 +68,7 @@ Update `src/constants/chains.ts` once confirmed.
 | Contract | Address | Purpose | Status |
 |----------|---------|---------|--------|
 | VibeFlowBatchPay | `0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B` | Batch payments with per-payment memos, Arc Mainnet. Built with Arc Studio | ✅ Live |
+| VibeIDRegistry | `0xbA5aB20EAe268b6fe2B00260ff2F1c5eEE845De8` | Onchain handle registry for VibeFlow identities, Arc Mainnet. Built with Arc Studio | ✅ Live |
 
 ---
 
