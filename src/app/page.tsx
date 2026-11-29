@@ -652,6 +652,14 @@ export default function VibeFlowLanding() {
                 VibeFlowBatchPay 0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B
               </a>
               <a
+                href="https://explorer.arc.io/address/0xbA5aB20EAe268b6fe2B00260ff2F1c5eEE845De8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-sweep break-all font-mono text-[0.6875rem] text-[var(--fg-faint)] transition-colors hover:text-[var(--data)]"
+              >
+                VibeIDRegistry 0xbA5aB20EAe268b6fe2B00260ff2F1c5eEE845De8
+              </a>
+              <a
                 href="https://explorer.arc.io/tx/0xb252f440e632a2a34c69de604b4b947ecee80362ccb3d720221f662f711a480c"
                 target="_blank"
                 rel="noopener noreferrer"

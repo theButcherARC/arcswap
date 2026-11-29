@@ -59,6 +59,7 @@ It is built around three ideas:
 | Contract | Address | Purpose |
 |---|---|---|
 | **VibeFlowBatchPay** | `0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B` | Our own batch contract: settles a whole payment run in one tx, emits a memo with every payment, collects the protocol fee. Built with Arc Studio |
+| **VibeIDRegistry** | `0xbA5aB20EAe268b6fe2B00260ff2F1c5eEE845De8` | Our own handle registry: one onchain handle per wallet, resolved back to its address for pay-by-name. Built with Arc Studio |
 | **USDC** | `0x3600000000000000000000000000000000000000` | Circle USD stablecoin (Arc native precompile) |
 | **EURC** | `0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a` | Circle EUR stablecoin on Arc |
 
