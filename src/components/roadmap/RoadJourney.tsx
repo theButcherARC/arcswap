@@ -11,8 +11,10 @@ type Item = {
 
 const ITEMS: Item[] = [
   { phase: "Live", color: "var(--success)", title: "BatchPay on mainnet", body: "The batch contract built in Arc Studio, tested for 1,000 recipients, is live on Arc mainnet and the app runs on it. A demo batch has settled through it onchain." },
-  { phase: "Next", color: "var(--accent)", title: "VibeID Registry on mainnet", body: "The identity registry built in Arc Studio, already live on testnet, deploys to mainnet." },
+  { phase: "Live", color: "var(--success)", title: "VibeID Registry on mainnet", body: "The identity registry built in Arc Studio is live on Arc mainnet. Your handle is your identity and your payment address." },
   { phase: "The wallet era", color: "var(--fg-muted)", title: "VibeWallet", body: "A wallet inside the app, created the moment you join with X. No seed phrase to lose, gas handled for you." },
+  { phase: "The wallet era", color: "var(--fg-muted)", title: "Vibe Circle", body: "Private savings circles for people you trust: committees and group goals, invite only by VibeID, with the rules locked at creation." },
+  { phase: "Coming Soon", color: "var(--fg-faint)", title: "VibeGive", body: "Public giving pools where anyone can support a person or a cause, voluntarily. Coming after Vibe Circle." },
   { phase: "The wallet era", color: "var(--fg-muted)", title: "Pay-in pages and invoice links", body: "Send anyone a link and get paid, whether they hold crypto or not. Built for freelancers first." },
   { phase: "The wallet era", color: "var(--fg-muted)", title: "Earn escrow, live", body: "Bounties with the budget locked in escrow you can verify on the explorer. Approval pays out instantly in USDC." },
   { phase: "Automation", color: "var(--fg-muted)", title: "Scheduled payments, automated", body: "Set a payment once with limits and an expiry you control. It executes on its own, and you can revoke it any time." },
@@ -27,7 +29,7 @@ const ITEMS: Item[] = [
   { phase: "Last", color: "var(--fg-faint)", title: "VibeMarket", body: "The marketplace comes last: buy and sell services and digital goods, settled in USDC on Arc." },
 ];
 
-const H = 3970;
+const H = 4470;
 const Y0 = 90;
 const STEP = 250;
 const stopY = (i: number) => Y0 + i * STEP;
@@ -40,7 +42,7 @@ const ROAD_D = (() => {
   }
   const lx = stopX(ITEMS.length - 1);
   const ly = stopY(ITEMS.length - 1);
-  d += ` C ${lx} ${ly + 125}, 500 ${ly + 95}, 500 3810`;
+  d += ` C ${lx} ${ly + 125}, 500 ${ly + 95}, 500 4310`;
   return d;
 })();
 
@@ -124,7 +126,7 @@ export default function RoadJourney() {
               className="road-dash-anim"
             />
           </g>
-          <polygon points="500,3876 476,3816 524,3816" fill="var(--fg)" />
+          <polygon points="500,4376 476,4316 524,4316" fill="var(--fg)" />
         </svg>
 
         {ITEMS.map((item, i) => {
