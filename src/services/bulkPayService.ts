@@ -1,20 +1,38 @@
 import { parseUnits, type Address } from "viem";
 import type { BulkPayParams } from "@/types/bulkPay";
 import type { Token } from "@/types/token";
+import { arc, arcTestnet } from "@/constants/chains";
 
 /* --------------------------------------------------------------- */
-/*  BatchPay v2 (Arc mainnet)                                       */
+/*  BatchPay v2                                                     */
 /*                                                                  */
 /*  VibeFlowBatchPay, built in Arc Studio and deployed to Arc       */
-/*  mainnet. disperse() pulls exactly total + fee from the sender   */
-/*  (the sender approves this contract first) and pays every        */
-/*  recipient atomically inside one call: if any transfer fails,    */
-/*  the whole call reverts. The contract caps a call at 1000        */
-/*  recipients; the app sends in chunks of 250.                     */
+/*  mainnet and Arc testnet. disperse() pulls exactly total + fee   */
+/*  from the sender (the sender approves this contract first) and   */
+/*  pays every recipient atomically inside one call: if any         */
+/*  transfer fails, the whole call reverts. The contract caps a     */
+/*  call at 1000 recipients; the app sends in chunks of 250.        */
 /* --------------------------------------------------------------- */
 
-export const BATCHPAY_V2_ADDRESS: Address =
-  "0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B";
+/**
+ * BatchPay v2 deployment per chain. The two deployments live at
+ * different addresses, so every call site must resolve the address
+ * for the chain it is sending on: the mainnet address has no code
+ * on testnet, and a disperse() call to it there succeeds silently
+ * without moving any funds.
+ */
+const BATCHPAY_V2_ADDRESSES: Record<number, Address> = {
+  [arc.id]: "0x85D9d1754f3Fff8d9757DEADcD701614199F7A2B",
+  [arcTestnet.id]: "0x6a8830145b5e544d3561d874a76f6395d286bfa9",
+};
+
+/**
+ * Resolve the BatchPay v2 address for a chain. Unknown chains fall
+ * back to the mainnet deployment, matching the previous behaviour.
+ */
+export function getBatchPayV2Address(chainId: number): Address {
+  return BATCHPAY_V2_ADDRESSES[chainId] ?? (BATCHPAY_V2_ADDRESSES[arc.id] as Address);
+}
 
 /**
  * Protocol fee recipient for BatchPay v2.
