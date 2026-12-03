@@ -12,7 +12,7 @@ import {
   getTotalAmount,
   computeProtocolFee,
   chunkList,
-  BATCHPAY_V2_ADDRESS,
+  getBatchPayV2Address,
   BATCHPAY_V2_ABI,
   BATCHPAY_FEE_RECIPIENT,
   BATCHPAY_CHUNK_SIZE,
@@ -98,6 +98,10 @@ export function useBulkPay() {
         setResult(null);
         setBulkStatus("preparing");
 
+        // The BatchPay v2 deployment differs per chain; resolve the one
+        // for the chain this session is pinned to before any approval,
+        // simulation, send or reconciliation step uses it.
+        const batchPayAddress = getBatchPayV2Address(targetChainId);
         const instructions = buildTransfers(params);
         const totalRaw = getTotalAmount(instructions);
         const feeRaw = computeProtocolFee(totalRaw, params.token.decimals);
@@ -125,7 +129,7 @@ export function useBulkPay() {
           address: tokenAddress,
           abi: erc20Abi,
           functionName: "allowance",
-          args: [address, BATCHPAY_V2_ADDRESS],
+          args: [address, batchPayAddress],
         });
         if (allowance < grandTotal) {
           setBulkStatus("approving");
@@ -134,7 +138,7 @@ export function useBulkPay() {
             address: tokenAddress,
             abi: erc20Abi,
             functionName: "approve",
-            args: [BATCHPAY_V2_ADDRESS, grandTotal],
+            args: [batchPayAddress, grandTotal],
           });
           const approveReceipt = await publicClient.waitForTransactionReceipt({
             hash: approveHash,
@@ -168,7 +172,7 @@ export function useBulkPay() {
           setBulkStatus("preparing");
           await publicClient.simulateContract({
             account: address,
-            address: BATCHPAY_V2_ADDRESS,
+            address: batchPayAddress,
             abi: BATCHPAY_V2_ABI,
             functionName: "disperse",
             args: disperseArgs,
@@ -177,7 +181,7 @@ export function useBulkPay() {
           setBulkStatus("sending");
           const hash = await writeContractAsync({
             chainId: targetChainId,
-            address: BATCHPAY_V2_ADDRESS,
+            address: batchPayAddress,
             abi: BATCHPAY_V2_ABI,
             functionName: "disperse",
             args: disperseArgs,
@@ -215,7 +219,7 @@ export function useBulkPay() {
           sentChunks,
           expected,
           tokenAddress,
-          BATCHPAY_V2_ADDRESS,
+          batchPayAddress,
           BATCHPAY_FEE_RECIPIENT,
           feeRaw,
         );
