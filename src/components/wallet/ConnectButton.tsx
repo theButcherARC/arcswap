@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { useAccount, useDisconnect } from "wagmi";
+import { useConnectWallet, usePrivy, useWallets } from "@privy-io/react-auth";
+import { useSetActiveWallet } from "@privy-io/wagmi";
 import { Button } from "@/components/ui/Button";
 import { truncateAddress } from "@/utils/address";
 import { useArcNetwork } from "@/hooks/useArcNetwork";
@@ -15,8 +17,13 @@ const NO_WALLET_NOTE =
 
 export function ConnectButton() {
   const { address, isConnected } = useAccount();
-  const { connectors, connect, isPending } = useConnect();
   const { disconnect } = useDisconnect();
+  const { ready, authenticated, login } = usePrivy();
+  const { wallets } = useWallets();
+  const { connectWallet } = useConnectWallet({
+    onError: () => showNote(NO_WALLET_NOTE),
+  });
+  const { setActiveWallet } = useSetActiveWallet();
   const { isCorrectNetwork, isSwitching, switchToArc } = useArcNetwork();
   const [note, setNote] = useState<string | null>(null);
   const [noteClosing, setNoteClosing] = useState(false);
@@ -93,33 +100,29 @@ export function ConnectButton() {
     }
   };
 
-  // Try the configured MetaMask connector first, then fall back to any
-  // other injected wallet. Either way, a failed attempt must SAY something:
-  // a silent no-op reads as "the site is broken" to a first-time user.
+  // Connection runs through Privy (the wagmi config is the Privy
+  // bridge; it has no wagmi-native connectors). Three cases:
+  // - Not signed in to Privy: open the Privy login, which offers
+  //   external wallets (MetaMask first) alongside X and email. A wallet
+  //   connected there is synced into wagmi by the bridge.
+  // - Signed in with an embedded wallet: re-activate it in wagmi.
+  // - Signed in without an embedded wallet: open Privy's wallet
+  //   connect flow for an external wallet.
+  // Either way, a failed attempt must SAY something: a silent no-op
+  // reads as "the site is broken" to a first-time user.
   const handleConnect = () => {
     dismissNote();
-    const metaMaskConnector = connectors.find((c) => c.id === "metaMask");
-    const injectedConnector = connectors.find((c) => c.id === "injected");
-    const first = metaMaskConnector ?? injectedConnector ?? connectors[0];
-    if (!first) {
-      showNote(NO_WALLET_NOTE);
+    if (!ready) return;
+    if (!authenticated) {
+      login();
       return;
     }
-    connect(
-      { connector: first },
-      {
-        onError: () => {
-          if (injectedConnector && first !== injectedConnector) {
-            connect(
-              { connector: injectedConnector },
-              { onError: () => showNote(NO_WALLET_NOTE) },
-            );
-          } else {
-            showNote(NO_WALLET_NOTE);
-          }
-        },
-      },
-    );
+    const embedded = wallets.find((w) => w.walletClientType === "privy");
+    if (embedded) {
+      void setActiveWallet(embedded).catch(() => showNote(NO_WALLET_NOTE));
+      return;
+    }
+    connectWallet();
   };
 
   if (!isConnected) {
@@ -128,7 +131,7 @@ export function ConnectButton() {
         <Button
           variant="primary"
           size="sm"
-          isLoading={isPending}
+          isLoading={!ready}
           onClick={handleConnect}
         >
           Connect Wallet
