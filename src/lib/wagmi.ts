@@ -1,31 +1,26 @@
-import { createConfig, http } from "wagmi";
-import { injected, metaMask } from "wagmi/connectors";
-import { arc, arcTestnet } from "@/constants/chains";
+import { createConfig } from "@privy-io/wagmi";
+import { http } from "wagmi";
+import { arcForPrivy, arcTestnetForPrivy } from "./privy";
 
 /**
- * Wagmi configuration.
+ * Wagmi configuration, built on the Privy bridge (@privy-io/wagmi).
  *
- * Chains:     Arc Mainnet (5042, default), Arc Testnet (5042002)
- * RPC:        https://rpc.mainnet.arc.io / https://rpc.testnet.arc.io (public, no key needed)
- * Connectors: MetaMask first, generic injected wallet as fallback
+ * Chains: Arc Mainnet (5042, default), Arc Testnet (5042002), using the
+ * chain objects from src/constants/chains.ts with the Privy RPC
+ * override applied (see src/lib/privy.ts).
  *
- * WalletConnect can be added post-MVP by importing `walletConnect`
- * from wagmi/connectors and adding it to the connectors array.
+ * There are no wagmi-native connectors in this config, by design: the
+ * bridge strips them and instead syncs Privy wallets into wagmi state.
+ * External wallets (MetaMask first, any other injected wallet as
+ * fallback) connect through Privy's connect flow and appear here as
+ * the active connection; the Privy embedded wallet appears the same
+ * way. Every wagmi hook and action in the app reads this one config,
+ * so payment flows behave identically whichever wallet is active.
  */
 export const wagmiConfig = createConfig({
-  chains: [arc, arcTestnet],
-  connectors: [
-    metaMask(),
-    // Fallback: any other injected wallet (OKX, Rabby, Trust, Coinbase
-    // Wallet extension). Without this, a visitor whose wallet is not
-    // MetaMask clicks Connect and silently nothing happens.
-    injected(),
-  ],
+  chains: [arcForPrivy, arcTestnetForPrivy],
   transports: {
-    // RPCs are already hardcoded in the chain definitions.
-    // Pass undefined here so wagmi uses each chain's default transport.
-    [arc.id]: http(),
-    [arcTestnet.id]: http(),
+    [arcForPrivy.id]: http("https://rpc.mainnet.arc.io"),
+    [arcTestnetForPrivy.id]: http("https://rpc.testnet.arc.io"),
   },
-  ssr: true, // Required for Next.js App Router
 });
