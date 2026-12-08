@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import Link from "next/link";
 import { parseUnits, createPublicClient, http } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
@@ -549,7 +550,7 @@ export default function BulkPayForm() {
   /*  RENDER - single return, ternary for success state               */
   /* ================================================================ */
   return (
-    <div className="relative min-h-screen bg-[var(--bg)] pt-10 pb-16 px-4">
+    <div className="relative min-h-screen bg-[var(--bg)] pt-10 pb-28 px-4">
       {status === "success" ? (
         <BulkPaySuccess
           txHash={txHash || ""}
@@ -558,7 +559,7 @@ export default function BulkPayForm() {
           result={result}
         />
       ) : (
-        <div className="mx-auto max-w-3xl px-2 sm:px-4">
+        <div className="mx-auto max-w-3xl px-2 sm:px-4 lg:max-w-6xl">
           {/* ===================== SECTION 1: PAGE HEADER ===================== */}
           <div className="rule-tick mb-7 pt-5 sm:mb-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -612,10 +613,30 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
             </div>
           </div>
 
+          {/* Pay page nav tabs */}
+          <nav aria-label="Pay pages" className="mb-7 flex items-center gap-1 border-b border-[var(--line)]">
+            <span aria-current="page" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-[var(--accent)] text-[var(--fg)] bg-black/[0.03]">
+              Quick Pay
+            </span>
+            <Link href="/bulk-pay/ai" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]">
+              AI
+            </Link>
+            <Link href="/bulk-pay/upload" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]">
+              CSV Upload
+            </Link>
+          </nav>
+
           {/* Wallet requirement banner (shown until connected) */}
           {!isConnected ? (
-            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--accent-soft)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-[var(--fg-muted)]">
+            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--accent-soft)] px-4 py-3 sm:flex-row sm:items-center">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+                </svg>
+              </span>
+              <p className="flex-1 text-sm text-[var(--fg-muted)]">
                 <span className="font-semibold text-[var(--fg)]">Connect your wallet to send.</span>{" "}
                 MetaMask on Arc Mainnet is required before you can submit a batch.
               </p>
@@ -626,13 +647,25 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
           ) : null}
 
           <form onSubmit={handleSubmit}>
+            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
+            <div className="min-w-0">
             {/* ===================== SECTION 3: INPUT MODE TOGGLE ===================== */}
-            <div className="flex items-center justify-between mb-6 px-6">
-              <span className="mono-label">
-                Distribution Mode
-              </span>
+            <div className="flex flex-col gap-3 mb-6 px-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 6h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 18h16" />
+                    <circle cx="9" cy="6" r="2" />
+                    <circle cx="15" cy="12" r="2" />
+                    <circle cx="7" cy="18" r="2" />
+                  </svg>
+                </span>
+                <h3 className="mono-label">Distribution Mode</h3>
+              </div>
               <div
-                className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-0.5"
+                className="flex w-full items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-0.5 sm:w-auto"
                 role="group"
                 aria-label="Distribution mode"
               >
@@ -642,7 +675,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   disabled={isSending}
                   aria-pressed={inputMode === "percentage"}
                   className={
-                    "flex min-h-11 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable " +
+                    "flex min-h-11 flex-1 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable sm:flex-none " +
                     (inputMode === "percentage"
                       ? "bg-[var(--fg)] text-[var(--bg)]"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
@@ -656,7 +689,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   disabled={isSending}
                   aria-pressed={inputMode === "amount"}
                   className={
-                    "flex min-h-11 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable " +
+                    "flex min-h-11 flex-1 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable sm:flex-none " +
                     (inputMode === "amount"
                       ? "bg-[var(--fg)] text-[var(--bg)]"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
@@ -677,9 +710,16 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
             {/* ===================== SECTION 4: TOTAL AMOUNT (percentage mode) ===================== */}
             {inputMode === "percentage" ? (
               <div className="mb-8 glass-panel p-6">
-                <label className="block text-xs font-medium text-[var(--fg-faint)] uppercase tracking-wider mb-2.5">
-                  Total Amount to Distribute
-                </label>
+                <div className="mb-4 flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v10" />
+                      <path d="M15.5 9.5c-.6-1-1.9-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5 0 3.5 7 1.8 7 4.5 0 1.5-1.6 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.6" />
+                    </svg>
+                  </span>
+                  <h3 className="mono-label">Total Amount to Distribute</h3>
+                </div>
                 <div className="flex items-stretch gap-3">
                   <div className="relative flex-1">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[var(--fg-faint)] font-medium pointer-events-none">
@@ -691,7 +731,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                       onChange={(e) => setTotalAmountInput(e.target.value)}
                       disabled={isSending}
                       placeholder="0.00"
-                      className="w-full rounded-lg bg-[var(--bg-raised)] border border-[var(--line)] text-[var(--fg)] placeholder:text-[var(--fg-faint)] pl-9 pr-4 py-4 text-xl font-semibold focus:outline-none focus:border-[var(--accent)] transition-colors duration-200 hover:border-[var(--line-strong)] hover:bg-[var(--glass-strong)] disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] pl-9 pr-4 py-4 text-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 shrink-0">
@@ -736,6 +776,17 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
             {/* ===================== SECTION 5: RECIPIENTS ===================== */}
             <div className="mb-6">
+              <div className="mb-4 flex items-center gap-2.5 px-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+                <h3 className="mono-label">Recipients</h3>
+              </div>
               <p className="px-4 mb-3 text-[0.6875rem] text-[var(--fg-faint)] leading-relaxed">
                 Paste each person&apos;s wallet address (it starts with 0x).
                 If they have a VibeID, you can type their @handle instead and
@@ -763,7 +814,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
               </div>
 
               {/* Recipient rows */}
-              <div className="divide-y divide-[var(--line)] overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg-raised)]">
+              <div className="space-y-3">
                 {recipients.map((recipient, i) => (
                   <RecipientRow
                     key={recipient.id}
@@ -803,10 +854,8 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   placeholder="e.g. July Salary, Freelancer Batch, Marketing Team"
                   maxLength={100}
                   className={
-                    "w-full rounded-lg border border-[var(--line)] bg-black/[0.03] px-3.5 py-2.5 " +
+                    "vf-input w-full rounded-lg px-3.5 py-2.5 " +
                     "text-base text-[var(--fg)] placeholder:text-[var(--fg-faint)] " +
-                    "focus:outline-none focus:border-[var(--accent)] focus:bg-black/[0.03] " +
-                    "transition-colors duration-200 " +
                     (isSending ? "opacity-50 cursor-not-allowed" : "")
                   }
                 />
@@ -923,9 +972,15 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 ref={reviewRef}
                 className="mt-10 animate-pop-in rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--bg-raised)] p-5"
               >
-                <span className="mono-label block mb-2">
-                  SYS.REVIEW / BEFORE YOU SIGN
-                </span>
+                <div className="mb-4 flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </span>
+                  <h3 className="mono-label">SYS.REVIEW / BEFORE YOU SIGN</h3>
+                </div>
                 <h2 className="text-lg font-semibold text-[var(--fg)]">
                   Review this batch
                 </h2>
@@ -981,7 +1036,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                         maxLength={100}
                         placeholder="Memo (optional, public onchain)"
                         aria-label={`Memo for ${r.name || "recipient"}`}
-                        className="mt-1.5 w-full rounded-md border border-[var(--line)] bg-black/[0.03] px-2.5 py-2 text-base text-[var(--fg-muted)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-40 sm:text-xs"
+                        className="vf-input mt-1.5 w-full rounded-md px-2.5 py-2 text-base text-[var(--fg-muted)] placeholder:text-[var(--fg-faint)] disabled:opacity-40 sm:text-xs"
                       />
                     </div>
                   ))}
@@ -1023,9 +1078,15 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
                 {/* Schedule for later */}
                 <div className="mt-5 border-t border-[var(--line)] pt-4">
-                  <span className="mono-label block mb-2">
-                    Or save it for later
-                  </span>
+                  <div className="mb-4 flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                    </span>
+                    <h3 className="mono-label">Or save it for later</h3>
+                  </div>
                   {session?.user ? (
                     <>
                       <p className="text-xs text-[var(--fg-faint)] leading-relaxed">
@@ -1039,7 +1100,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                           type="datetime-local"
                           value={scheduleDate}
                           onChange={(e) => setScheduleDate(e.target.value)}
-                          className="min-h-11 rounded-lg border border-[var(--line)] bg-black/[0.03] px-3.5 py-2.5 text-base text-[var(--fg)] focus:outline-none focus:border-[var(--accent)] [color-scheme:light]"
+                          className="vf-input min-h-11 rounded-lg px-3.5 py-2.5 text-base text-[var(--fg)] [color-scheme:light]"
                         />
                         <button
                           type="button"
@@ -1081,8 +1142,9 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
               </div>
             ) : null}
 
+            </div>
             {/* ===================== SECTION 6 + 7: SUMMARY + SEND ===================== */}
-            <div className="mt-10">
+            <div className="mt-10 min-w-0 lg:sticky lg:top-24 lg:mt-0">
               {/* Summary + send card */}
               <div
                 className={
@@ -1095,7 +1157,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 }
               >
                 <div className="flex flex-col gap-5">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-2">
                   {/* Total */}
                   <div>
                     <span className="mono-label block mb-1.5">
@@ -1194,7 +1256,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-5">
+                <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:bg-[var(--bg-raised)] max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
 
               {/* Error display */}
               {status === "error" && error ? (
@@ -1357,6 +1419,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 </div>
                 </div>
               </div>
+            </div>
             </div>
           </form>
 
