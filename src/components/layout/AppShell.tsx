@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { NetworkSwitcher } from "@/components/wallet/NetworkSwitcher";
 import { LogoMark } from "@/components/brand/Logo";
+import { SectionWheel } from "@/components/layout/SectionWheel";
 import { Toaster } from "sonner";
 import { ROUTES } from "@/constants/routes";
 
@@ -149,7 +150,30 @@ const NAV_GROUPS: { group: string; items: NavItem[] }[] = [
   },
 ];
 
-function NavContent({ onNavigate }: { onNavigate?: () => void }) {
+function WheelButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="All sections"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] active:bg-black/[0.04] pressable"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="5" cy="12" r="1.8" />
+        <circle cx="12" cy="12" r="1.8" />
+        <circle cx="19" cy="12" r="1.8" />
+      </svg>
+    </button>
+  );
+}
+
+function NavContent({
+  onNavigate,
+  onOpenWheel,
+}: {
+  onNavigate?: () => void;
+  onOpenWheel?: () => void;
+}) {
   const pathname = usePathname() || "";
 
   return (
@@ -167,6 +191,11 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             VibeFlow
           </span>
         </Link>
+        {onOpenWheel ? (
+          <span className="ml-auto">
+            <WheelButton onClick={onOpenWheel} />
+          </span>
+        ) : null}
       </div>
 
       {/* Nav */}
@@ -226,6 +255,7 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [wheelOpen, setWheelOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [shown, setShown] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -282,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-[var(--bg)]">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-[var(--line)] bg-[var(--bg-raised)] lg:block">
-        <NavContent />
+        <NavContent onOpenWheel={() => setWheelOpen(true)} />
       </aside>
 
       {/* Mobile top bar */}
@@ -291,16 +321,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LogoMark size={26} />
           <span className="text-base font-semibold tracking-tight text-[var(--fg)]">VibeFlow</span>
         </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] active:bg-black/[0.04] pressable"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
+        <div className="flex items-center gap-2">
+          <WheelButton onClick={() => setWheelOpen(true)} />
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] active:bg-black/[0.04] pressable"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer: stays mounted through its exit so closing
@@ -342,6 +375,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Content */}
       <div className="lg:pl-60">{children}</div>
+
+      {/* Section wheel: lives here so it survives app-page
+          navigations underneath it and keeps its rotation state. */}
+      <SectionWheel open={wheelOpen} onClose={() => setWheelOpen(false)} />
 
       {/* Toasts: undo windows for destructive actions only (row remove,
           scheduled cancel). Top-center clears the drawer; light theme

@@ -1,11 +1,67 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useAccount, useReadContracts } from "wagmi";
 import { formatUnits } from "viem";
 import { TOKENS } from "@/constants/tokens";
 import { ROUTES } from "@/constants/routes";
-import { TokenCoin } from "@/components/TokenCoin";
+
+/**
+ * Flat balance coin disc, drawn locally with no external image and
+ * no shadow or sheen overlay. USDC and cirBTC use the local coin art
+ * already in public/coins; EURC is a drawn disc with the euro sign.
+ */
+function BalanceCoin({ symbol, size = 40 }: { symbol: string; size?: number }) {
+  if (symbol === "EURC") {
+    return (
+      <span
+        className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono font-bold text-white"
+        style={{ width: size, height: size, fontSize: Math.round(size * 0.52) }}
+        aria-hidden="true"
+      >
+        {"€"}
+      </span>
+    );
+  }
+  const src = symbol === "cirBTC" ? "/coins/btc.svg" : "/coins/usdc.svg";
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-full"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" width={size} height={size} className="rounded-full" loading="lazy" />
+    </span>
+  );
+}
+
+const QUICK_ACTION_ICONS: Record<string, ReactNode> = {
+  batch: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 2 11 13" />
+      <path d="M22 2 15 22l-4-9-9-4Z" />
+    </svg>
+  ),
+  ai: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
+      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" />
+    </svg>
+  ),
+  schedule: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  ),
+  live: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 12h4l3 8 4-16 3 8h4" />
+    </svg>
+  ),
+};
 
 const ERC20_ABI = [
   {
@@ -103,7 +159,7 @@ export function HomeTop() {
                 : ""
             }`}
           >
-            <TokenCoin symbol={b.symbol} size={40} />
+            <BalanceCoin symbol={b.symbol} size={40} />
             <div className="min-w-0">
               <p className="mono-label mb-1">{b.label}</p>
               {isConnected ? (
@@ -118,20 +174,23 @@ export function HomeTop() {
         ))}
       </div>
 
-      {/* Quick actions */}
-      <div className="flex flex-wrap gap-2.5">
+      {/* Quick actions: clean 2x2 grid of tiles */}
+      <div className="grid grid-cols-2 gap-2.5">
         {[
-          { label: "Send a batch", href: ROUTES.BULK_PAY },
-          { label: "Describe it to the agent", href: ROUTES.BULK_PAY_AI },
-          { label: "Schedule a payment", href: ROUTES.SCHEDULED },
-          { label: "Watch Arc live", href: ROUTES.VIBRAIN },
+          { label: "Send a batch", href: ROUTES.BULK_PAY, icon: "batch" },
+          { label: "Describe it to the agent", href: ROUTES.BULK_PAY_AI, icon: "ai" },
+          { label: "Schedule a payment", href: ROUTES.SCHEDULED, icon: "schedule" },
+          { label: "Watch Arc live", href: ROUTES.VIBRAIN, icon: "live" },
         ].map((a) => (
           <Link
             key={a.label}
             href={a.href}
-            className="rounded-full border border-[var(--line)] px-4 py-3 text-sm text-[var(--fg-muted)] pressable hover:border-[var(--accent)] hover:text-[var(--fg)]"
+            className="flex min-h-[44px] items-center gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] px-4 py-3 text-sm text-[var(--fg-muted)] pressable hover:border-[var(--accent)] hover:text-[var(--fg)]"
           >
-            {a.label}
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+              {QUICK_ACTION_ICONS[a.icon]}
+            </span>
+            <span className="min-w-0">{a.label}</span>
           </Link>
         ))}
       </div>

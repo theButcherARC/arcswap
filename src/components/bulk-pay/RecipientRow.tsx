@@ -117,20 +117,16 @@ export default function RecipientRow({
   };
 
   const inputClasses =
-    "w-full rounded-lg bg-[var(--bg-raised)] border border-[var(--line)] text-[var(--fg)] placeholder:text-[var(--fg-faint)] px-4 py-3 text-base focus:outline-none focus:border-[var(--accent)] focus:bg-[var(--bg-raised)] focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_14%,transparent)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-[var(--line-strong)] hover:bg-[var(--glass-strong)] disabled:opacity-40 disabled:cursor-not-allowed";
+    "vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] px-4 py-3 text-base disabled:opacity-40 disabled:cursor-not-allowed";
 
   const addressClasses =
-    "w-full rounded-lg border px-4 py-3 text-base font-mono placeholder:text-[var(--fg-faint)] focus:outline-none transition-[border-color,background-color] duration-200 disabled:opacity-40 disabled:cursor-not-allowed " +
-    (addressValid
-      ? "border-[color-mix(in_srgb,var(--success)_40%,transparent)] bg-[color-mix(in_srgb,var(--success)_5%,transparent)] text-[var(--fg)] focus:border-[color-mix(in_srgb,var(--success)_60%,transparent)]"
-      : addressHasInput
-        ? "border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_5%,transparent)] text-[var(--fg)] focus:border-[color-mix(in_srgb,var(--danger)_60%,transparent)]"
-        : "border-[var(--line)] bg-[var(--bg-raised)] text-[var(--fg)] focus:border-[var(--accent)] hover:border-[var(--line-strong)] hover:bg-[var(--glass-strong)]");
+    "vf-input w-full rounded-lg px-4 py-3 text-base font-mono text-[var(--fg)] placeholder:text-[var(--fg-faint)] disabled:opacity-40 disabled:cursor-not-allowed " +
+    (addressHasInput && !addressValid ? "vf-input-error" : "");
 
   const rowNumber = index + 1;
 
   return (
-    <div className="group animate-slide-in-top px-4 py-4 transition-colors duration-200 hover:bg-black/[0.02]">
+    <div className="group animate-slide-in-top rounded-xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--glass-strong)_50%,transparent)] p-4">
       <div className="flex flex-wrap items-start gap-3">
         {/* Row number badge: a pill, so 4-digit row numbers (1000) fit. */}
         <div className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] px-1.5 mt-3">
@@ -252,7 +248,7 @@ export default function RecipientRow({
               disabled={isDisabled}
               placeholder={activePlaceholder}
               className={
-                "w-full rounded-lg bg-[var(--bg-raised)] border border-[var(--line)] text-[var(--fg)] placeholder:text-[var(--fg-faint)] py-3 text-base text-right focus:outline-none focus:border-[var(--accent)] transition-[border-color,background-color] duration-200 hover:border-[var(--line-strong)] hover:bg-[var(--glass-strong)] disabled:opacity-40 disabled:cursor-not-allowed " +
+                "vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] py-3 text-base text-right disabled:opacity-40 disabled:cursor-not-allowed " +
                 (inputMode === "amount" ? "pl-8 pr-4" : "pl-4 pr-8")
               }
             />
