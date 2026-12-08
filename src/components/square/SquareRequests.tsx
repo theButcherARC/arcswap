@@ -172,9 +172,24 @@ export function SquareRequests() {
 
       {/* List */}
       {!loaded && (
-        <p className="py-4 text-center text-sm text-[var(--fg-muted)]">
-          Loading requests...
-        </p>
+        <div className="space-y-3" aria-hidden="true">
+          {[0, 1].map((i) => (
+            <article
+              key={i}
+              className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5 sm:flex-row sm:items-center"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-[var(--glass-strong)]" />
+                <div className="min-w-0 flex-1">
+                  <div className="h-5 w-24 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+                  <div className="mt-2 h-3.5 w-48 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+                  <div className="mt-2 h-3 w-32 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+                </div>
+              </div>
+              <div className="h-11 w-28 shrink-0 animate-pulse rounded-full bg-[var(--glass-strong)]" />
+            </article>
+          ))}
+        </div>
       )}
       {loaded && requests.length === 0 && (
         <p className="py-2 text-sm text-[var(--fg-muted)]">

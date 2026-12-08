@@ -141,9 +141,16 @@ export function SquareFeed() {
 
       {/* Feed */}
       {!loaded && (
-        <p className="py-8 text-center text-sm text-[var(--fg-muted)]">
-          Loading the Square...
-        </p>
+        <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <article key={i} className="py-5">
+              <div className="mb-2.5 h-4 w-32 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+              <div className="h-3.5 w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+              <div className="mt-2 h-3.5 w-2/3 animate-pulse rounded bg-[var(--glass-strong)]" />
+              <div className="mt-3 h-8 w-20 animate-pulse rounded-full bg-[var(--glass-strong)]" />
+            </article>
+          ))}
+        </div>
       )}
       {loaded && posts.length === 0 && (
         <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-10 text-center">
