@@ -4,7 +4,7 @@ import { useAccount } from "wagmi";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import useSWR from "swr";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -252,30 +252,58 @@ export default function DashboardPage() {
     raw: number;
     format: (n: number) => string;
     sub: string;
+    icon: ReactNode;
   }[] = [
     {
       label: "Last Payment",
       raw: lastBulkPay ? lastBulkPay.total : 0,
       format: (n) => "$" + formatUsdc(n),
       sub: "USDC",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
     },
     {
       label: "Last Recipients",
       raw: lastBulkPay ? lastBulkPay.recipients.length : 0,
       format: (n) => String(Math.round(n)),
       sub: "addresses",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
     },
     {
       label: "Total Volume",
       raw: totalVolume,
       format: (n) => "$" + formatUsdc(n),
       sub: "USDC",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 3v18h18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7 15v3M12 10v8M17 6v12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
     },
     {
       label: "Total Recipients",
       raw: totalRecipients,
       format: (n) => String(Math.round(n)),
       sub: "all payments",
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="9" cy="7" r="4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
     },
   ];
 
@@ -362,7 +390,7 @@ export default function DashboardPage() {
             aria-label="Wallet connection required"
             className="animate-settle-in delay-100 glass-panel px-6 sm:px-8 py-16 sm:py-20 text-center"
           >
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-[var(--line-strong)] bg-[var(--accent-soft)]">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
               <svg className="animate-pulse" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -389,9 +417,12 @@ export default function DashboardPage() {
                     key={stat.label}
                     className="bg-[var(--bg-raised)] p-5"
                   >
-                    <p className="mono-label">
-                      {stat.label}
-                    </p>
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                        {stat.icon}
+                      </span>
+                      <h3 className="mono-label">{stat.label}</h3>
+                    </div>
                     {isLoading ? (
                       <div className="skeleton mt-3 h-8 w-24" aria-hidden="true" />
                     ) : (
@@ -470,9 +501,14 @@ export default function DashboardPage() {
             >
               <div className="flex flex-col gap-2 border-b border-[var(--line)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <div>
-                  <h2 className="text-base font-semibold text-[var(--fg)] sm:text-lg">
-                    Last Bulk Payment
-                  </h2>
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 4h14M5 9h14M5 14h9M5 19h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                    <h3 className="mono-label">Last Bulk Payment</h3>
+                  </div>
                   {lastBulkPay ? (
                     <p className="mono-label mt-0.5 flex flex-wrap items-center gap-x-2.5">
                       <span>{lastBulkPay.date}</span>
@@ -507,7 +543,7 @@ export default function DashboardPage() {
                 </div>
               ) : !lastBulkPay ? (
                 <div className="px-6 sm:px-8 py-16 text-center">
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center border border-[var(--line-strong)] bg-[var(--accent-soft)]">
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                       <path d="M5 4h14M5 9h14M5 14h9M5 19h9" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round"/>
                     </svg>

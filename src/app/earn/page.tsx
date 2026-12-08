@@ -48,7 +48,23 @@ export default function EarnPage() {
         <div className="mb-10 grid gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
           {CARDS.map((c) => (
             <div key={c.title} className="bg-[var(--bg-raised)] p-6">
-              <p className="mono-label mb-3 !text-[var(--accent)]">{c.tag}</p>
+              <div className="mb-4 flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  {c.title === "Bounties" ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="12" cy="12" r="1" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 20h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <h3 className="mono-label !text-[var(--accent)]">{c.tag}</h3>
+              </div>
               <h2 className="mb-2 text-lg font-semibold text-[var(--fg)]">
                 {c.title}
               </h2>
