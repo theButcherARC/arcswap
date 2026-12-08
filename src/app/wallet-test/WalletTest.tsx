@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   PrivyProvider,
@@ -8,10 +8,11 @@ import {
   usePrivy,
   useWallets,
 } from "@privy-io/react-auth";
-import { WagmiProvider, createConfig } from "@privy-io/wagmi";
+import { WagmiProvider, createConfig, useSetActiveWallet } from "@privy-io/wagmi";
 import {
   useAccount,
   useBalance,
+  useConnectors,
   useReadContract,
   useSendTransaction,
   useWaitForTransactionReceipt,
@@ -89,6 +90,44 @@ function TestBody() {
   const embeddedAddress = embedded?.address as `0x${string}` | undefined;
 
   const wagmiAccount = useAccount();
+  const { setActiveWallet } = useSetActiveWallet();
+  const connectors = useConnectors();
+  const activationInFlight = useRef(false);
+
+  // Bridge activation: Privy knows the embedded wallet, but the wagmi
+  // bridge does not mark it connected on its own when the session is
+  // restored (its auto-reconnect only fires after a fresh login or
+  // connect flow stored a recent connector). Without an active wagmi
+  // connection every wagmi action dies with "Connector not connected",
+  // which is exactly what the first live send test hit. So as soon as
+  // the embedded wallet exists and wagmi is not connected, activate it
+  // through the bridge, the same call the Phase B ConnectButton makes.
+  // The connectors dependency matters: setActiveWallet silently no-ops
+  // until the bridge has synced the embedded wallet's connector into
+  // the wagmi config, so a connectors change must re-run this effect.
+  useEffect(() => {
+    if (!ready || !authenticated || !embedded) return;
+    if (wagmiAccount.isConnected || wagmiAccount.isConnecting) return;
+    if (activationInFlight.current) return;
+    activationInFlight.current = true;
+    void setActiveWallet(embedded)
+      .catch(() => {
+        // A failed activation leaves wagmi disconnected and the row
+        // below keeps saying so; the next connectors or wallets change
+        // re-runs this effect and tries again.
+      })
+      .finally(() => {
+        activationInFlight.current = false;
+      });
+  }, [
+    ready,
+    authenticated,
+    embedded,
+    connectors,
+    wagmiAccount.isConnected,
+    wagmiAccount.isConnecting,
+    setActiveWallet,
+  ]);
 
   const nativeBalance = useBalance({
     address: embeddedAddress,
@@ -368,11 +407,13 @@ export default function WalletTest() {
         appearance: { theme: "light", accentColor: "#2775ca" },
       }}
     >
-      <WagmiProvider config={privyWagmiConfig}>
-        <QueryClientProvider client={queryClient}>
+      {/* Provider order mirrors the Phase B root providers: Privy wraps
+          QueryClientProvider, which wraps the bridge WagmiProvider. */}
+      <QueryClientProvider client={queryClient}>
+        <WagmiProvider config={privyWagmiConfig}>
           <TestBody />
-        </QueryClientProvider>
-      </WagmiProvider>
+        </WagmiProvider>
+      </QueryClientProvider>
     </PrivyProvider>
   );
 }
