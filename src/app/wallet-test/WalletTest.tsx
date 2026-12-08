@@ -1,14 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  PrivyProvider,
-  addRpcUrlOverrideToChain,
-  usePrivy,
-  useWallets,
-} from "@privy-io/react-auth";
-import { WagmiProvider, createConfig, useSetActiveWallet } from "@privy-io/wagmi";
+import { usePrivy, useWallets } from "@privy-io/react-auth";
+import { useSetActiveWallet } from "@privy-io/wagmi";
 import {
   useAccount,
   useBalance,
@@ -17,8 +11,8 @@ import {
   useSendTransaction,
   useWaitForTransactionReceipt,
 } from "wagmi";
-import { http, erc20Abi, formatUnits, parseEther } from "viem";
-import { arc, arcTestnet } from "@/constants/chains";
+import { erc20Abi, formatUnits, parseEther } from "viem";
+import { arcTestnet } from "@/constants/chains";
 import { getContractAddresses } from "@/contracts/config";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -26,41 +20,16 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 /**
  * Item 4 (VibeWallet) Privy test surface. TEST ONLY, not a product screen.
  *
- * Scoping: PrivyProvider and the Privy wagmi bridge live only inside this
- * route's subtree. The root providers (src/lib/providers.tsx) and the
- * existing MetaMask wagmi config are untouched, so every other page in the
- * app behaves exactly as before. Wagmi hooks inside this file bind to the
- * Privy config below, not the root config, because this WagmiProvider is
- * the nearest one in the tree.
- *
- * App ID: NEXT_PUBLIC_PRIVY_APP_ID wins when set. The fallback is the
- * VibeFlow Privy app ID, a public client identifier (safe in browser code),
- * so branch previews work without dashboard env changes.
+ * Since Phase B the PrivyProvider and the Privy wagmi bridge live at the
+ * app root (src/lib/providers.tsx, config in src/lib/privy.ts and
+ * src/lib/wagmi.ts), so this page rides the root providers like every
+ * other page. It must NOT mount its own PrivyProvider: Privy throws
+ * "Multiple PrivyProvider instances found", which failed the production
+ * build's static generation of this route on 2026-12-08 (PR #114 deploy
+ * error). The root config is a superset of what this test needs: X login
+ * is enabled, both Arc chains carry our RPC overrides, and embedded
+ * wallets are created on login for users without wallets.
  */
-
-const PRIVY_APP_ID =
-  process.env.NEXT_PUBLIC_PRIVY_APP_ID || "cmx239q3k00a80hl8fzrsjzzc";
-
-// Arc chains with our own RPC URLs forced as the Privy RPC override.
-// Privy's default RPC providers are rate limited and do not know Arc, so
-// the embedded wallet must talk to rpc.testnet.arc.io / rpc.mainnet.arc.io.
-// The repo chain definitions already point at these URLs; the override
-// makes Privy use them for embedded-wallet traffic as well.
-const arcTestnetForPrivy = addRpcUrlOverrideToChain(
-  arcTestnet,
-  "https://rpc.testnet.arc.io"
-);
-const arcForPrivy = addRpcUrlOverrideToChain(arc, "https://rpc.mainnet.arc.io");
-
-const privyWagmiConfig = createConfig({
-  chains: [arcTestnetForPrivy, arcForPrivy],
-  transports: {
-    [arcTestnetForPrivy.id]: http("https://rpc.testnet.arc.io"),
-    [arcForPrivy.id]: http("https://rpc.mainnet.arc.io"),
-  },
-});
-
-const queryClient = new QueryClient();
 
 const TEST_RECIPIENT =
   "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE" as `0x${string}`;
@@ -205,8 +174,8 @@ function TestBody() {
         {!authenticated ? (
           <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-[var(--fg-muted)]">
-              This test build only offers X login, matching the locked
-              VibeWallet signup rule: X first, embedded wallet at signup.
+              Login opens the app-wide Privy modal. Use X, the signup path
+              this test exercises: X first, embedded wallet at signup.
             </p>
             <Button onClick={login}>Login with X</Button>
           </div>
@@ -379,41 +348,5 @@ function TestBody() {
 }
 
 export default function WalletTest() {
-  if (!PRIVY_APP_ID) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Privy is not configured</CardTitle>
-        </CardHeader>
-        <p className="text-sm text-[var(--fg-muted)]">
-          NEXT_PUBLIC_PRIVY_APP_ID is empty, so the wallet test cannot run.
-          The rest of the app is unaffected. Set the variable and reload to
-          run the test.
-        </p>
-      </Card>
-    );
-  }
-
-  return (
-    <PrivyProvider
-      appId={PRIVY_APP_ID}
-      config={{
-        loginMethods: ["twitter"],
-        defaultChain: arcTestnetForPrivy,
-        supportedChains: [arcTestnetForPrivy, arcForPrivy],
-        embeddedWallets: {
-          ethereum: { createOnLogin: "users-without-wallets" },
-        },
-        appearance: { theme: "light", accentColor: "#2775ca" },
-      }}
-    >
-      {/* Provider order mirrors the Phase B root providers: Privy wraps
-          QueryClientProvider, which wraps the bridge WagmiProvider. */}
-      <QueryClientProvider client={queryClient}>
-        <WagmiProvider config={privyWagmiConfig}>
-          <TestBody />
-        </WagmiProvider>
-      </QueryClientProvider>
-    </PrivyProvider>
-  );
+  return <TestBody />;
 }
