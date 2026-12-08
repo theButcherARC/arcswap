@@ -748,9 +748,9 @@ export function VibrainLive() {
             </section>
           )}
 
-          <div className="grid gap-10 lg:grid-cols-5">
+          <div className="grid min-w-0 gap-10 lg:grid-cols-5">
             {/* Latest blocks */}
-            <section className="lg:col-span-2">
+            <section className="min-w-0 max-w-full lg:col-span-2">
               <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
                 LATEST BLOCKS
               </h2>
@@ -772,7 +772,7 @@ export function VibrainLive() {
             </section>
 
             {/* USDC transfers */}
-            <section className="lg:col-span-3">
+            <section className="min-w-0 max-w-full lg:col-span-3">
               <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
                 RECENT USDC TRANSFERS
               </h2>

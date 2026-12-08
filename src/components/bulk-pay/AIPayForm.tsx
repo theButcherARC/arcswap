@@ -4,8 +4,8 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from "react"
 import { parseUnits } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
+import Link from "next/link";
 import { ConnectButton } from "@/components/wallet/ConnectButton";
-import { LogoTile } from "@/components/brand/Logo";
 import { useBulkPay } from "@/hooks/useBulkPay";
 import { toast } from "sonner";
 import { TOKENS, BULK_PAY_MAX_RECIPIENTS } from "@/constants/tokens";
@@ -544,13 +544,29 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
             </div>
           </div>
 
+{/* Pay page nav tabs */}
+          <nav aria-label="Pay pages" className="mb-7 flex items-center gap-1 border-b border-[var(--line)]">
+            <Link href="/bulk-pay" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]">
+              Quick Pay
+            </Link>
+            <span aria-current="page" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-[var(--accent)] text-[var(--fg)] bg-black/[0.03]">
+              AI
+            </span>
+            <Link href="/bulk-pay/upload" className="inline-flex min-h-11 items-center rounded-t-2xl px-5 py-3 text-xs font-semibold pressable border-b-2 border-transparent text-[var(--fg-faint)] hover:text-[var(--fg)]">
+              CSV Upload
+            </Link>
+          </nav>
+
 {/* Wallet requirement banner (shown until connected) */}
           {!isConnected ? (
-            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--accent-soft)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-[var(--fg-muted)]">
-                <span className="font-semibold text-[var(--fg)]">Connect your wallet to send.</span>{" "}
-                MetaMask on Arc Mainnet is required before you can submit a batch.
-              </p>
+            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg-raised)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2M3 7v10a2 2 0 002 2h15a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></span>
+                <p className="text-sm text-[var(--fg-muted)]">
+                  <span className="font-semibold text-[var(--fg)]">Connect your wallet to send.</span>{" "}
+                  MetaMask on Arc Mainnet is required before you can submit a batch.
+                </p>
+              </div>
               <div className="shrink-0">
                 <ConnectButton />
               </div>
@@ -561,8 +577,8 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
           <div className="relative mb-7 border-y border-[var(--line)]">
             <div className="p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <LogoTile size={28} />
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg></span>
                   <div>
                     <h2 className="text-sm font-semibold text-[var(--fg)]">
                       AI
@@ -603,7 +619,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     enterKeyHint="done"
                     placeholder="Pay Alice 500 USDC at 0x... and Bob 300 USDC at 0x..."
                     rows={3}
-                    className="w-full min-h-24 rounded-lg border border-[var(--line)] bg-transparent px-4 py-3 text-base leading-relaxed text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg-muted)] transition-colors resize-none disabled:opacity-40 disabled:cursor-not-allowed"
+                    className={"vf-input w-full min-h-24 px-4 py-3 leading-relaxed resize-none disabled:opacity-40 disabled:cursor-not-allowed" + (agentError ? " vf-input-error" : "")}
                   />
 
                   {/* Example chips */}
@@ -740,13 +756,16 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
           {recipients.length > 0 ? (
             <div className="mb-7">
               <div className="flex items-center justify-between mb-4 px-1">
-                <span className="mono-label">Recipients</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.2a3.5 3.5 0 010 6M17.5 14.7c1.7.6 2.7 1.9 3 4.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
+                  <h3 className="mono-label">Recipients</h3>
+                </div>
                 <span className="text-xs text-[var(--fg-faint)]">
                   {recipients.length} in this batch
                 </span>
               </div>
 
-              <div className="divide-y divide-[var(--line)] overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg-raised)]">
+              <div className="space-y-3">
                 {recipients.map((recipient, i) => (
                   <RecipientRow
                     key={recipient.id}
@@ -781,16 +800,19 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
               {/* Memo */}
               <div className="mt-5">
-                <label className="mono-label block mb-2" htmlFor="ai-memo">
-                  Memo (optional)
-                </label>
+                <div className="mb-4 flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5L3.5 12.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg></span>
+                  <label className="mono-label" htmlFor="ai-memo">
+                    Memo (optional)
+                  </label>
+                </div>
                 <input
                   id="ai-memo"
                   value={memo}
                   onChange={(e) => setMemo(e.target.value)}
                   maxLength={100}
                   placeholder="e.g. March payroll"
-                  className="w-full rounded-lg border border-[var(--line)] bg-transparent px-4 py-3 text-base text-[var(--fg)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--fg-muted)] transition-colors"
+                  className="vf-input w-full px-4 py-3"
                 />
                 <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[var(--fg-muted)]">
                   <input
@@ -865,7 +887,10 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   </button>
                 ) : (
                   <div className="mt-5 animate-pop-in border-t border-[var(--line)] pt-5">
-                    <p className="mono-label mb-3">Review before you sign</p>
+                    <div className="mb-4 flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+                      <h3 className="mono-label">Review before you sign</h3>
+                    </div>
                     {memo.trim() ? (
                       <p className="mb-3 text-xs text-[var(--fg-muted)]">
                         Batch memo:{" "}
@@ -918,7 +943,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                             maxLength={100}
                             placeholder="Memo (optional, public onchain)"
                             aria-label={`Memo for ${r.name || "recipient"}`}
-                            className="mt-2 w-full rounded-md border border-[var(--line)] bg-transparent px-2.5 py-2 text-base text-[var(--fg-muted)] placeholder:text-[var(--fg-faint)] focus:outline-none focus:border-[var(--accent)] disabled:opacity-40 sm:text-xs"
+                            className="vf-input mt-2 w-full px-2.5 py-2 disabled:opacity-40"
                           />
                         </div>
                       ))}

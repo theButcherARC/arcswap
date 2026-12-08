@@ -332,6 +332,35 @@ select:focus-visible {
   outline: none;
 }
 
+/* Shared soft filled inputs (S2): soft fill, hairline border, 16px
+   type, and exactly ONE focus ring. The .vf-input focus rules below
+   use higher specificity than both the rule above and the global
+   :focus-visible outline further below, and set outline: none, so a
+   focused .vf-input shows only its box-shadow ring, never a double
+   ring or outline. */
+.vf-input {
+  background: color-mix(in srgb, var(--glass-strong) 50%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 16px;
+  color: var(--fg);
+}
+.vf-input:focus,
+.vf-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+.vf-input-error {
+  border-color: var(--danger);
+}
+.vf-input-error:focus,
+.vf-input-error:focus-visible {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+  outline: none;
+}
+
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   *,

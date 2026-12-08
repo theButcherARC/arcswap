@@ -32,21 +32,28 @@ function formatWhen(iso: string): string {
 
 export function ScheduledPayments() {
   const [items, setItems] = useState<ScheduledBatch[] | null>(null);
-  const [hidden, setHidden] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/scheduled-batches");
       if (!res.ok) {
-        setHidden(true);
+        setFailed(true);
         return;
       }
       const data = await res.json();
+      setFailed(false);
       setItems(Array.isArray(data.schedules) ? data.schedules : []);
     } catch {
-      setHidden(true);
+      setFailed(true);
     }
   }, []);
+
+  const retry = useCallback(() => {
+    setFailed(false);
+    setItems(null);
+    void load();
+  }, [load]);
 
   useEffect(() => {
     load();
@@ -107,10 +114,6 @@ export function ScheduledPayments() {
     [items, load],
   );
 
-  // Signed out or API unavailable: show nothing, the dashboard keeps its normal flow
-  if (hidden) return null;
-  if (items === null) return null;
-
   const now = Date.now();
 
   return (
@@ -118,7 +121,15 @@ export function ScheduledPayments() {
       <div className="glass-panel px-5 py-5 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <span className="mono-label block mb-1">SYS.SCHEDULED</span>
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <h3 className="mono-label">SYS.SCHEDULED</h3>
+            </div>
             <h2 className="text-lg font-semibold text-[var(--fg)]">
               Scheduled payments
             </h2>
@@ -131,7 +142,32 @@ export function ScheduledPayments() {
           </Link>
         </div>
 
-        {items.length === 0 ? (
+        {items === null && !failed ? (
+          <div className="mt-4 divide-y divide-[var(--line)] border border-[var(--line)]" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="h-4 w-44 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+                  <div className="mt-2 h-3 w-28 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
+                </div>
+                <div className="h-3 w-16 shrink-0 animate-pulse rounded bg-[var(--glass-strong)]" />
+              </div>
+            ))}
+          </div>
+        ) : items === null && failed ? (
+          <div className="mt-4">
+            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+              Scheduled payments could not be loaded. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[var(--line)] px-5 text-sm font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)] active:opacity-60"
+            >
+              Retry
+            </button>
+          </div>
+        ) : !items || items.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--fg-muted)] leading-relaxed">
             No scheduled payments yet. Build a batch in Bulk Pay, and in the
             review step choose a date to save it here. When the date arrives,
@@ -140,7 +176,7 @@ export function ScheduledPayments() {
           </p>
         ) : (
           <div className="mt-4 divide-y divide-[var(--line)] border border-[var(--line)]">
-            {items.map((item) => {
+            {(items ?? []).map((item) => {
               const due =
                 item.status === "pending" &&
                 new Date(item.scheduledFor).getTime() <= now;

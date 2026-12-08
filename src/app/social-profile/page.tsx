@@ -213,7 +213,7 @@ export default function SocialProfilePage() {
 
   return (
     <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-2xl">
+      <div className="relative mx-auto w-full max-w-3xl">
         <div className="mb-8">
           <p className="mono-label !text-[var(--fg-faint)]">ACCOUNT / PROFILE</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">Profile</h1>
