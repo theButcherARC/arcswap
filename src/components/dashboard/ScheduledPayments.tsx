@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface ScheduledRecipient {
   name: string;
@@ -118,34 +119,36 @@ export function ScheduledPayments() {
 
   return (
     <section aria-label="Scheduled payments" className="animate-settle-in">
-      <div className="glass-panel px-5 py-5 sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-              </span>
-              <h3 className="mono-label">SYS.SCHEDULED</h3>
+      <div className="vf-card p-5 sm:p-7">
+        <SectionHeader
+          icon={
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          }
+          title="Upcoming"
+          right={
+            <div className="flex items-center gap-2">
+              {items !== null ? (
+                <span className="inline-flex items-center rounded-full bg-[var(--glass-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--fg-muted)]">
+                  {items.length}
+                </span>
+              ) : null}
+              <Link
+                href="/bulk-pay"
+                className="vf-btn-ghost pressable transition-colors hover:border-[var(--accent)] active:opacity-60"
+              >
+                New batch
+              </Link>
             </div>
-            <h2 className="text-lg font-semibold text-[var(--fg)]">
-              Scheduled payments
-            </h2>
-          </div>
-          <Link
-            href="/bulk-pay"
-            className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-[var(--data)] transition-colors hover:text-[var(--fg)] active:opacity-60"
-          >
-            New batch
-          </Link>
-        </div>
+          }
+        />
 
         {items === null && !failed ? (
-          <div className="mt-4 divide-y divide-[var(--line)] border border-[var(--line)]" aria-hidden="true">
+          <div className="mt-5 space-y-3" aria-hidden="true">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <div key={i} className="vf-card-sub flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <div className="h-4 w-44 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
                   <div className="mt-2 h-3 w-28 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
@@ -162,7 +165,7 @@ export function ScheduledPayments() {
             <button
               type="button"
               onClick={retry}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[var(--line)] px-5 text-sm font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)] active:opacity-60"
+              className="vf-btn-ghost pressable mt-3 transition-colors hover:border-[var(--accent)] active:opacity-60"
             >
               Retry
             </button>
@@ -175,7 +178,7 @@ export function ScheduledPayments() {
             payment on its own, only your wallet can sign.
           </p>
         ) : (
-          <div className="mt-4 divide-y divide-[var(--line)] border border-[var(--line)]">
+          <div className="mt-5 space-y-3">
             {(items ?? []).map((item) => {
               const due =
                 item.status === "pending" &&
@@ -183,7 +186,7 @@ export function ScheduledPayments() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  className="vf-card-sub flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-[var(--fg)]">
