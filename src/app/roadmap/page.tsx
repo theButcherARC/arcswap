@@ -25,8 +25,8 @@ export default function RoadmapPage() {
     <main className="relative min-h-screen bg-[var(--bg)] px-5 pb-24 pt-28 text-[var(--fg)] sm:px-8">
       <div className="relative mx-auto w-full max-w-6xl">
         <div className="mb-12 flex items-center justify-between border-b border-[var(--line)] pb-3">
-          <span className="mono-label">SYS.ROADMAP / VIBEFLOW</span>
-          <span className="mono-label hidden sm:inline">UPDATED NOV 2026</span>
+          <span className="text-xs font-semibold text-[var(--fg-muted)]">SYS.ROADMAP / VIBEFLOW</span>
+          <span className="hidden text-xs font-semibold text-[var(--fg-muted)] sm:inline">UPDATED NOV 2026</span>
         </div>
 
         <div className="text-center">
@@ -41,18 +41,25 @@ export default function RoadmapPage() {
 
         {/* LIVE NOW */}
         <section className="mt-20" aria-label="Live now">
-          <div className="rule-tick mb-10 pt-4">
-            <div className="flex items-baseline justify-between">
+          <div className="mb-10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 12h4l3 8 4-16 3 8h4" />
+                </svg>
+              </span>
               <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Live now</h2>
-              <span className="mono-label hidden md:inline">SYS.LIVE / 08</span>
             </div>
+            <span className="hidden shrink-0 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)] md:inline">SYS.LIVE / 08</span>
           </div>
-          <div className="grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {LIVE.map(([title, body]) => (
-              <div key={title} className="bg-white/60 p-6">
-                <div className="mb-6 flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
-                  <span className="mono-label !text-[var(--success)]">Live</span>
+              <div key={title} className="vf-card p-6">
+                <div className="mb-6">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[var(--success-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--success)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+                    Live
+                  </span>
                 </div>
                 <h3 className="mb-2 text-lg font-semibold tracking-tight">{title}</h3>
                 <p className="text-sm leading-relaxed text-[var(--fg-muted)]">{body}</p>
@@ -65,7 +72,7 @@ export default function RoadmapPage() {
         <section className="mt-24" aria-label="The plan">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">The plan, in order</h2>
-            <p className="mono-label mt-3">SYS.PLAN / 17 STOPS</p>
+            <p className="mt-4 inline-flex rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)]">SYS.PLAN / 17 STOPS</p>
             <p className="mt-3 text-sm text-[var(--fg-faint)]">Scroll. The road builds itself.</p>
           </div>
 
@@ -78,7 +85,7 @@ export default function RoadmapPage() {
           <div className="mt-10 text-center">
             <Link
               href={ROUTES.BULK_PAY}
-              className="inline-flex items-center justify-center gap-2.5 bg-[var(--accent)] px-8 py-4 text-base font-semibold text-[var(--bg)] transition-opacity duration-200 hover:opacity-85"
+              className="vf-btn-primary vf-btn-primary-auto pressable"
             >
               Launch App
             </Link>

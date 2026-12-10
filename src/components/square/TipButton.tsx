@@ -137,7 +137,7 @@ export function TipButton({
           }
           openComposer();
         }}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line)] px-4 py-3 text-xs font-medium text-[var(--fg-muted)] pressable hover:border-[var(--accent)] hover:text-[var(--fg)]"
+        className="vf-btn-ghost min-h-[44px] pressable"
       >
         <TokenCoin symbol="USDC" size={18} />
         Tip USDC
@@ -167,7 +167,7 @@ export function TipButton({
           </button>
         ))}
       </div>
-      <div className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line)] px-3">
+      <div className="vf-input flex min-h-[44px] items-center gap-2 px-3">
         <TokenCoin symbol="USDC" size={20} />
         <input
           value={amount}
@@ -181,7 +181,7 @@ export function TipButton({
       <button
         onClick={send}
         disabled={isPending || confirming || !isConnected}
-        className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-white pressable hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+        className="vf-btn-primary vf-btn-primary-auto pressable"
       >
         {isPending
           ? "Check your wallet..."
