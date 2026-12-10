@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Segmented } from "@/components/ui/Segmented";
 
 type Block = { number: number; timestamp: number; txCount: number };
 type Transfer = {
@@ -100,7 +102,7 @@ function Sparkline({ points }: { points: HistoryPoint[] }) {
   return (
     <div className="mt-6">
       <div className="flex items-baseline justify-between">
-        <p className="mono-label">ISSUED, LAST 24 HOURS (HOURLY)</p>
+        <p className="text-xs font-semibold text-[var(--fg-muted)]">Issued, last 24 hours (hourly)</p>
         <p className="font-mono text-xs font-semibold text-[var(--success)]">
           {(pct >= 0 ? "+" : "") + pct.toFixed(2) + "%"}
         </p>
@@ -316,20 +318,24 @@ function FreezePanel() {
   const lf = fz.lastFreeze;
 
   return (
-    <section className="mb-12 border-y border-[var(--line)] py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="mono-label !text-[var(--danger)]">USDC FREEZES</p>
-        <span className="inline-flex items-center gap-2 rounded-full bg-[var(--glass-strong)] px-3 py-1.5 font-mono text-[0.6875rem] font-semibold text-[var(--fg-muted)]">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+    <section className="vf-card mb-12 p-5 sm:p-6">
+      <SectionHeader
+        icon={
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z" />
+          </svg>
+        }
+        title="Every USDC freeze, counted"
+        right={
+          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--glass-strong)] px-3 py-1.5 font-mono text-[0.6875rem] font-semibold text-[var(--fg-muted)]">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+            </span>
+            LIVE, ARC + ETHEREUM
           </span>
-          LIVE, ARC + ETHEREUM
-        </span>
-      </div>
-      <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--fg)]">
-        Every USDC freeze, counted
-      </h2>
+        }
+      />
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)]">
         Circle can freeze USDC at any address, for law enforcement or
         sanctions. The contract records every freeze and unfreeze on chain.
@@ -339,7 +345,7 @@ function FreezePanel() {
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--line)] lg:grid-cols-4">
-        <div className="bg-[var(--bg-raised)] p-4">
+        <div className="bg-[var(--bg)] p-4">
           <p className="font-mono text-2xl font-semibold text-[var(--fg)]">
             {fmtInt(fz.global.freezes)}
           </p>
@@ -348,7 +354,7 @@ function FreezePanel() {
             {fz.global.asOf})
           </p>
         </div>
-        <div className="bg-[var(--bg-raised)] p-4">
+        <div className="bg-[var(--bg)] p-4">
           <p className="font-mono text-2xl font-semibold text-[var(--fg)]">
             {fmtInt(frozenNow)}
           </p>
@@ -356,7 +362,7 @@ function FreezePanel() {
             addresses frozen right now on Arc + Ethereum, read live
           </p>
         </div>
-        <div className="bg-[var(--bg-raised)] p-4">
+        <div className="bg-[var(--bg)] p-4">
           <p className="font-mono text-2xl font-semibold text-[var(--fg)]">
             ${fmtBig(lockedNow)}
           </p>
@@ -364,7 +370,7 @@ function FreezePanel() {
             USDC locked at those addresses right now
           </p>
         </div>
-        <div className="bg-[var(--bg-raised)] p-4">
+        <div className="bg-[var(--bg)] p-4">
           <p className="font-mono text-2xl font-semibold text-[var(--fg)]">
             {fmtInt(fz.global.unfreezes)}
           </p>
@@ -376,7 +382,7 @@ function FreezePanel() {
 
       {lf && (
         <div className="mt-6 rounded-2xl border border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_4%,transparent)] p-5">
-          <p className="mono-label !text-[var(--danger)]">LAST FREEZE, LIVE</p>
+          <p className="text-xs font-bold text-[var(--danger)]">Last freeze, live</p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <a
               href={lf.explorer + "/address/" + lf.address}
@@ -408,22 +414,17 @@ function FreezePanel() {
       )}
 
       <div className="mt-8 max-w-xl">
-        <p className="mono-label mb-2">CHECK AN ADDRESS</p>
-        <div className="mb-2 flex gap-2">
-          {(["arc", "ethereum"] as const).map((c) => (
-            <button
-              key={c}
-              onClick={() => setChain(c)}
-              className={
-                "inline-flex min-h-[44px] items-center rounded-full px-4 text-xs font-semibold pressable " +
-                (chain === c
-                  ? "bg-[var(--accent)] text-white"
-                  : "border border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)]")
-              }
-            >
-              {c === "arc" ? "Arc" : "Ethereum"}
-            </button>
-          ))}
+        <p className="vf-label">Check an address</p>
+        <div className="mb-2">
+          <Segmented
+            options={[
+              { value: "arc", label: "Arc" },
+              { value: "ethereum", label: "Ethereum" },
+            ]}
+            value={chain}
+            onChange={(v) => setChain(v as "arc" | "ethereum")}
+            ariaLabel="Chain"
+          />
         </div>
         <div className="flex gap-2">
           <input
@@ -435,19 +436,19 @@ function FreezePanel() {
             autoCorrect="off"
             spellCheck={false}
             autoComplete="off"
-            className="min-h-[44px] min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--bg-raised)] px-4 font-mono text-base text-[var(--fg)] outline-none focus:border-[var(--accent)] sm:text-sm"
+            className="vf-input min-h-[44px] min-w-0 flex-1 px-4 font-mono outline-none sm:text-sm"
           />
           <button
             onClick={runCheck}
             disabled={checking}
-            className="min-h-[44px] shrink-0 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-white pressable disabled:opacity-50"
+            className="vf-btn-primary vf-btn-primary-auto shrink-0 pressable"
           >
             {checking ? "Checking..." : "Check"}
           </button>
         </div>
         {checkErr && <p className="mt-2 text-sm text-[var(--danger)]">{checkErr}</p>}
         {check && (
-          <div className="mt-3 animate-pop-in rounded-2xl border border-[var(--line)] bg-[var(--bg-raised)] p-4">
+          <div className="vf-card-sub mt-3 animate-pop-in p-4">
             <p
               className={
                 "text-sm font-semibold " +
@@ -479,7 +480,7 @@ function FreezePanel() {
       </div>
 
       <div className="mt-8 border-t border-[var(--line)] pt-6">
-        <p className="mono-label mb-3">THE FULL RECORD</p>
+        <p className="mb-3 text-sm font-bold text-[var(--fg)]">The full record</p>
         <p className="max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)]">
           Across every chain, about ${fmtBig(fz.global.frozenUsd)} of USDC
           has been frozen over the years, on {fmtInt(fz.global.wallets)}{" "}
@@ -565,36 +566,36 @@ export function VibrainLive() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-              VIBRAIN
-            </h1>
-            <span className="flex items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-              </span>
-              <span className="mono-label !text-[var(--accent)]">LIVE</span>
-            </span>
-          </div>
-          <p className="mt-2 text-sm text-[var(--fg-muted)]">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-3 sm:mb-8">
+        <div className="min-w-0">
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight text-[var(--fg)]">
+            Vibrain
+          </h1>
+          <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
             Live activity on Arc mainnet. Every number on this page is read
             straight from the chain.
           </p>
         </div>
-        <p className="mono-label">
-          {data
-            ? "UPDATED " + updatedAgo + "S AGO"
-            : failed
-              ? "RECONNECTING"
-              : "CONNECTING"}
-        </p>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)]">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+            </span>
+            <span className="mono-label !text-[var(--accent)]">LIVE</span>
+          </span>
+          <p className="mono-label">
+            {data
+              ? "UPDATED " + updatedAgo + "S AGO"
+              : failed
+                ? "RECONNECTING"
+                : "CONNECTING"}
+          </p>
+        </div>
       </div>
 
       {!data && !failed && (
-        <div className="flex flex-col items-center gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-10 text-center">
+        <div className="vf-card flex flex-col items-center gap-3 p-10 text-center">
           <Spinner />
           <p className="text-sm text-[var(--fg-muted)]">
             Reading the chain...
@@ -602,7 +603,7 @@ export function VibrainLive() {
         </div>
       )}
       {!data && failed && (
-        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-10 text-center">
+        <div className="vf-card p-10 text-center">
           <p className="text-sm text-[var(--fg-muted)]">
             Live data is not answering right now. This page retries on its
             own, nothing is cached or made up here.
@@ -614,10 +615,21 @@ export function VibrainLive() {
         <>
           {/* USDC issued on Arc: live total supply (usdc.cool-style panel) */}
           {data.issued && (
-            <div className="mb-10 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] px-6 py-7 sm:px-8">
+            <div className="vf-card mb-10 p-5 sm:p-6">
+              <SectionHeader
+                className="mb-5"
+                icon={
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v10" />
+                    <path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.9 0-3.2 1-3.2 2.3 0 3 6.4 1.7 6.4 4.4 0 1.3-1.4 2.3-3.2 2.3-1.4 0-2.6-.6-3.2-1.6" />
+                  </svg>
+                }
+                title="USDC issued on Arc"
+                right={<TokenCoinIssued />}
+              />
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
-                  <p className="mono-label mb-2">USDC ISSUED ON ARC</p>
                   <p className="font-mono text-5xl font-bold tracking-tight text-[var(--fg)] sm:text-6xl">
                     {fmtBig(data.issued.total)}
                   </p>
@@ -645,26 +657,25 @@ export function VibrainLive() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line)] px-4 text-sm font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--glass-strong)]"
+                    className="vf-btn-ghost mt-4 min-h-[44px] pressable"
                   >
                     Share on X
                   </a>
                 </div>
-                <TokenCoinIssued />
               </div>
               <div className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-4">
                 {(
                   [
-                    ["PAST HOUR", data.issued.hour],
-                    ["PAST 24 HOURS", data.issued.day],
-                    ["PAST WEEK", data.issued.week],
-                    ["PAST MONTH", data.issued.month],
+                    ["Past hour", data.issued.hour],
+                    ["Past 24 hours", data.issued.day],
+                    ["Past week", data.issued.week],
+                    ["Past month", data.issued.month],
                   ] as const
                 )
                   .filter(([, w]) => w !== null)
                   .map(([label, w]) => (
-                    <div key={label} className="bg-[var(--bg-raised)] px-4 py-3.5">
-                      <p className="mono-label mb-1">{label}</p>
+                    <div key={label} className="bg-[var(--bg)] px-4 py-3.5">
+                      <p className="mb-1 text-xs font-medium text-[var(--fg-muted)]">{label}</p>
                       <p className="font-mono text-base font-semibold text-[var(--success)]">
                         {(w!.pct >= 0 ? "+" : "") + w!.pct.toFixed(2) + "%"}
                       </p>
@@ -681,16 +692,16 @@ export function VibrainLive() {
           <FreezePanel />
 
           {/* Stats strip */}
-          <div className="mb-10 grid grid-cols-2 overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] lg:grid-cols-4">
+          <div className="vf-card mb-10 grid grid-cols-2 overflow-hidden lg:grid-cols-4">
             {[
-              { label: "LATEST BLOCK", value: fmtInt(data.latestBlock) },
-              { label: "BLOCK TIME", value: data.blockTimeSec.toFixed(2) + "s" },
+              { label: "Latest block", value: fmtInt(data.latestBlock) },
+              { label: "Block time", value: data.blockTimeSec.toFixed(2) + "s" },
               {
-                label: "USDC MOVED, LAST ~10 MIN",
+                label: "USDC moved, last ~10 min",
                 value: "$" + fmtUsd(data.stats.totalMoved),
               },
               {
-                label: "USDC TRANSFERS, LAST ~10 MIN",
+                label: "USDC transfers, last ~10 min",
                 value: fmtInt(data.stats.transferCount),
               },
             ].map((s, i) => (
@@ -703,7 +714,7 @@ export function VibrainLive() {
                   (i === 2 ? "max-lg:border-l-0" : "")
                 }
               >
-                <p className="mono-label mb-1.5">{s.label}</p>
+                <p className="mb-1.5 text-xs font-medium text-[var(--fg-muted)]">{s.label}</p>
                 <p className="font-mono text-xl font-semibold text-[var(--fg)]">
                   {s.value}
                 </p>
@@ -713,11 +724,17 @@ export function VibrainLive() {
 
           {/* Notable moves: the window's biggest transfers as one-line stories */}
           {data.transfers.length > 0 && (
-            <section className="mb-10">
-              <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
-                NOTABLE MOVES, LAST ~10 MIN
-              </h2>
-              <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            <section className="vf-card mb-10 p-5 sm:p-6">
+              <SectionHeader
+                className="mb-2"
+                icon={
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 12h4l3 8 4-16 3 8h4" />
+                  </svg>
+                }
+                title="Notable moves, last ~10 min"
+              />
+              <div className="divide-y divide-[var(--line)]">
                 {[...data.transfers]
                   .sort((a, b) => b.amount - a.amount)
                   .slice(0, 3)
@@ -750,11 +767,19 @@ export function VibrainLive() {
 
           <div className="grid min-w-0 gap-10 lg:grid-cols-5">
             {/* Latest blocks */}
-            <section className="min-w-0 max-w-full lg:col-span-2">
-              <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
-                LATEST BLOCKS
-              </h2>
-              <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            <section className="vf-card min-w-0 max-w-full p-5 sm:p-6 lg:col-span-2">
+              <SectionHeader
+                className="mb-2"
+                icon={
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 8 12 3 3 8v8l9 5 9-5Z" />
+                    <path d="m3 8 9 5 9-5" />
+                    <path d="M12 13v8" />
+                  </svg>
+                }
+                title="Latest blocks"
+              />
+              <div className="divide-y divide-[var(--line)]">
                 {data.blocks.map((b) => (
                   <div
                     key={b.number}
@@ -772,11 +797,20 @@ export function VibrainLive() {
             </section>
 
             {/* USDC transfers */}
-            <section className="min-w-0 max-w-full lg:col-span-3">
-              <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
-                RECENT USDC TRANSFERS
-              </h2>
-              <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+            <section className="vf-card min-w-0 max-w-full p-5 sm:p-6 lg:col-span-3">
+              <SectionHeader
+                className="mb-2"
+                icon={
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M17 3l4 4-4 4" />
+                    <path d="M21 7H9" />
+                    <path d="m7 21-4-4 4-4" />
+                    <path d="M3 17h12" />
+                  </svg>
+                }
+                title="Recent USDC transfers"
+              />
+              <div className="divide-y divide-[var(--line)]">
                 {data.transfers.map((t, i) => (
                   <a
                     key={t.txHash + "-" + i}
