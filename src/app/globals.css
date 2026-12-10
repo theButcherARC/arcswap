@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================
-   VibeFlow Design Tokens — Light Premium (theme v2, Haroon, Oct 29 2026)
+   VibeFlow Design Tokens: Light Premium (theme v2, Haroon, Oct 29 2026)
    Palette (5): paper bg, white surface, ink foreground, USDC blue accent, deep blue data accent
    ============================================ */
 :root {
@@ -73,16 +73,142 @@
    Brutalist Grid Utilities
    ============================================ */
 
-/* Hairline-ruled glass panel — the core surface */
+/* Hairline-ruled glass panel: the core surface. Interior cards now
+   carry the RelayPay recipe (owner order, Dec 9 2026): radius 24 and
+   one soft diffuse shadow. See DESIGN.md section 4. */
 .glass-panel {
   background: var(--glass);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(11, 13, 22, 0.05);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
-/* Mono micro-label — FIG/SYS style annotations */
+/* Interior card recipe (RelayPay system, Dec 9 2026) */
+.vf-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(11, 13, 22, 0.05);
+}
+
+/* Sub-card recipe: recipient rows, list rows inside a card */
+.vf-card-sub {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+/* Pale segmented control: glass-strong container, white selected pill */
+.vf-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--glass-strong);
+  border-radius: 999px;
+  padding: 4px;
+}
+.vf-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.vf-seg-btn-on {
+  background: var(--bg-raised);
+  color: var(--fg);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(11, 13, 22, 0.08);
+}
+
+/* Ghost / secondary button: white fill, hairline border */
+.vf-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* Full-pill primary button (lives at the bottom of its card) */
+.vf-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg-raised);
+  font-size: 15px;
+  font-weight: 700;
+}
+.vf-btn-primary:disabled {
+  background: var(--accent-soft);
+  color: var(--fg-faint);
+  cursor: not-allowed;
+}
+/* Primary pill sized to its content (action rows, dropzones) */
+.vf-btn-primary-auto {
+  width: auto;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vf-btn-primary:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+}
+
+/* Dashed add button (add recipient pattern) */
+.vf-btn-dashed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(139, 148, 169, 0.45);
+  background: transparent;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vf-btn-dashed:disabled {
+  color: var(--fg-faint);
+  cursor: not-allowed;
+}
+
+/* Field label above an input (helper text rides the same row,
+   right-aligned, in --fg-faint, via a flex wrapper in the markup) */
+.vf-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 6px;
+}
+
+/* Mono micro-label: FIG/SYS style annotations */
 .mono-label {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 10px;
@@ -332,16 +458,16 @@ select:focus-visible {
   outline: none;
 }
 
-/* Shared soft filled inputs (S2): soft fill, hairline border, 16px
+/* Shared inputs: WHITE fill, hairline border, radius 14, 16px
    type, and exactly ONE focus ring. The .vf-input focus rules below
    use higher specificity than both the rule above and the global
    :focus-visible outline further below, and set outline: none, so a
    focused .vf-input shows only its box-shadow ring, never a double
    ring or outline. */
 .vf-input {
-  background: color-mix(in srgb, var(--glass-strong) 50%, transparent);
+  background: var(--bg-raised);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 16px;
   color: var(--fg);
 }
