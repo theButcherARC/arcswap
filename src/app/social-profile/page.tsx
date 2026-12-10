@@ -6,6 +6,8 @@ import { useAccount, useReadContract } from 'wagmi'
 import { erc20Abi, formatUnits } from 'viem'
 import { TOKENS } from '@/constants/tokens'
 import { useState, useEffect, useCallback } from 'react'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 
 interface ProfileData {
   username: string
@@ -214,18 +216,22 @@ export default function SocialProfilePage() {
   return (
     <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
-        <div className="mb-8">
-          <p className="mono-label !text-[var(--fg-faint)]">ACCOUNT / PROFILE</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">Profile</h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-            Your public VibeFlow identity. People pay you by your handle, not a raw address.
-          </p>
-        </div>
+        <PageHeader
+          title="Profile"
+          subtitle="Your public VibeFlow identity. People pay you by your handle, not a raw address."
+          badge="Profile"
+          badgeIcon={
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+            </svg>
+          }
+        />
 
         <div className="flex flex-col gap-4">
 
           {/* ── Profile header ─────────────────────────────────────────── */}
-          <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-6">
+          <div className="vf-card p-6">
             {isPending ? (
               <div className="h-24 animate-pulse bg-black/[0.06]" />
             ) : !xConnected ? (
@@ -271,7 +277,7 @@ export default function SocialProfilePage() {
                         <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--fg-muted)]">
                           <img src={TOKENS.USDC.logoURI} alt="USDC" className="h-4 w-4" />
                           <span className="font-mono font-semibold text-[var(--fg)]">
-                            {balanceLoading ? '...' : balanceText ?? '—'} USDC
+                            {balanceLoading ? '...' : balanceText ?? '-'} USDC
                           </span>
                           balance
                         </p>
@@ -281,7 +287,7 @@ export default function SocialProfilePage() {
                   <div className="flex shrink-0 items-center gap-3">
                     <button
                       onClick={() => { setForm(extras); setEditing(v => !v) }}
-                      className="min-h-[44px] rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 text-sm font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)]"
+                      className="vf-btn-ghost min-h-[44px] pressable"
                     >
                       Edit profile
                     </button>
@@ -323,29 +329,29 @@ export default function SocialProfilePage() {
                 {editing && (
                   <div className="mt-5 flex animate-pop-in flex-col gap-4 border-t border-[var(--line)] pt-5">
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[var(--fg-muted)]">Display name</label>
+                      <label className="vf-label">Display name</label>
                       <input
                         value={form.displayName}
                         onChange={e => setForm({ ...form, displayName: e.target.value })}
                         maxLength={50}
                         placeholder={profile?.name || 'Your name'}
-                        className="min-h-[44px] w-full rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-3 text-base text-[var(--fg)] outline-none focus:border-[var(--accent)]"
+                        className="vf-input min-h-[44px] w-full px-3.5 py-3 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[var(--fg-muted)]">Bio</label>
+                      <label className="vf-label">Bio</label>
                       <textarea
                         value={form.bio}
                         onChange={e => setForm({ ...form, bio: e.target.value })}
                         maxLength={160}
                         rows={3}
                         placeholder="What do you build, trade or create?"
-                        className="w-full resize-none rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-3 text-base text-[var(--fg)] outline-none focus:border-[var(--accent)]"
+                        className="vf-input w-full resize-none px-3.5 py-3 outline-none"
                       />
                       <p className="mt-1 text-right text-[0.6875rem] text-[var(--fg-faint)]">{form.bio.length}/160</p>
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[var(--fg-muted)]">Telegram</label>
+                      <label className="vf-label">Telegram</label>
                       <input
                         value={form.telegram}
                         onChange={e => setForm({ ...form, telegram: e.target.value })}
@@ -355,14 +361,14 @@ export default function SocialProfilePage() {
                         autoCorrect="off"
                         spellCheck={false}
                         autoComplete="off"
-                        className="min-h-[44px] w-full rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-3 text-base text-[var(--fg)] outline-none focus:border-[var(--accent)]"
+                        className="vf-input min-h-[44px] w-full px-3.5 py-3 outline-none"
                       />
                     </div>
                     <div className="flex items-center gap-3">
                       <button
                         onClick={handleSaveProfile}
                         disabled={saving}
-                        className="min-h-[44px] rounded-lg bg-[var(--accent)] px-6 text-sm font-semibold text-white pressable hover:opacity-85 disabled:opacity-60"
+                        className="vf-btn-primary vf-btn-primary-auto pressable"
                       >
                         {saving ? 'Saving...' : 'Save profile'}
                       </button>
@@ -381,14 +387,22 @@ export default function SocialProfilePage() {
 
           {/* ── Public profile link ────────────────────────────────────── */}
           {xConnected && profile?.username && (
-            <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-6">
-              <p className="text-sm font-semibold text-[var(--fg)]">Your public profile</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">Share this link anywhere. It shows your handle, bio and payment identity.</p>
+            <div className="vf-card p-6">
+              <SectionHeader
+                icon={
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+                    <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+                  </svg>
+                }
+                title="Your public profile"
+                subtitle="Share this link anywhere. It shows your handle, bio and payment identity."
+              />
               <div className="mt-3 flex items-center gap-2">
-                <div className="min-w-0 flex-1 truncate rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-3 font-mono text-sm text-[var(--fg)]">{publicUrl}</div>
+                <div className="vf-card-sub min-w-0 flex-1 truncate px-3.5 py-3 font-mono text-sm text-[var(--fg)]">{publicUrl}</div>
                 <button
                   onClick={() => copyText('link', 'https://' + publicUrl)}
-                  className="min-h-[44px] shrink-0 rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 text-sm font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)]"
+                  className="vf-btn-ghost min-h-[44px] shrink-0 pressable"
                 >
                   {copied === 'link' ? 'Copied' : 'Copy'}
                 </button>
@@ -396,7 +410,7 @@ export default function SocialProfilePage() {
                   href={'/u/' + profile.username}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[44px] shrink-0 items-center rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 text-sm font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                  className="vf-btn-ghost min-h-[44px] shrink-0 pressable"
                 >
                   View
                 </a>
@@ -406,7 +420,7 @@ export default function SocialProfilePage() {
 
           {/* ── Payment identity ───────────────────────────────────────── */}
           {xConnected && (
-            <div className="rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_20%,transparent)] bg-[var(--accent-soft)] p-6">
+            <div className="vf-card p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--bg-raised)] text-xs font-bold text-[var(--accent)]">V</div>
                 <span className="text-sm font-semibold text-[var(--fg)]">VibeID</span>
@@ -416,7 +430,7 @@ export default function SocialProfilePage() {
                 <div className="h-12 animate-pulse bg-black/[0.06]" />
               ) : profile?.vibeId ? (
                 <>
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--bg-raised)] px-4 py-3">
+                  <div className="vf-card-sub flex items-center justify-between gap-3 px-4 py-3">
                     <div>
                       <p className="font-mono text-lg font-bold tracking-widest text-[var(--accent)]">{profile.vibeId}</p>
                       <p className="mt-0.5 text-xs text-[var(--fg-faint)]">Permanent · Cannot be changed</p>
@@ -444,7 +458,7 @@ export default function SocialProfilePage() {
           )}
 
           {/* ── Wallet ─────────────────────────────────────────────────── */}
-          <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-6">
+          <div className="vf-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <div className={'flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ' + (walletConnected ? 'bg-[var(--accent)] text-white' : 'bg-[var(--glass-strong)] text-[var(--fg-muted)]')}>
                 {walletConnected ? '✓' : '1'}
@@ -461,7 +475,7 @@ export default function SocialProfilePage() {
                 </div>
                 <button
                   onClick={() => copyText('wallet', address ?? '')}
-                  className="min-h-[44px] shrink-0 rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 text-sm font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)]"
+                  className="vf-btn-ghost min-h-[44px] shrink-0 pressable"
                 >
                   {copied === 'wallet' ? 'Copied' : 'Copy'}
                 </button>
@@ -470,7 +484,7 @@ export default function SocialProfilePage() {
                 <img src={TOKENS.USDC.logoURI} alt="USDC" className="h-6 w-6" />
                 <div>
                   <p className="font-mono text-lg font-semibold leading-tight text-[var(--fg)]">
-                    {balanceLoading ? '...' : balanceText ?? '—'} USDC
+                    {balanceLoading ? '...' : balanceText ?? '-'} USDC
                   </p>
                   <p className="text-xs text-[var(--fg-faint)]">
                     Balance · Arc Mainnet
@@ -484,7 +498,7 @@ export default function SocialProfilePage() {
           </div>
 
           {/* ── Link handle to wallet ──────────────────────────────────── */}
-          <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-6">
+          <div className="vf-card p-6">
             <div className="mb-4 flex items-center gap-3">
               <div className={'flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ' + (status === 'success' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--glass-strong)] text-[var(--fg-muted)]')}>
                 {status === 'success' ? '✓' : '2'}
@@ -513,7 +527,7 @@ export default function SocialProfilePage() {
                 <button
                   onClick={handleLinkWallet}
                   disabled={!canLink}
-                  className={'flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold pressable ' + (canLink ? 'bg-[#0f1419] text-white hover:opacity-85' : 'cursor-not-allowed bg-[var(--glass-strong)] text-[var(--fg-faint)]')}
+                  className="vf-btn-primary min-h-[44px] pressable"
                 >
                   {status === 'linking' && (
                     <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
