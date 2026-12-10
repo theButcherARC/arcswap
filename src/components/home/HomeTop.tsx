@@ -118,17 +118,17 @@ export function HomeTop() {
   const balances = [
     {
       symbol: "USDC",
-      label: "USDC BALANCE",
+      label: "USDC balance",
       value: fmtBal(data?.[0]?.result as bigint | undefined, TOKENS.USDC.decimals),
     },
     {
       symbol: "EURC",
-      label: "EURC BALANCE",
+      label: "EURC balance",
       value: fmtBal(data?.[1]?.result as bigint | undefined, TOKENS.EURC.decimals),
     },
     {
       symbol: "cirBTC",
-      label: "CIRBTC BALANCE",
+      label: "cirBTC balance",
       value: fmtBal(
         data?.[2]?.result as bigint | undefined,
         TOKENS.cirBTC.decimals,
@@ -139,17 +139,26 @@ export function HomeTop() {
 
   return (
     <div className="mb-10">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
+            Home
+          </h1>
+          <p className="mt-2 text-sm text-[var(--fg-muted)]">
+            Your money and your people, in one place.
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V21h14V9.5" />
+          </svg>
           Home
-        </h1>
-        <p className="mt-2 text-sm text-[var(--fg-muted)]">
-          Your money and your people, in one place.
-        </p>
+        </span>
       </div>
 
       {/* Balance cards: one coin per token */}
-      <div className="mb-6 grid grid-cols-1 overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] sm:grid-cols-3">
+      <div className="vf-card mb-6 grid grid-cols-1 overflow-hidden sm:grid-cols-3">
         {balances.map((b, i) => (
           <div
             key={b.symbol}
@@ -161,7 +170,7 @@ export function HomeTop() {
           >
             <BalanceCoin symbol={b.symbol} size={40} />
             <div className="min-w-0">
-              <p className="mono-label mb-1">{b.label}</p>
+              <p className="mb-1 text-xs font-medium text-[var(--fg-muted)]">{b.label}</p>
               {isConnected ? (
                 <p className="truncate font-mono text-xl font-semibold text-[var(--fg)]">
                   {b.value}
@@ -174,25 +183,34 @@ export function HomeTop() {
         ))}
       </div>
 
-      {/* Quick actions: clean 2x2 grid of tiles */}
-      <div className="grid grid-cols-2 gap-2.5">
-        {[
-          { label: "Send a batch", href: ROUTES.BULK_PAY, icon: "batch" },
-          { label: "Describe it to the agent", href: ROUTES.BULK_PAY_AI, icon: "ai" },
-          { label: "Schedule a payment", href: ROUTES.SCHEDULED, icon: "schedule" },
-          { label: "Watch Arc live", href: ROUTES.VIBRAIN, icon: "live" },
-        ].map((a) => (
-          <Link
-            key={a.label}
-            href={a.href}
-            className="flex min-h-[44px] items-center gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] px-4 py-3 text-sm text-[var(--fg-muted)] pressable hover:border-[var(--accent)] hover:text-[var(--fg)]"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-              {QUICK_ACTION_ICONS[a.icon]}
-            </span>
-            <span className="min-w-0">{a.label}</span>
-          </Link>
-        ))}
+      {/* Quick actions: pale tiles inside one white card */}
+      <div className="vf-card p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-2.5">
+          {[
+            { label: "Send a batch", desc: "Bulk pay in one signature", href: ROUTES.BULK_PAY, icon: "batch" },
+            { label: "Describe it to the agent", desc: "The AI drafts, you review and sign", href: ROUTES.BULK_PAY_AI, icon: "ai" },
+            { label: "Schedule a payment", desc: "Save a batch for later", href: ROUTES.SCHEDULED, icon: "schedule" },
+            { label: "Watch Arc live", desc: "Live activity on Arc", href: ROUTES.VIBRAIN, icon: "live" },
+          ].map((a) => (
+            <Link
+              key={a.label}
+              href={a.href}
+              className="flex min-h-[44px] flex-col items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 pressable hover:border-[var(--accent)]"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                {QUICK_ACTION_ICONS[a.icon]}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-bold text-[var(--fg)]">
+                  {a.label}
+                </span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-[var(--fg-muted)]">
+                  {a.desc}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   );
