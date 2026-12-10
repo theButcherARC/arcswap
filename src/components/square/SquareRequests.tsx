@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { TokenCoin } from "@/components/TokenCoin";
 import { PayRequestButton } from "@/components/square/PayRequestButton";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 type PayRequest = {
   id: string;
@@ -120,17 +121,27 @@ export function SquareRequests() {
 
   return (
     <section className="mb-12" aria-label="Pay requests">
-      <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="mono-label !text-[var(--fg-muted)]">Pay requests</h2>
-        <span className="mono-label">{open.length} open</span>
-      </div>
+      <SectionHeader
+        className="mb-4"
+        icon={
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+          </svg>
+        }
+        title="Pay requests"
+        right={
+          <span className="inline-flex items-center rounded-full bg-[var(--glass-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--fg-muted)]">
+            {open.length} open
+          </span>
+        }
+      />
 
       {/* Create a request */}
-      <div className="mb-6 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5">
+      <div className="vf-card mb-6 p-5 sm:p-6">
         {isConnected ? (
           <>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--line)] px-3.5 sm:w-44">
+              <div className="vf-input flex min-h-[44px] items-center gap-2 px-3.5 sm:w-44">
                 <TokenCoin symbol="USDC" size={20} />
                 <input
                   value={amount}
@@ -147,12 +158,12 @@ export function SquareRequests() {
                 maxLength={140}
                 placeholder="What is it for?"
                 aria-label="What the request is for"
-                className="min-h-[44px] flex-1 rounded-full border border-[var(--line)] bg-transparent px-4 text-base text-[var(--fg)] outline-none placeholder:text-[var(--fg-faint)]"
+                className="vf-input min-h-[44px] flex-1 px-4 outline-none placeholder:text-[var(--fg-faint)]"
               />
               <button
                 onClick={create}
                 disabled={busy || !amount.trim() || !noteText.trim()}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-white pressable hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+                className="vf-btn-primary vf-btn-primary-auto pressable"
               >
                 {busy ? "Signing..." : "Request USDC"}
               </button>
@@ -172,11 +183,11 @@ export function SquareRequests() {
 
       {/* List */}
       {!loaded && (
-        <div className="space-y-3" aria-hidden="true">
+        <div className="space-y-6" aria-hidden="true">
           {[0, 1].map((i) => (
             <article
               key={i}
-              className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5 sm:flex-row sm:items-center"
+              className="vf-card flex flex-col gap-3 p-5 sm:p-6 sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3.5">
                 <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-[var(--glass-strong)]" />
@@ -196,7 +207,7 @@ export function SquareRequests() {
           No pay requests yet. Post the first one above.
         </p>
       )}
-      <div className="space-y-3">
+      <div className="space-y-6">
         {[...open, ...closed].map((r) => {
           const mine =
             !!address &&
@@ -205,7 +216,7 @@ export function SquareRequests() {
           return (
             <article
               key={r.id}
-              className={`flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5 sm:flex-row sm:items-center ${
+              className={`vf-card flex flex-col gap-3 p-5 sm:p-6 sm:flex-row sm:items-center ${
                 isOpen ? "" : "opacity-60"
               }`}
             >
@@ -240,7 +251,7 @@ export function SquareRequests() {
                     <button
                       onClick={() => close(r)}
                       disabled={closingId === r.id}
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] px-5 text-xs font-medium text-[var(--fg-muted)] pressable hover:border-[var(--accent)] hover:text-[var(--fg)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="vf-btn-ghost min-h-[44px] pressable disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {closingId === r.id ? "Signing..." : "Close request"}
                     </button>
@@ -252,7 +263,7 @@ export function SquareRequests() {
                     />
                   )
                 ) : (
-                  <span className="mono-label">Closed</span>
+                  <span className="text-xs font-semibold text-[var(--fg-faint)]">Closed</span>
                 )}
               </div>
             </article>

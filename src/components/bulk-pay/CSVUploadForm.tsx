@@ -16,6 +16,9 @@ import { capMemo, type ReviewLine } from "@/lib/bulkPayReview";
 import { formatMoney } from "@/lib/money";
 import { useArcNetwork } from "@/hooks/useArcNetwork";
 import { useTokenBalance } from "@/hooks/useTokenBalance";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Segmented } from "@/components/ui/Segmented";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -308,68 +311,26 @@ export default function CSVUploadForm() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] px-4 sm:px-6 lg:px-8 pt-10 pb-12">
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto w-full max-w-[1100px]">
 
         {/* ── Header ─────────────────────────────────────────────────────── */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              <span className="text-[var(--fg)]">
-                CSV Upload
+        <PageHeader
+          title="CSV Upload"
+          subtitle="Upload a CSV to pay up to 1,000 recipients in one batch"
+          badge="CSV Upload"
+          badgeIcon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V5m0 0L8 9m4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 16.5V19a1.5 1.5 0 001.5 1.5h13A1.5 1.5 0 0020 19v-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+          className={address ? "mb-3" : ""}
+        />
+        {address && (
+          <div className="mb-6 flex justify-end sm:mb-8">
+            <div className="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-2">
+              <span className="text-xs font-medium text-[var(--fg-faint)]">Balance</span>
+              <span className="text-xs font-semibold text-[var(--fg-muted)]">
+                {balance} {selectedSymbol}
               </span>
-            </h1>
-            <p className="text-sm text-[var(--fg-muted)] mt-2 max-w-md">
-              Upload a CSV to pay up to 1,000 recipients in one batch
-            </p>
-            {/* Token toggle */}
-            <div className="mt-4 flex items-center gap-4">
-              <div
-                className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-1"
-                role="group"
-                aria-label="Select token"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedSymbol("USDC")}
-                  aria-pressed={selectedSymbol === "USDC"}
-                  className={
-                    "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                    (selectedSymbol === "USDC"
-                      ? "bg-[var(--fg)] text-[var(--bg)]"
-                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                  }
-                >
-                  USDC
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSymbol("EURC")}
-                  aria-pressed={selectedSymbol === "EURC"}
-                  className={
-                    "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                    (selectedSymbol === "EURC"
-                      ? "bg-[var(--fg)] text-[var(--bg)]"
-                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                  }
-                >
-                  EURC
-                </button>
-              </div>
             </div>
           </div>
-
-          {/* Right side: balance + nav tab */}
-          <div className="flex items-center gap-3">
-            {address && (
-              <div className="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-3.5 py-2">
-                <span className="text-xs font-medium text-[var(--fg-faint)]">Balance</span>
-                <span className="text-xs font-semibold text-[var(--fg-muted)]">
-                  {balance} {selectedSymbol}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
+        )}
 
         {/* Pay page nav tabs */}
         <nav aria-label="Pay pages" className="mb-6 flex items-center gap-1 border-b border-[var(--line)]">
@@ -384,25 +345,18 @@ export default function CSVUploadForm() {
           </span>
         </nav>
 
-        {/* ── Automation banner: the AI agent path ─────────────────────── */}
-        <Link
-          href="/bulk-pay"
-          className="group -mt-4 mb-6 flex items-center justify-between gap-4 rounded-[var(--radius)] border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-5 py-4 transition-colors duration-200 hover:border-[var(--accent)]/60"
-        >
-          <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
-            <span className="font-semibold text-[var(--fg)]">Prefer automation?</span>{" "}
-            Skip the spreadsheet. Describe the payments in one sentence and the AI drafts the batch for you. You review and sign, nothing is sent before that.
-          </p>
-          <span className="shrink-0 text-sm font-semibold text-[var(--accent)]">
-            Try the agent
-          </span>
-        </Link>
-
+        
         {/* ── Main card ──────────────────────────────────────────────────── */}
-        <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg-raised)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)]">
+          <div className="vf-card p-5 sm:p-7">
 
           {/* ── Input mode tabs ────────────────────────────────────────── */}
-          <div className="px-6 sm:px-8 pt-6 pb-0 flex items-center gap-1 border-b border-[var(--line)]">
+          <SectionHeader
+              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V5m0 0L8 9m4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 16.5V19a1.5 1.5 0 001.5 1.5h13A1.5 1.5 0 0020 19v-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+              title="Upload your CSV"
+              className="mb-5"
+            />
+            <div className="flex items-center gap-1 border-b border-[var(--line)]">
             <button
               type="button"
               onClick={() => setInputMode("upload")}
@@ -430,11 +384,7 @@ export default function CSVUploadForm() {
           </div>
 
           {/* ── Drop zone / Paste mode ─────────────────────────────────── */}
-          <div key={inputMode} className="tab-panel p-6 sm:p-8 border-b border-[var(--line)]">
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V5m0 0L8 9m4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 16.5V19a1.5 1.5 0 001.5 1.5h13A1.5 1.5 0 0020 19v-2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
-              <h3 className="mono-label">CSV Upload</h3>
-            </div>
+          <div key={inputMode} className="tab-panel border-b border-[var(--line)] py-6">
             {inputMode === "upload" ? (
               <>
                 {/* Upload file mode */}
@@ -445,18 +395,18 @@ export default function CSVUploadForm() {
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
                   className={[
-                    "w-full rounded-[var(--radius)] border-2 border-dashed transition-colors duration-300 flex flex-col items-center justify-center gap-4 py-14 px-6 cursor-pointer group",
+                    "group flex min-h-[190px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[18px] border-2 border-dashed px-6 py-10 transition-colors duration-300",
                     isDragging
                       ? "border-[var(--accent)] bg-[var(--accent-soft)]"
                       : fileName
-                        ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_4%,transparent)] hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)]"
-                        : "border-[var(--line)] bg-black/[0.03] hover:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] hover:bg-[var(--accent-soft)]",
+                        ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--bg)] hover:border-[color-mix(in_srgb,var(--accent)_60%,transparent)]"
+                        : "border-[var(--line)] bg-[var(--bg)] hover:border-[color-mix(in_srgb,var(--accent)_35%,transparent)] hover:bg-[var(--accent-soft)]",
                   ].join(" ")}
                 >
                   {/* Icon */}
                   <div className={[
-                    "flex h-14 w-14 items-center justify-center rounded-[var(--radius)] border transition-colors duration-300",
-                    fileName ? "border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] text-[var(--success)]" : "border-[var(--line)] bg-black/[0.03] group-hover:border-[color-mix(in_srgb,var(--accent)_30%,transparent)] group-hover:bg-[var(--accent-soft)]",
+                    "flex h-14 w-14 items-center justify-center rounded-full transition-colors duration-300",
+                    fileName ? "bg-[var(--accent-soft)] text-[var(--success)]" : "bg-[var(--glass-strong)] text-[var(--fg-muted)] group-hover:bg-[var(--accent-soft)]",
                   ].join(" ")}>
                     {fileName ? (
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -517,12 +467,12 @@ export default function CSVUploadForm() {
               <>
                 {/* Paste mode */}
                 <div className="space-y-3">
-                  <label className="block text-xs font-semibold text-[var(--fg-muted)]">CSV Content</label>
+                  <label className="vf-label">CSV Content</label>
                   <textarea
                     value={pasteContent}
                     onChange={handlePaste}
                     placeholder="Paste CSV content here - name, address, amount per line"
-                    className={"vf-input w-full h-48 px-4 py-3 font-mono resize-none" + (parseErrors.length > 0 ? " vf-input-error" : "")}
+                    className={"vf-input h-48 w-full rounded-2xl px-4 py-3 font-mono resize-none" + (parseErrors.length > 0 ? " vf-input-error" : "")}
                   />
                   <p className="text-[0.6875rem] text-[var(--fg-faint)] leading-relaxed">
                     Format: <span className="font-mono text-[var(--fg-faint)]">name, address, amount</span> or <span className="font-mono text-[var(--fg-faint)]">address, amount</span> - one row per line, no header required
@@ -532,9 +482,23 @@ export default function CSVUploadForm() {
             )}
           </div>
 
+          {/* ── Token + max rows note ─────────────────────────────── */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] py-4">
+            <Segmented
+              options={[
+                { value: "USDC", label: "USDC" },
+                { value: "EURC", label: "EURC" },
+              ]}
+              value={selectedSymbol}
+              onChange={(v) => setSelectedSymbol(v as TokenSymbol)}
+              ariaLabel="Select token"
+            />
+            <span className="text-xs text-[var(--fg-faint)]">Up to 1,000 recipients in one batch</span>
+          </div>
+
           {/* ── Parse errors ───────────────────────────────────────────── */}
           {parseErrors.length > 0 && (
-            <div role="alert" className="px-6 sm:px-8 py-4 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--warn)_3%,transparent)]">
+            <div role="alert" className="mt-4 rounded-2xl bg-[color-mix(in_srgb,var(--warn)_3%,transparent)] px-4 py-4">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center border border-[color-mix(in_srgb,var(--warn)_30%,transparent)] bg-[var(--warn-soft)] text-[var(--warn)]">
                   <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -560,7 +524,7 @@ export default function CSVUploadForm() {
 
           {/* ── Preview table ──────────────────────────────────────────── */}
           {rows.length > 0 && (
-            <div className="animate-pop-in px-6 sm:px-8 py-6 border-b border-[var(--line)]">
+            <div className="animate-pop-in border-b border-[var(--line)] py-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.2a3.5 3.5 0 010 6M17.5 14.7c1.7.6 2.7 1.9 3 4.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
@@ -578,9 +542,9 @@ export default function CSVUploadForm() {
                 </span>
               </div>
 
-              <div className="border border-[var(--line)] overflow-hidden">
+              <div className="vf-card-sub overflow-hidden">
                 {/* Table header */}
-                <div className="grid grid-cols-[1fr_2fr_auto] gap-0 border-b border-[var(--line)] bg-black/[0.03]">
+                <div className="grid grid-cols-[1fr_2fr_auto] gap-0 border-b border-[var(--line)] bg-[var(--bg)]">
                   <div className="px-4 py-2.5 text-[0.625rem] font-semibold text-[var(--fg-faint)] uppercase tracking-wider">Name</div>
                   <div className="px-4 py-2.5 text-[0.625rem] font-semibold text-[var(--fg-faint)] uppercase tracking-wider">Address</div>
                   <div className="px-4 py-2.5 text-[0.625rem] font-semibold text-[var(--fg-faint)] uppercase tracking-wider text-right">Amount</div>
@@ -591,7 +555,7 @@ export default function CSVUploadForm() {
                   {previewRows.map((row, i) => (
                     <div
                       key={i}
-                      className="grid grid-cols-[1fr_2fr_auto] gap-0 border-b border-[var(--line)] last:border-0 hover:bg-black/[0.04] transition-colors duration-150"
+                      className="grid grid-cols-[1fr_2fr_auto] gap-0 border-b border-[var(--line)] last:border-0 hover:bg-[var(--bg)] transition-colors duration-150"
                     >
                       <div className="px-4 py-3 text-xs text-[var(--fg-muted)] truncate">{row.name}</div>
                       <div className="px-4 py-3 text-xs text-[var(--fg-muted)] font-mono truncate">
@@ -609,7 +573,7 @@ export default function CSVUploadForm() {
                   <button
                     type="button"
                     onClick={() => setShowAll((v) => !v)}
-                    className="w-full py-3 text-xs text-[var(--fg-faint)] hover:text-[var(--fg)] hover:bg-black/[0.04] transition-colors duration-200 border-t border-[var(--line)]"
+                    className="w-full py-3 text-xs text-[var(--fg-faint)] hover:text-[var(--fg)] hover:bg-[var(--bg)] transition-colors duration-200 border-t border-[var(--line)]"
                   >
                     {showAll
                       ? "Show less"
@@ -621,13 +585,10 @@ export default function CSVUploadForm() {
           )}
 
           {/* ── Memo field ─────────────────────────────────────────────── */}
-          <div className="px-6 sm:px-8 py-6 border-b border-[var(--line)]">
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5L3.5 12.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg></span>
-              <label className="mono-label">
+          <div className="border-b border-[var(--line)] py-6">
+            <label className="vf-label">
                 Payroll Label <span className="normal-case font-normal text-[var(--fg-faint)]">(optional)</span>
               </label>
-            </div>
             <input
               type="text"
               value={memo}
@@ -658,7 +619,7 @@ export default function CSVUploadForm() {
           </div>
 
           {/* ── Footer: error + wallet state + send ────────────────────── */}
-          <div className="px-6 sm:px-8 py-6">
+          <div className="pt-6">
             {/* Tx error */}
             {txError && (
               <div role="alert" className="mb-4 rounded-lg border border-[color-mix(in_srgb,var(--danger)_20%,transparent)] bg-[color-mix(in_srgb,var(--danger)_6%,transparent)] px-4 py-3 text-xs text-[var(--danger)]">
@@ -687,25 +648,23 @@ export default function CSVUploadForm() {
               </button>
             )}
 
-            {/* Stats bar */}
+            {/* Summary rows */}
             {rows.length > 0 && (
-              <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-[var(--line)] bg-black/[0.03] px-4 py-2.5">
-                <span className="text-[0.6875rem] text-[var(--fg-faint)] whitespace-nowrap">
-                  Recipients: <span className="text-[var(--fg-muted)] font-medium">{rows.length}</span>
-                </span>
-                <span className="text-[var(--fg-faint)] text-[0.6875rem]">|</span>
-                <span className="text-[0.6875rem] text-[var(--fg-faint)] whitespace-nowrap">
-                  Total: <span className="text-[var(--fg-muted)] font-medium">
+              <div className="mb-4 border-t border-[var(--line)]">
+                <div className="flex items-center justify-between border-b border-[var(--line)] py-3">
+                  <span className="text-sm text-[var(--fg-muted)]">Recipients</span>
+                  <span className="font-mono text-sm font-semibold text-[var(--fg)]">{rows.length}</span>
+                </div>
+                <div className="flex items-center justify-between border-b border-[var(--line)] py-3">
+                  <span className="text-sm text-[var(--fg-muted)]">Total</span>
+                  <span className="font-mono text-sm font-semibold text-[var(--fg)]">
                     {selectedSymbol === "USDC" ? "$" : "€"}{formatMoney(totalAmount)} {selectedSymbol}
                   </span>
-                </span>
+                </div>
                 {parseErrors.length > 0 && (
-                  <>
-                    <span className="text-[var(--fg-faint)] text-[0.6875rem]">|</span>
-                    <span className="text-[0.6875rem] text-[color-mix(in_srgb,var(--warn)_70%,transparent)] whitespace-nowrap">
-                      {parseErrors.length} row{parseErrors.length !== 1 ? "s" : ""} skipped
-                    </span>
-                  </>
+                  <p className="py-3 text-xs text-[color-mix(in_srgb,var(--warn)_70%,transparent)]">
+                    {parseErrors.length} row{parseErrors.length !== 1 ? "s" : ""} skipped
+                  </p>
                 )}
               </div>
             )}
@@ -735,12 +694,7 @@ export default function CSVUploadForm() {
               onClick={handleSend}
               disabled={!canSend}
               aria-live="polite"
-              className={
-                "w-full rounded-full px-6 py-3.5 text-sm font-semibold pressable flex items-center justify-center gap-2.5 " +
-                (canSend
-                  ? "bg-[var(--fg)] text-[var(--bg)]"
-                  : "bg-black/[0.04] text-[var(--fg-faint)] cursor-not-allowed")
-              }
+              className="vf-btn-primary pressable"
             >
               {isSending ? (
                 <>
@@ -778,7 +732,54 @@ export default function CSVUploadForm() {
               atomic, and every line is verified onchain afterwards.
             </p>
           </div>
+          </div>
 
+          {/* ── Right column ─────────────────────────────────────── */}
+          <div className="flex flex-col gap-6">
+            <div className="vf-card p-5 sm:p-7">
+              <SectionHeader
+                icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5"/><path d="M12 11v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/><circle cx="12" cy="8" r="1" fill="currentColor"/></svg>}
+                title="How it works"
+              />
+              <div className="mt-2">
+                <div className="flex gap-3.5 border-b border-[var(--line)] py-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-strong)] text-sm font-bold text-[var(--fg)]">1</span>
+                  <div>
+                    <p className="text-sm font-bold text-[var(--fg)]">Download the template</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--fg-muted)]">Columns: name, address, amount, or just address, amount.</p>
+                  </div>
+                </div>
+                <div className="flex gap-3.5 border-b border-[var(--line)] py-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-strong)] text-sm font-bold text-[var(--fg)]">2</span>
+                  <div>
+                    <p className="text-sm font-bold text-[var(--fg)]">Fill in wallet addresses and amounts</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--fg-muted)]">No header row required</p>
+                  </div>
+                </div>
+                <div className="flex gap-3.5 py-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-strong)] text-sm font-bold text-[var(--fg)]">3</span>
+                  <div>
+                    <p className="text-sm font-bold text-[var(--fg)]">Upload, review and sign</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-[var(--fg-muted)]">You review and sign, nothing is sent before that.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ── Automation banner: the AI agent path ─────────────────────── */}
+        <Link
+          href="/bulk-pay"
+          className="vf-card group flex items-center justify-between gap-4 p-5"
+        >
+          <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+            <span className="font-semibold text-[var(--fg)]">Prefer automation?</span>{" "}
+            Skip the spreadsheet. Describe the payments in one sentence and the AI drafts the batch for you. You review and sign, nothing is sent before that.
+          </p>
+          <span className="shrink-0 text-sm font-semibold text-[var(--accent)]">
+            Try the agent
+          </span>
+        </Link>
+          </div>
         </div>
       </div>
     </div>

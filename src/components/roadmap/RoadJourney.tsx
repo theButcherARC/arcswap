@@ -149,17 +149,13 @@ export default function RoadJourney() {
               </div>
               <div
                 data-stop={stopY(i) / H}
-                className={`rj-banner absolute w-[30%] bg-[var(--bg-raised)] px-6 py-5 ${
-                  leftSide
-                    ? "[clip-path:polygon(0_0,calc(100%-20px)_0,100%_50%,calc(100%-20px)_100%,0_100%)]"
-                    : "[clip-path:polygon(20px_0,100%_0,100%_100%,20px_100%,0_50%)]"
-                }`}
+                className="rj-banner vf-card absolute w-[30%] p-6"
                 style={{
                   top: `${topPct}%`,
                   ...(leftSide ? { left: "0.5%" } : { right: "0.5%" }),
                 }}
               >
-                <p className="mono-label mb-2" style={{ color: item.color }}>
+                <p className="mb-2 text-xs font-bold" style={{ color: item.color }}>
                   {item.phase}
                 </p>
                 <h3 className="text-lg font-bold leading-snug tracking-tight" style={{ color: titleColor(item) }}>
@@ -192,9 +188,9 @@ export default function RoadJourney() {
               </div>
               <div
                 data-stop={(i + 0.5) / ITEMS.length}
-                className="rj-card flex-1 rounded-2xl border border-[var(--line)] bg-[var(--bg-raised)] p-4"
+                className="rj-card vf-card flex-1 p-5"
               >
-                <p className="mono-label mb-1.5" style={{ color: item.color }}>
+                <p className="mb-1.5 text-xs font-bold" style={{ color: item.color }}>
                   {item.phase}
                 </p>
                 <h3 className="text-base font-bold leading-snug tracking-tight" style={{ color: titleColor(item) }}>
@@ -209,7 +205,7 @@ export default function RoadJourney() {
 
       {/* Destination */}
       <div className="mx-auto mt-16 max-w-xl text-center">
-        <p className="mono-label mb-3">THE DESTINATION</p>
+        <p className="mb-3 text-xs font-bold tracking-widest text-[var(--fg-muted)]">THE DESTINATION</p>
         <p className="text-2xl font-bold tracking-tight">A dollar sent is a dollar received.</p>
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
           Stablecoin payments for everyone, everywhere. That is where this road ends.

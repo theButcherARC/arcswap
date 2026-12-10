@@ -18,6 +18,9 @@ import { BATCHPAY_CHUNK_SIZE } from "@/services/bulkPayService";
 import { loadPaidRecipientAddresses } from "@/lib/paidHistory";
 import { effectiveMemo, type ReviewLine } from "@/lib/bulkPayReview";
 import { formatMoney } from "@/lib/money";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Segmented } from "@/components/ui/Segmented";
 import BulkPaySuccess from "./BulkPaySuccess";
 import RecipientRow from "./RecipientRow";
 import ReviewFlags from "./ReviewFlags";
@@ -550,7 +553,7 @@ export default function BulkPayForm() {
   /*  RENDER - single return, ternary for success state               */
   /* ================================================================ */
   return (
-    <div className="relative min-h-screen bg-[var(--bg)] pt-10 pb-28 px-4">
+    <div className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10">
       {status === "success" ? (
         <BulkPaySuccess
           txHash={txHash || ""}
@@ -561,57 +564,21 @@ export default function BulkPayForm() {
       ) : (
         <div className="mx-auto max-w-3xl px-2 sm:px-4 lg:max-w-6xl">
           {/* ===================== SECTION 1: PAGE HEADER ===================== */}
-          <div className="rule-tick mb-7 pt-5 sm:mb-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <span className="mono-label mb-2 block">SYS.PAY / BATCH.TRANSFER</span>
-                <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-                  Quick Pay
-                </h1>
-                <p className="text-sm text-[var(--fg-muted)] mt-2 max-w-md">
-                  {selectedSymbol === "USDC"
-                    ? "Send USDC to your entire team in one batch"
-                    : "Send EURC to your entire team in one batch"}
-                </p>
-              </div>
-
-              {/* Single quiet control row: token switch + CSV link */}
-              <div className="flex items-center gap-4">
-                <div
-className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-1"
-                  role="group"
-                  aria-label="Select token"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSymbol("USDC")}
-                    aria-pressed={selectedSymbol === "USDC"}
-                    className={
-                      "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                      (selectedSymbol === "USDC"
-                        ? "bg-[var(--fg)] text-[var(--bg)]"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                    }
-                  >
-                    USDC
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSymbol("EURC")}
-                    aria-pressed={selectedSymbol === "EURC"}
-                    className={
-                      "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                      (selectedSymbol === "EURC"
-                        ? "bg-[var(--fg)] text-[var(--bg)]"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                    }
-                  >
-                    EURC
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PageHeader
+            title="Quick Pay"
+            subtitle={
+              selectedSymbol === "USDC"
+                ? "Send USDC to your entire team in one batch"
+                : "Send EURC to your entire team in one batch"
+            }
+            badge="Quick Pay"
+            badgeIcon={
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 2 11 13" />
+                <path d="M22 2 15 22l-4-9-9-4Z" />
+              </svg>
+            }
+          />
 
           {/* Pay page nav tabs */}
           <nav aria-label="Pay pages" className="mb-7 flex items-center gap-1 border-b border-[var(--line)]">
@@ -628,9 +595,9 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
           {/* Wallet requirement banner (shown until connected) */}
           {!isConnected ? (
-            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--accent-soft)] px-4 py-3 sm:flex-row sm:items-center">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <div className="vf-card mb-7 flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
+              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
                   <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
                   <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
@@ -647,96 +614,98 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
           ) : null}
 
           <form onSubmit={handleSubmit}>
-            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
+            <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-6">
             <div className="min-w-0">
-            {/* ===================== SECTION 3: INPUT MODE TOGGLE ===================== */}
-            <div className="flex flex-col gap-3 mb-6 px-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 6h16" />
-                    <path d="M4 12h16" />
-                    <path d="M4 18h16" />
-                    <circle cx="9" cy="6" r="2" />
-                    <circle cx="15" cy="12" r="2" />
-                    <circle cx="7" cy="18" r="2" />
-                  </svg>
-                </span>
-                <h3 className="mono-label">Distribution Mode</h3>
-              </div>
-              <div
-                className="flex w-full items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-0.5 sm:w-auto"
-                role="group"
-                aria-label="Distribution mode"
-              >
+            <div className="vf-card p-5 sm:p-7">
+            {/* ===================== CARD HEADER: RECIPIENTS ===================== */}
+            <SectionHeader
+              icon={
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              }
+              title="Recipients"
+              subtitle="Paste each person's wallet address (it starts with 0x). If they have a VibeID, you can type their @handle instead and the address fills in for you."
+              right={
                 <button
                   type="button"
-                  onClick={() => setInputMode("percentage")}
-                  disabled={isSending}
-                  aria-pressed={inputMode === "percentage"}
-                  className={
-                    "flex min-h-11 flex-1 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable sm:flex-none " +
-                    (inputMode === "percentage"
-                      ? "bg-[var(--fg)] text-[var(--bg)]"
-                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                  }
+                  onClick={addRecipient}
+                  disabled={atMaxRecipients || isSending}
+                  className="vf-btn-ghost pressable disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  % Split
+                  Add recipient
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setInputMode("amount")}
-                  disabled={isSending}
-                  aria-pressed={inputMode === "amount"}
-                  className={
-                    "flex min-h-11 flex-1 items-center justify-center rounded-md px-4 py-1.5 text-xs font-semibold pressable sm:flex-none " +
-                    (inputMode === "amount"
-                      ? "bg-[var(--fg)] text-[var(--bg)]"
-                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                  }
-                >
-                  $ Amount
-                </button>
-              </div>
+              }
+            />
+
+            {/* Token switch + CSV link row */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <Segmented
+                options={[
+                  { value: "USDC", label: "USDC" },
+                  { value: "EURC", label: "EURC" },
+                ]}
+                value={selectedSymbol}
+                onChange={(v) => setSelectedSymbol(v as "USDC" | "EURC")}
+                ariaLabel="Select token"
+              />
+              <Link href="/bulk-pay/upload" className="vf-btn-ghost pressable">
+                Upload CSV
+              </Link>
             </div>
 
-            {/* Mode hint in plain words */}
-            <p className="px-6 -mt-3 mb-6 text-[0.6875rem] text-[var(--fg-faint)] leading-relaxed">
-              {inputMode === "percentage"
-                ? "Split mode: enter one total below, then give each person a percentage of it. The percentages must add up to 100%."
-                : "Amount mode: type the exact amount each person should receive."}
-            </p>
+            {/* ===================== DISTRIBUTION MODE ===================== */}
+            <div className="mt-6 border-t border-[var(--line)] pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm font-semibold text-[var(--fg)]">
+                  Distribution mode
+                </span>
+                <Segmented
+                  options={[
+                    { value: "percentage", label: "Split" },
+                    { value: "amount", label: "Amount" },
+                  ]}
+                  value={inputMode}
+                  onChange={(v) => setInputMode(v as InputMode)}
+                  ariaLabel="Distribution mode"
+                  disabled={isSending}
+                />
+              </div>
+              {/* Mode hint in plain words */}
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                {inputMode === "percentage"
+                  ? "Split mode: enter one total below, then give each person a percentage of it. The percentages must add up to 100%."
+                  : "Amount mode: type the exact amount each person should receive."}
+              </p>
+            </div>
 
             {/* ===================== SECTION 4: TOTAL AMOUNT (percentage mode) ===================== */}
             {inputMode === "percentage" ? (
-              <div className="mb-8 glass-panel p-6">
-                <div className="mb-4 flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v10" />
-                      <path d="M15.5 9.5c-.6-1-1.9-1.5-3.5-1.5-2 0-3.5 1-3.5 2.5 0 3.5 7 1.8 7 4.5 0 1.5-1.6 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.6" />
-                    </svg>
-                  </span>
-                  <h3 className="mono-label">Total Amount to Distribute</h3>
-                </div>
+              <div className="mt-6">
+                <label htmlFor="qp-total-amount" className="vf-label">
+                  Total amount to distribute
+                </label>
                 <div className="flex items-stretch gap-3">
                   <div className="relative flex-1">
                     <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-[var(--fg-faint)] font-medium pointer-events-none">
                       $                     </span>
                     <input
+                      id="qp-total-amount"
                       type="text"
                       inputMode="decimal"
                       value={totalAmountInput}
                       onChange={(e) => setTotalAmountInput(e.target.value)}
                       disabled={isSending}
                       placeholder="0.00"
-                      className="vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] pl-9 pr-4 py-4 text-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="vf-input w-full text-[var(--fg)] placeholder:text-[var(--fg-faint)] pl-9 pr-4 py-4 text-xl font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                     />
                   </div>
-                  <div className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 shrink-0">
+                  <div className="flex items-center rounded-[14px] border border-[var(--line)] bg-[var(--bg-raised)] px-4 shrink-0">
                     <span className="text-sm font-semibold text-[var(--fg-muted)]">
-                      USDC
+                      {selectedSymbol}
                     </span>
                   </div>
                 </div>
@@ -766,7 +735,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                         className="text-[var(--fg-faint)]"
                       />
                     </svg>
-                    <span className="text-[0.6875rem] text-[var(--fg-faint)]">
+                    <span className="text-xs text-[var(--fg-faint)]">
                       Protocol fee: {formatMoney(summaryData.fee)} USDC (0.2%)
                     </span>
                   </div>
@@ -774,39 +743,23 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
               </div>
             ) : null}
 
-            {/* ===================== SECTION 5: RECIPIENTS ===================== */}
-            <div className="mb-6">
-              <div className="mb-4 flex items-center gap-2.5 px-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                </span>
-                <h3 className="mono-label">Recipients</h3>
-              </div>
-              <p className="px-4 mb-3 text-[0.6875rem] text-[var(--fg-faint)] leading-relaxed">
-                Paste each person&apos;s wallet address (it starts with 0x).
-                If they have a VibeID, you can type their @handle instead and
-                the address fills in for you.
-              </p>
+            {/* ===================== SECTION 5: RECIPIENT ROWS ===================== */}
+            <div className="mt-6 border-t border-[var(--line)] pt-6">
               {/* Column headers */}
-              <div className="hidden items-center gap-3 px-4 pb-3 lg:flex">
-                <div className="w-7 shrink-0" />
+              <div className="hidden items-center gap-3 pb-3 lg:flex">
+                <div className="w-8 shrink-0" />
                 <div className="min-w-[120px] flex-1">
-                  <span className="mono-label">
+                  <span className="text-[13px] font-semibold text-[var(--fg-muted)]">
                     Recipient
                   </span>
                 </div>
                 <div className="min-w-[180px] flex-[1.5]">
-                  <span className="mono-label">
+                  <span className="text-[13px] font-semibold text-[var(--fg-muted)]">
                     Address
                   </span>
                 </div>
-                <div className="w-[130px] shrink-0 text-right">
-                  <span className="mono-label">
+                <div className="w-[150px] shrink-0 text-right">
+                  <span className="text-[13px] font-semibold text-[var(--fg-muted)]">
                     {inputMode === "amount" ? "Amount" : "Percentage"}
                   </span>
                 </div>
@@ -821,6 +774,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     recipient={recipient}
                     index={i}
                     inputMode={inputMode}
+                    tokenSymbol={selectedSymbol}
                     totalAmount={totalAmountForHint}
                     onNameChange={handleNameChange}
                     onAddressChange={handleAddressChange}
@@ -843,8 +797,8 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 </button>
               ) : (
               <div className="mt-6">
-                <label className="block text-xs font-medium text-[var(--fg-faint)] mb-1.5">
-                  Payroll Label <span className="text-[var(--fg-faint)]">(optional)</span>
+                <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)]">
+                  Payroll label <span className="font-normal text-[var(--fg-faint)]">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -892,13 +846,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 type="button"
                 onClick={addRecipient}
                 disabled={atMaxRecipients || isSending}
-                className={
-                  "w-full mt-3 rounded-[var(--radius)] border border-dashed py-4 " +
-                  "text-sm font-medium pressable " +
-                  (atMaxRecipients || isSending
-                    ? "border-[var(--line)] bg-black/[0.03] text-[var(--fg-faint)] cursor-not-allowed"
-                    : "border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-black/[0.03] text-[var(--fg-muted)] hover:text-[var(--data)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)]")
-                }
+                className="vf-btn-dashed pressable mt-3"
               >
                 {atMaxRecipients ? (
                   <span className="flex items-center justify-center gap-2">
@@ -946,8 +894,8 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 )}
               </button>
               {inputMode === "percentage" ? (
-                <div className="mt-3 flex items-center justify-between rounded-lg border border-[var(--line)] bg-black/[0.03] px-4 py-2.5">
-                  <span className="text-[0.6875rem] text-[var(--fg-faint)]">
+                <div className="mt-4 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3">
+                  <span className="text-[13px] text-[var(--fg-muted)]">
                     Total allocated (must equal 100%)
                   </span>
                   <span
@@ -965,28 +913,25 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 </div>
               ) : null}
             </div>
+            </div>
 
             {/* ===================== REVIEW STEP ===================== */}
             {showReview ? (
               <div
                 ref={reviewRef}
-                className="mt-10 animate-pop-in rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--bg-raised)] p-5"
+                className="vf-card mt-6 animate-pop-in p-5 sm:p-7"
               >
-                <div className="mb-4 flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <SectionHeader
+                  className="mb-5"
+                  icon={
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
                       <path d="m9 12 2 2 4-4" />
                     </svg>
-                  </span>
-                  <h3 className="mono-label">SYS.REVIEW / BEFORE YOU SIGN</h3>
-                </div>
-                <h2 className="text-lg font-semibold text-[var(--fg)]">
-                  Review this batch
-                </h2>
-                <p className="text-xs text-[var(--fg-faint)] mt-1 mb-4 leading-relaxed">
-                  Check every recipient and amount. Nothing has been sent yet.
-                </p>
+                  }
+                  title="Review this batch"
+                  subtitle="Check every recipient and amount. Nothing has been sent yet."
+                />
 
                 <ExactTotalCard
                   total={reviewTotal}
@@ -1003,7 +948,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   currencySymbol={selectedSymbol === "EURC" ? "€" : "$"}
                 />
 
-                <div className="overflow-hidden rounded-lg border border-[var(--line)]">
+                <div className="overflow-hidden rounded-2xl border border-[var(--line)]">
                   <div className="max-h-96 divide-y divide-[var(--line)] overflow-y-auto">
                   {reviewRecipients.map((r) => (
                     <div key={r.id} className="px-3.5 py-2.5">
@@ -1078,15 +1023,16 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
                 {/* Schedule for later */}
                 <div className="mt-5 border-t border-[var(--line)] pt-4">
-                  <div className="mb-4 flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <SectionHeader
+                    className="mb-4"
+                    icon={
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" />
                         <path d="M12 7v5l3 2" />
                       </svg>
-                    </span>
-                    <h3 className="mono-label">Or save it for later</h3>
-                  </div>
+                    }
+                    title="Or save it for later"
+                  />
                   {session?.user ? (
                     <>
                       <p className="text-xs text-[var(--fg-faint)] leading-relaxed">
@@ -1106,7 +1052,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                           type="button"
                           onClick={handleSaveSchedule}
                           disabled={scheduleSaving || !scheduleDate}
-                          className="min-h-11 rounded-lg border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-medium text-[var(--data)] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+                          className="vf-btn-ghost pressable disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {scheduleSaving
                             ? "Saving..."
@@ -1146,117 +1092,112 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
             {/* ===================== SECTION 6 + 7: SUMMARY + SEND ===================== */}
             <div className="mt-10 min-w-0 lg:sticky lg:top-24 lg:mt-0">
               {/* Summary + send card */}
-              <div
-                className={
-                  "rounded-[var(--radius)] border p-5 transition-colors duration-300 " +
-                  (summaryData.isFullyAllocated && !summaryData.isOverAllocated
-                    ? "border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)]"
-                    : summaryData.isOverAllocated
-                      ? "border-[color-mix(in_srgb,var(--danger)_25%,transparent)] bg-[color-mix(in_srgb,var(--danger)_6%,transparent)]"
-                      : "border-[var(--line)] bg-[var(--glass-strong)]")
-                }
-              >
+              <div className="vf-card p-5 sm:p-7">
                 <div className="flex flex-col gap-5">
-                <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-2">
-                  {/* Total */}
-                  <div>
-                    <span className="mono-label block mb-1.5">
-                      Total
-                    </span>
-                    <span className="text-sm font-semibold text-[var(--fg)]">
-                      {inputMode === "amount"
-                        ? "$" + formatMoney(summaryData.total)
-                        : totalAmountInput
-                          ? "$" + formatMoney(parseFloat(totalAmountInput) || 0)
-                          : "$0.00"}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
-                        USDC
-                      </span>
-                    </span>
-                  </div>
-
-                  {/* Valid Recipients */}
-                  <div>
-                    <span className="mono-label block mb-1.5">
-                      Valid Recipients
-                    </span>
-                    <span className="block text-[0.625rem] text-[var(--fg-faint)] mb-1">
-                      Needs a valid address and an amount above $0
-                    </span>
-                    <span className="text-sm font-semibold text-[var(--fg)]">
+                <SectionHeader
+                  icon={
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                      <path d="M8 7h8" />
+                      <path d="M8 11h8" />
+                      <path d="M8 15h5" />
+                    </svg>
+                  }
+                  title="Summary"
+                  subtitle="Live totals for this batch"
+                />
+                <div className="divide-y divide-[var(--line)]">
+                  {/* Recipients */}
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-sm text-[var(--fg-muted)]">Recipients</span>
+                    <span className="font-mono text-sm font-semibold text-[var(--fg)]">
                       {summaryData.validCount}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
+                      <span className="ml-1 font-normal text-[var(--fg-faint)]">
                         of {summaryData.count}
                       </span>
                     </span>
                   </div>
 
-                  {/* Protocol Fee */}
-                  <div>
-                    <span className="mono-label block mb-1.5">
-                      Protocol Fee
-                    </span>
-                    <span className="text-sm font-semibold text-[var(--fg-muted)]">
-                      ${formatMoney(summaryData.fee)}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
-                        (0.2%)
+                  {/* Subtotal */}
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-sm text-[var(--fg-muted)]">Subtotal</span>
+                    <span className="font-mono text-sm font-semibold text-[var(--fg)]">
+                      {(selectedSymbol === "EURC" ? "€" : "$") +
+                        formatMoney(
+                          inputMode === "amount"
+                            ? summaryData.total
+                            : parseFloat(totalAmountInput) || 0,
+                        )}
+                      <span className="ml-1 font-normal text-[var(--fg-faint)]">
+                        {selectedSymbol}
                       </span>
                     </span>
                   </div>
 
-                  {/* Allocated */}
-                  <div>
-                    <span className="mono-label block mb-1.5">
-                      {inputMode === "percentage" ? "Allocated" : "Sum"}
-                    </span>
-                    <span
-                      className={
-                        "text-sm font-semibold " +
-                        (inputMode === "percentage"
-                          ? summaryData.isFullyAllocated &&
-                            !summaryData.isOverAllocated
-                            ? "text-[var(--data)]"
-                            : summaryData.isOverAllocated
-                              ? "text-[var(--danger)]"
-                              : "text-[var(--fg-faint)]"
-                          : "text-[var(--fg)]")
-                      }
-                    >
-                      {inputMode === "percentage"
-                        ? summaryData.allocatedLabel
-                        : "$" + formatMoney(summaryData.total)}
-                      {inputMode === "percentage" &&
-                      summaryData.isFullyAllocated &&
-                      !summaryData.isOverAllocated ? (
+                  {/* Network fee (existing gas estimate) */}
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-sm text-[var(--fg-muted)]">Network fee</span>
+                    <span className="flex items-center gap-1.5">
+                      <span
+                        key={gasUsd?.toFixed(4)}
+                        className="animate-value-flash font-mono text-sm font-semibold text-[var(--fg)]"
+                      >
+                        {gasLoading
+                          ? "..."
+                          : gasUsd !== null
+                            ? "~$" + gasUsd.toFixed(4)
+                            : "-"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={refreshGas}
+                        title="Refresh gas estimate"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded hover:bg-black/[0.04] pressable"
+                      >
                         <svg
-                          className="inline ml-1.5 -mt-0.5"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 14 14"
+                          width="10"
+                          height="10"
+                          viewBox="0 0 12 12"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
+                          className={gasLoading ? "animate-spin text-[var(--accent)]" : "text-[var(--fg-faint)]"}
                         >
-                          <circle
-                            cx="7"
-                            cy="7"
-                            r="5.5"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                          />
-                          <path
-                            d="M4.5 7L6.5 9L9.5 5"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
+                          <path d="M10.5 6A4.5 4.5 0 1 1 6 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                          <path d="M6 1.5L8 3.5M6 1.5L8 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                      ) : null}
+                      </button>
                     </span>
                   </div>
+
+                  {/* Protocol fee */}
+                  <div className="flex items-center justify-between py-3">
+                    <span className="text-sm text-[var(--fg-muted)]">Fee (0.2%)</span>
+                    <span className="font-mono text-sm font-semibold text-[var(--fg)]">
+                      {(selectedSymbol === "EURC" ? "€" : "$") +
+                        formatMoney(summaryData.fee)}
+                    </span>
+                  </div>
+
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:bg-[var(--bg-raised)] max-lg:px-4 max-lg:py-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                {/* Total: subtotal + protocol fee */}
+                <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
+                  <span className="text-[15px] font-bold text-[var(--fg)]">Total</span>
+                  <span className="font-mono text-lg font-bold text-[var(--fg)]">
+                    {(selectedSymbol === "EURC" ? "€" : "$") +
+                      formatMoney(
+                        (inputMode === "amount"
+                          ? summaryData.total
+                          : parseFloat(totalAmountInput) || 0) +
+                          summaryData.fee,
+                      )}
+                    <span className="ml-1 text-sm font-normal text-[var(--fg-faint)]">
+                      {selectedSymbol}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-5">
 
               {/* Error display */}
               {status === "error" && error ? (
@@ -1297,48 +1238,12 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 </div>
               ) : null}
 
-              {/* Gas line */}
-              <div className="flex items-center gap-2 text-[0.6875rem] text-[var(--fg-faint)]">
-                <span>
-                  Gas{" "}
-                  <span key={gasUsd?.toFixed(4)} className="font-medium text-[var(--data)] animate-value-flash">
-                    {gasLoading ? "..." : gasUsd !== null ? "~$" + gasUsd.toFixed(4) : "-"}
-                  </span>{" "}
-                  USDC
-                </span>
-                <span className="text-[var(--fg-faint)]">·</span>
-                <span>Powered by Arc</span>
-                <button
-                  type="button"
-                  onClick={refreshGas}
-                  title="Refresh gas estimate"
-                  className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded hover:bg-black/[0.04] pressable"
-                >
-                  <svg
-                    width="10"
-                    height="10"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className={gasLoading ? "animate-spin text-[var(--accent)]" : "text-[var(--fg-faint)]"}
-                  >
-                    <path d="M10.5 6A4.5 4.5 0 1 1 6 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                    <path d="M6 1.5L8 3.5M6 1.5L8 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </div>
-
               {/* Send button */}
               <button
                 type="submit"
                 disabled={!canSend}
                 aria-live="polite"
-                className={
-                  "w-full rounded-full px-6 py-3.5 text-sm font-semibold pressable " +
-                  (canSend
-                    ? "bg-[var(--fg)] text-[var(--bg)] hover:opacity-85"
-                    : "bg-black/[0.04] text-[var(--fg-faint)] cursor-not-allowed")
-                }
+                className="vf-btn-primary pressable"
               >
                 {isSending ? (
                   <span className="flex items-center justify-center gap-3">
@@ -1416,6 +1321,9 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   </span>
                 )}
               </button>
+              <p className="text-center text-xs text-[var(--fg-faint)]">
+                Powered by Arc
+              </p>
                 </div>
                 </div>
               </div>

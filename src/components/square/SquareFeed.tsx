@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { TipButton } from "@/components/square/TipButton";
 import { SquareRequests } from "@/components/square/SquareRequests";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 type Post = {
   id: string;
@@ -84,24 +85,14 @@ export function SquareFeed() {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-            VIBESQUARE
-          </h1>
-          <span className="rounded-full border border-[var(--line)] px-2.5 py-1">
-            <span className="mono-label !text-[var(--accent)]">V1</span>
-          </span>
-        </div>
-        <p className="mt-2 text-sm text-[var(--fg-muted)]">
-          The people layer talking. Posts are signed by your wallet, no gas,
-          no transaction. Tip any post in USDC, straight to its author, and
-          settle pay requests in one tap.
-        </p>
-      </div>
+      <PageHeader
+        title="VibeSquare"
+        subtitle="The people layer talking. Posts are signed by your wallet, no gas, no transaction. Tip any post in USDC, straight to its author, and settle pay requests in one tap."
+        badge="V1"
+      />
 
       {/* Composer */}
-      <div className="mb-10 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5 transition-colors focus-within:border-[var(--accent)]">
+      <div className="vf-card mb-10 p-5 transition-colors focus-within:border-[var(--accent)] sm:p-6">
         {isConnected ? (
           <>
             <textarea
@@ -110,17 +101,17 @@ export function SquareFeed() {
               maxLength={MAX_CONTENT}
               rows={3}
               placeholder="Post to the Square"
-              className="w-full resize-none bg-transparent text-base leading-relaxed text-[var(--fg)] outline-none placeholder:text-[var(--fg-faint)]"
+              className="vf-input w-full resize-none px-4 py-3 leading-relaxed outline-none placeholder:text-[var(--fg-faint)]"
             />
             <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-3">
-              <span className="mono-label">
+              <span className="text-xs font-medium text-[var(--fg-faint)]">
                 {draft.length} / {MAX_CONTENT} . POSTING AS{" "}
                 {address ? shortAddr(address).toUpperCase() : ""}
               </span>
               <button
                 onClick={publish}
                 disabled={busy || !draft.trim()}
-                className="rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white pressable hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+                className="vf-btn-primary vf-btn-primary-auto pressable"
               >
                 {busy ? "Signing..." : "Post"}
               </button>
@@ -141,9 +132,9 @@ export function SquareFeed() {
 
       {/* Feed */}
       {!loaded && (
-        <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]" aria-hidden="true">
+        <div className="space-y-6" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <article key={i} className="py-5">
+            <article key={i} className="vf-card p-5 sm:p-6">
               <div className="mb-2.5 h-4 w-32 max-w-full animate-pulse rounded bg-[var(--glass-strong)]" />
               <div className="h-3.5 w-full animate-pulse rounded bg-[var(--glass-strong)]" />
               <div className="mt-2 h-3.5 w-2/3 animate-pulse rounded bg-[var(--glass-strong)]" />
@@ -153,7 +144,7 @@ export function SquareFeed() {
         </div>
       )}
       {loaded && posts.length === 0 && (
-        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-10 text-center">
+        <div className="vf-card p-10 text-center">
           <p className="text-sm text-[var(--fg-muted)]">
             No posts yet. Be the first voice in the Square.
           </p>
@@ -161,9 +152,9 @@ export function SquareFeed() {
       )}
       {posts.length > 0 && (
       <>
-      <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+      <div className="space-y-6">
         {posts.slice(0, visibleCount).map((p) => (
-          <article key={p.id} className="py-5">
+          <article key={p.id} className="vf-card p-5 sm:p-6">
             <div className="mb-1.5 flex items-center gap-2">
               <span
                 className="min-w-0 truncate text-sm font-semibold text-[var(--fg)]"
@@ -187,7 +178,7 @@ export function SquareFeed() {
       {posts.length > visibleCount && (
         <button
           onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-          className="w-full py-3 text-xs text-[var(--fg-faint)] transition-colors hover:text-[var(--fg)] pressable"
+          className="vf-btn-ghost mt-3 w-full pressable"
         >
           Show more ({posts.length - visibleCount} more post
           {posts.length - visibleCount !== 1 ? "s" : ""})

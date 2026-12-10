@@ -41,6 +41,7 @@ No other accent colors. No gradient washes on surfaces.
 - Primary button: --accent background, white text, pill or the landing's squared style per surface, label names the exact action (Post, Send tip, Launch App).
 - Secondary button: hairline border, --fg-muted text, brightens on hover.
 - Cards and strips: --glass or --bg-raised with a --line border, divided by hairlines (divide-y / gap-px grids), never shadow stacks.
+- Interior cards (owner order, Dec 9 2026, adopting the RelayPay interior system): app-interior cards are white --bg-raised, radius 24px (sub-cards 16px), with one soft diffuse shadow, 0 10px 30px rgba(11, 13, 22, 0.05). This supersedes the flat, shadowless interior guidance for app screens; the landing keeps its own treatment. Page headers are a sentence-case bold H1 (~30px), one muted subtitle, and a pale pill badge naming the section. Card section headers are sentence-case bold (~18px) with a 42px --accent-soft icon chip and a muted subtitle, never mono uppercase. Inputs are white-filled with a semibold label above the field (helper text right-aligned on the label row), radius 14px, one accent focus ring. Segmented controls are pale --glass-strong pill containers with a white selected pill. Primary buttons are full pills (--accent, ~54px) living at the bottom of their card. Mono stays only for numbers and tiny status pills.
 - Review step before signing is always one clean summary card: recipients, total, fee, then the sign action. Nothing moves before the user sees it.
 - Every claim in copy is true of the implementation, not the intention. If a send approves tokens, the screen says it approves exactly that amount. "Zero approvals", "no fees", "instant" appear only when they are literally true of the flow.
 - Batch receipts are a perforated payslip card. Proof checks are PASS-pill rows. Receipt and proof surfaces may use a warm paper tint with a faint dot grid; app screens never do.
@@ -59,7 +60,7 @@ No other accent colors. No gradient washes on surfaces.
 
 ## 6. Elevation
 
-Flat by design. Depth comes from surface color steps (bg, bg-raised, glass) and hairlines. Shadows are effectively banned except the product-preview treatment on the landing. Floating elements (USDC coins) belong on the landing only. Receipt and proof surfaces follow §4 instead: the perforated payslip card is a paper artifact, presented as one, not app chrome.
+Flat by design on the landing. Depth comes from surface color steps (bg, bg-raised, glass) and hairlines. Shadows are effectively banned except the product-preview treatment on the landing and, since Dec 9 2026, the single soft card shadow on app interiors defined in §4. Floating elements (USDC coins) belong on the landing only. Receipt and proof surfaces follow §4 instead: the perforated payslip card is a paper artifact, presented as one, not app chrome.
 
 ## 7. Do and do not
 

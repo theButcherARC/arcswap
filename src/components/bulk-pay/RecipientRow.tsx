@@ -9,6 +9,9 @@ interface RecipientRowProps {
   recipient: Recipient;
   index: number;
   inputMode: InputMode;
+  /** Token symbol shown as an inside suffix on the amount input.
+      Optional: callers that do not pass it keep the $ prefix. */
+  tokenSymbol?: string;
   totalAmount: number;
   onNameChange: (id: string, value: string) => void;
   onAddressChange: (id: string, value: string) => void;
@@ -22,6 +25,7 @@ export default function RecipientRow({
   recipient,
   index,
   inputMode,
+  tokenSymbol,
   totalAmount,
   onNameChange,
   onAddressChange,
@@ -117,27 +121,27 @@ export default function RecipientRow({
   };
 
   const inputClasses =
-    "vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] px-4 py-3 text-base disabled:opacity-40 disabled:cursor-not-allowed";
+    "vf-input w-full text-[var(--fg)] placeholder:text-[var(--fg-faint)] px-4 py-3 text-base disabled:opacity-40 disabled:cursor-not-allowed";
 
   const addressClasses =
-    "vf-input w-full rounded-lg px-4 py-3 text-base font-mono text-[var(--fg)] placeholder:text-[var(--fg-faint)] disabled:opacity-40 disabled:cursor-not-allowed " +
+    "vf-input w-full px-4 py-3 text-base font-mono text-[var(--fg)] placeholder:text-[var(--fg-faint)] disabled:opacity-40 disabled:cursor-not-allowed " +
     (addressHasInput && !addressValid ? "vf-input-error" : "");
 
   const rowNumber = index + 1;
 
   return (
-    <div className="group animate-slide-in-top rounded-xl border border-[var(--line)] bg-[color-mix(in_srgb,var(--glass-strong)_50%,transparent)] p-4">
+    <div className="vf-card-sub group animate-slide-in-top p-4">
       <div className="flex flex-wrap items-start gap-3">
-        {/* Row number badge: a pill, so 4-digit row numbers (1000) fit. */}
-        <div className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] px-1.5 mt-3">
-          <span className="text-[0.6875rem] font-bold text-[var(--accent)]">
+        {/* Row number badge: a pale pill, so 4-digit row numbers (1000) fit. */}
+        <div className="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-strong)] px-1.5 mt-2.5">
+          <span className="text-xs font-bold text-[var(--fg-muted)]">
             {rowNumber}
           </span>
         </div>
 
         {/* Name input */}
         <div className="min-w-[120px] flex-1">
-          <label className="mono-label mb-1.5 block lg:hidden">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             Name
           </label>
           <input
@@ -152,7 +156,7 @@ export default function RecipientRow({
 
         {/* Address input */}
         <div className="min-w-[180px] flex-[1.5]">
-          <label className="mono-label mb-1.5 block lg:hidden">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             Address, @username, or VIBE-ID
           </label>
           <div className="relative">
@@ -231,14 +235,15 @@ export default function RecipientRow({
         </div>
 
         {/* Amount / Percentage input */}
-        <div className="w-[130px] shrink-0">
-          <label className="mono-label mb-1.5 block lg:hidden">
+        <div className="w-[150px] shrink-0">
+          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             {inputMode === "amount" ? "Amount" : "Percentage"}
           </label>
           <div className="relative">
-            {inputMode === "amount" && (
+            {inputMode === "amount" && !tokenSymbol && (
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-[var(--fg-faint)] pointer-events-none font-medium">
-                $               </span>
+                $
+              </span>
             )}
             <input
               type="text"
@@ -248,10 +253,19 @@ export default function RecipientRow({
               disabled={isDisabled}
               placeholder={activePlaceholder}
               className={
-                "vf-input w-full rounded-lg text-[var(--fg)] placeholder:text-[var(--fg-faint)] py-3 text-base text-right disabled:opacity-40 disabled:cursor-not-allowed " +
-                (inputMode === "amount" ? "pl-8 pr-4" : "pl-4 pr-8")
+                "vf-input w-full text-[var(--fg)] placeholder:text-[var(--fg-faint)] py-3 text-base text-right disabled:opacity-40 disabled:cursor-not-allowed " +
+                (inputMode === "amount"
+                  ? tokenSymbol
+                    ? "pl-4 pr-[52px]"
+                    : "pl-8 pr-4"
+                  : "pl-4 pr-8")
               }
             />
+            {inputMode === "amount" && tokenSymbol && (
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-[var(--fg-faint)] pointer-events-none font-semibold">
+                {tokenSymbol}
+              </span>
+            )}
             {inputMode === "percentage" && (
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[var(--fg-faint)] pointer-events-none font-medium">
                 %
@@ -273,22 +287,25 @@ export default function RecipientRow({
           type="button"
           onClick={() => onRemove(recipient.id)}
           disabled={isDisabled}
-          className="mt-4 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-black/[0.03] text-[var(--fg-faint)] pressable hover:border-[color-mix(in_srgb,var(--danger)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-[var(--danger)] disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:border-[var(--line-strong)] disabled:hover:bg-black/[0.04] disabled:hover:text-[var(--fg-faint)]"
+          className="mt-3.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg-raised)] text-[var(--fg-faint)] pressable hover:border-[color-mix(in_srgb,var(--danger)_30%,transparent)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] hover:text-[var(--danger)] disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:border-[var(--line)] disabled:hover:bg-[var(--bg-raised)] disabled:hover:text-[var(--fg-faint)]"
           aria-label={"Remove recipient " + rowNumber}
         >
           <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
             fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <path
-              d="M4 4L10 10M10 4L4 10"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
+            <path d="M3 6h18" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
           </svg>
         </button>
       </div>

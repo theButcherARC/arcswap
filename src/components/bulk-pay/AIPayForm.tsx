@@ -21,6 +21,9 @@ import RecipientRow from "./RecipientRow";
 import ReviewFlags from "./ReviewFlags";
 import ExactTotalCard from "./ExactTotalCard";
 import type { Recipient } from "@/types/bulkPay";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Segmented } from "@/components/ui/Segmented";
 
 function createRecipient(): Recipient {
   return {
@@ -58,7 +61,7 @@ function AgentPreview({
   return (
     <div
       className={
-        "mt-4 rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-[color-mix(in_srgb,var(--accent)_5%,transparent)] p-5 " +
+        "mt-4 rounded-2xl border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-[color-mix(in_srgb,var(--accent)_5%,transparent)] p-5 " +
         (leaving ? "animate-pop-out" : "animate-pop-in")
       }
     >
@@ -93,7 +96,7 @@ function AgentPreview({
         {result.recipients.map((r, i) => (
           <div
             key={"ai-preview-" + i}
-            className="rounded-lg bg-black/[0.03] border border-[var(--line)] px-4 py-3"
+            className="vf-card-sub px-4 py-3"
           >
             <div className="flex items-center gap-3">
               <span className="text-[0.6875rem] text-[var(--fg-faint)] font-mono w-5 shrink-0">
@@ -491,58 +494,14 @@ export default function AIPayForm() {
           result={result}
         />
       ) : (
-        <div className="mx-auto max-w-3xl px-2 sm:px-4">
+        <div className="mx-auto w-full max-w-[1100px] px-2 sm:px-4">
           {/* ===================== PAGE HEADER ===================== */}
-          <div className="rule-tick mb-7 pt-5 sm:mb-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <span className="mono-label mb-2 block">SYS.PAY / AI.PARSE</span>
-                <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-                  AI
-                </h1>
-                <p className="text-sm text-[var(--fg-muted)] mt-2 max-w-md">
-                  Describe your payments in plain words. The AI drafts the
-                  batch, you review every row, then sign once.
-                </p>
-              </div>
-
-{/* Single quiet control row: token switch + CSV link */}
-              <div className="flex items-center gap-4">
-                <div
-className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--glass)] p-1"
-                  role="group"
-                  aria-label="Select token"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSymbol("USDC")}
-                    aria-pressed={selectedSymbol === "USDC"}
-                    className={
-                      "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                      (selectedSymbol === "USDC"
-                        ? "bg-[var(--fg)] text-[var(--bg)]"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                    }
-                  >
-                    USDC
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSymbol("EURC")}
-                    aria-pressed={selectedSymbol === "EURC"}
-                    className={
-                      "flex min-h-11 items-center justify-center rounded-md px-3.5 py-1.5 text-xs font-semibold pressable " +
-                      (selectedSymbol === "EURC"
-                        ? "bg-[var(--fg)] text-[var(--bg)]"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]")
-                    }
-                  >
-                    EURC
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PageHeader
+            title="AI"
+            subtitle="Describe your payments in plain words. The AI drafts the batch, you review every row, then sign once."
+            badge="AI"
+            badgeIcon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>}
+          />
 
 {/* Pay page nav tabs */}
           <nav aria-label="Pay pages" className="mb-7 flex items-center gap-1 border-b border-[var(--line)]">
@@ -559,7 +518,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
 
 {/* Wallet requirement banner (shown until connected) */}
           {!isConnected ? (
-            <div className="mb-7 flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--bg-raised)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="vf-card mb-7 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2M3 7v10a2 2 0 002 2h15a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></span>
                 <p className="text-sm text-[var(--fg-muted)]">
@@ -574,41 +533,14 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
           ) : null}
 
           {/* ===================== AI AGENT ===================== */}
-          <div className="relative mb-7 border-y border-[var(--line)]">
-            <div className="p-5 sm:p-6">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg></span>
-                  <div>
-                    <h2 className="text-sm font-semibold text-[var(--fg)]">
-                      AI
-                    </h2>
-                    <p className="mono-label mt-0.5">
-                      Describe payments in natural language
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-{/* How it works */}
-                  <div className="mb-4 grid gap-2 sm:grid-cols-3">
-                    <div className="rounded-lg border border-[var(--line)] bg-black/[0.03] px-3.5 py-3">
-                      <p className="font-mono text-[0.6875rem] font-semibold text-[var(--accent)]">01</p>
-                      <p className="mt-1 text-xs font-semibold text-[var(--fg)]">Describe it</p>
-                      <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[var(--fg-faint)]">Write who gets paid and how much, in plain words.</p>
-                    </div>
-                    <div className="rounded-lg border border-[var(--line)] bg-black/[0.03] px-3.5 py-3">
-                      <p className="font-mono text-[0.6875rem] font-semibold text-[var(--accent)]">02</p>
-                      <p className="mt-1 text-xs font-semibold text-[var(--fg)]">The agent drafts it</p>
-                      <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[var(--fg-faint)]">It fills the batch below for you. Nothing is sent.</p>
-                    </div>
-                    <div className="rounded-lg border border-[var(--line)] bg-black/[0.03] px-3.5 py-3">
-                      <p className="font-mono text-[0.6875rem] font-semibold text-[var(--accent)]">03</p>
-                      <p className="mt-1 text-xs font-semibold text-[var(--fg)]">You review and sign</p>
-                      <p className="mt-0.5 text-[0.6875rem] leading-relaxed text-[var(--fg-faint)]">Check every row, then sign once in your wallet.</p>
-                    </div>
-                  </div>
+          <div className="vf-card mb-7 p-5 sm:p-7">
+            <SectionHeader
+              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>}
+              title="Describe your payment"
+              subtitle="Describe payments in natural language"
+              className="mb-5"
+            />
+            <div>
                   <textarea
                     value={agentInput}
                     onChange={(e) => {
@@ -619,7 +551,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     enterKeyHint="done"
                     placeholder="Pay Alice 500 USDC at 0x... and Bob 300 USDC at 0x..."
                     rows={3}
-                    className={"vf-input w-full min-h-24 px-4 py-3 leading-relaxed resize-none disabled:opacity-40 disabled:cursor-not-allowed" + (agentError ? " vf-input-error" : "")}
+                    className={"vf-input w-full min-h-[128px] rounded-2xl px-4 py-3 leading-relaxed resize-none disabled:opacity-40 disabled:cursor-not-allowed" + (agentError ? " vf-input-error" : "")}
                   />
 
                   {/* Example chips */}
@@ -638,23 +570,24 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     ))}
                   </div>
 
-                  <p className="mt-3 text-[0.6875rem] leading-relaxed text-[var(--fg-faint)]">
-                    The AI drafts the batch from your text. Nothing is sent until you review and sign.
-                  </p>
-
-                  {/* Parse button */}
-                  <button
-                    type="button"
-                    onClick={handleParseAgent}
-                    disabled={agentLoading || !agentInput.trim()}
-                    className={
-                      "w-full mt-4 rounded-full px-6 py-3.5 text-sm font-semibold pressable " +
-                      (agentLoading || !agentInput.trim()
-                        ? "bg-black/[0.04] text-[var(--fg-faint)] cursor-not-allowed"
-                        : "bg-[var(--fg)] text-[var(--bg)]")
-                    }
-                  >
-                    {agentLoading ? (
+                  {/* Token + parse row */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <Segmented
+                      options={[
+                        { value: "USDC", label: "USDC" },
+                        { value: "EURC", label: "EURC" },
+                      ]}
+                      value={selectedSymbol}
+                      onChange={(v) => setSelectedSymbol(v as "USDC" | "EURC")}
+                      ariaLabel="Select token"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleParseAgent}
+                      disabled={agentLoading || !agentInput.trim()}
+                      className="vf-btn-primary vf-btn-primary-auto pressable"
+                    >
+                      {agentLoading ? (
                       <span className="flex items-center justify-center gap-2.5">
                         <svg
                           className="animate-spin"
@@ -700,7 +633,12 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                         Parse with AI
                       </span>
                     )}
-                  </button>
+                    </button>
+                  </div>
+
+                  <p className="mt-4 rounded-xl bg-[var(--accent-soft)] px-4 py-3 text-sm leading-relaxed text-[var(--fg-muted)]">
+                    The AI drafts the batch from your text. Nothing is sent until you review and sign.
+                  </p>
 
                   {/* Loading state */}
                   {agentLoading ? <AgentSpinner /> : null}
@@ -749,22 +687,24 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     />
                   ) : null}
               </div>
-            </div>
           </div>
 
-          {/* ===================== RECIPIENTS EDITOR ===================== */}
-          {recipients.length > 0 ? (
-            <div className="mb-7">
-              <div className="flex items-center justify-between mb-4 px-1">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.2a3.5 3.5 0 010 6M17.5 14.7c1.7.6 2.7 1.9 3 4.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></span>
-                  <h3 className="mono-label">Recipients</h3>
-                </div>
-                <span className="text-xs text-[var(--fg-faint)]">
-                  {recipients.length} in this batch
-                </span>
-              </div>
-
+          {/* ===================== PREVIEW ===================== */}
+          <div className="vf-card mb-7 p-5 sm:p-7">
+            <SectionHeader
+              icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.2a3.5 3.5 0 010 6M17.5 14.7c1.7.6 2.7 1.9 3 4.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>}
+              title="Preview"
+              right={
+                recipients.length > 0 ? (
+                  <span className="text-xs text-[var(--fg-faint)]">
+                    {recipients.length} in this batch
+                  </span>
+                ) : undefined
+              }
+              className="mb-5"
+            />
+            {recipients.length > 0 ? (
+              <>
               <div className="space-y-3">
                 {recipients.map((recipient, i) => (
                   <RecipientRow
@@ -787,25 +727,16 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                 type="button"
                 onClick={addRecipient}
                 disabled={atMaxRecipients || isSending}
-                className={
-                  "w-full mt-3 rounded-[var(--radius)] border border-dashed py-4 " +
-                  "text-sm font-medium pressable " +
-                  (atMaxRecipients || isSending
-                    ? "border-[var(--line)] bg-black/[0.03] text-[var(--fg-faint)] cursor-not-allowed"
-                    : "border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-black/[0.03] text-[var(--fg-muted)] hover:text-[var(--data)] hover:bg-[var(--accent-soft)] hover:border-[var(--accent)]")
-                }
+                className="vf-btn-dashed mt-3 pressable"
               >
                 {atMaxRecipients ? "Recipient limit reached" : "Add recipient"}
               </button>
 
               {/* Memo */}
-              <div className="mt-5">
-                <div className="mb-4 flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.5 12.5v-9h9L21 12l-8.5 8.5L3.5 12.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="8" cy="8" r="1.25" fill="currentColor"/></svg></span>
-                  <label className="mono-label" htmlFor="ai-memo">
-                    Memo (optional)
-                  </label>
-                </div>
+              <div className="mt-6">
+                <label className="vf-label" htmlFor="ai-memo">
+                  Memo (optional)
+                </label>
                 <input
                   id="ai-memo"
                   value={memo}
@@ -834,35 +765,33 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
               </div>
 
               {/* Summary + actions */}
-              <div className="mt-6 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--glass)] p-5">
-                <div className="flex flex-wrap gap-x-10 gap-y-3">
-                  <div>
-                    <span className="mono-label block mb-1">Total</span>
-                    <span className="text-sm font-semibold text-[var(--fg)]">
-                      {"$" + formatMoney(total)}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
-                        {selectedSymbol}
-                      </span>
+              <div className="mt-6 border-t border-[var(--line)]">
+                <div className="flex items-center justify-between border-b border-[var(--line)] py-3">
+                  <span className="text-sm text-[var(--fg-muted)]">Total</span>
+                  <span className="font-mono text-sm font-semibold text-[var(--fg)]">
+                    {"$" + formatMoney(total)}
+                    <span className="ml-1 font-normal text-[var(--fg-faint)]">
+                      {selectedSymbol}
                     </span>
-                  </div>
-                  <div>
-                    <span className="mono-label block mb-1">Protocol Fee</span>
-                    <span className="text-sm font-semibold text-[var(--fg-muted)]">
-                      {"$" + formatMoney(fee)}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
-                        (0.2%)
-                      </span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-b border-[var(--line)] py-3">
+                  <span className="text-sm text-[var(--fg-muted)]">Protocol Fee</span>
+                  <span className="font-mono text-sm font-semibold text-[var(--fg-muted)]">
+                    {"$" + formatMoney(fee)}
+                    <span className="ml-1 font-normal text-[var(--fg-faint)]">
+                      (0.2%)
                     </span>
-                  </div>
-                  <div>
-                    <span className="mono-label block mb-1">Valid Recipients</span>
-                    <span className="text-sm font-semibold text-[var(--fg)]">
-                      {validRecipients.length}
-                      <span className="text-[var(--fg-faint)] font-normal ml-1">
-                        of {recipients.length}
-                      </span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-b border-[var(--line)] py-3">
+                  <span className="text-sm text-[var(--fg-muted)]">Valid Recipients</span>
+                  <span className="font-mono text-sm font-semibold text-[var(--fg)]">
+                    {validRecipients.length}
+                    <span className="ml-1 font-normal text-[var(--fg-faint)]">
+                      of {recipients.length}
                     </span>
-                  </div>
+                  </span>
                 </div>
 
                 {status === "error" && error ? (
@@ -876,21 +805,17 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                     type="button"
                     onClick={() => setShowReview(true)}
                     disabled={!canSend}
-                    className={
-                      "w-full mt-5 px-6 py-3.5 text-sm font-semibold pressable " +
-                      (!canSend
-                        ? "bg-black/[0.04] text-[var(--fg-faint)] cursor-not-allowed"
-                        : "bg-[var(--fg)] text-[var(--bg)]")
-                    }
+                    className="vf-btn-primary mt-5 pressable"
                   >
                     Review batch
                   </button>
                 ) : (
-                  <div className="mt-5 animate-pop-in border-t border-[var(--line)] pt-5">
-                    <div className="mb-4 flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
-                      <h3 className="mono-label">Review before you sign</h3>
-                    </div>
+                  <div className="vf-card mt-5 animate-pop-in p-5">
+                    <SectionHeader
+                      icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                      title="Review before you sign"
+                      className="mb-4"
+                    />
                     {memo.trim() ? (
                       <p className="mb-3 text-xs text-[var(--fg-muted)]">
                         Batch memo:{" "}
@@ -917,7 +842,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                       {validRecipients.map((r, i) => (
                         <div
                           key={"ai-review-" + r.id}
-                          className="rounded-lg bg-black/[0.03] border border-[var(--line)] px-4 py-3"
+                          className="vf-card-sub px-4 py-3"
                         >
                           <div className="flex items-center gap-3">
                             <span className="text-[0.6875rem] text-[var(--fg-faint)] font-mono w-5 shrink-0">
@@ -953,7 +878,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                         type="button"
                         onClick={() => setShowReview(false)}
                         disabled={isSending}
-                        className="rounded-full border border-[var(--line)] px-5 py-3 text-sm font-medium text-[var(--fg-muted)] pressable hover:border-[var(--line-strong)] hover:text-[var(--fg)] disabled:opacity-40"
+                        className="vf-btn-ghost pressable disabled:opacity-40"
                       >
                         Back to edit
                       </button>
@@ -962,12 +887,7 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                         onClick={handleConfirm}
                         disabled={isSending || !canSend}
                         aria-live="polite"
-                        className={
-                          "flex-1 rounded-full px-6 py-3 text-sm font-semibold pressable " +
-                          (isSending || !canSend
-                            ? "bg-black/[0.04] text-[var(--fg-faint)] cursor-not-allowed"
-                            : "bg-[var(--accent)] text-white hover:opacity-90")
-                        }
+                        className="vf-btn-primary flex-1 pressable"
                       >
                         {status === "preparing"
                           ? "Preparing..."
@@ -983,8 +903,19 @@ className="flex items-center rounded-lg border border-[var(--line)] bg-[var(--gl
                   </div>
                 )}
               </div>
-            </div>
-          ) : null}
+              </>
+            ) : (
+              <div className="flex flex-col items-center px-4 py-8 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--glass-strong)] text-[var(--fg-faint)]">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/></svg>
+                </span>
+                <p className="mt-4 text-sm font-bold text-[var(--fg)]">The agent drafts it</p>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--fg-muted)]">
+                  Write who gets paid and how much, in plain words. Check every row, then sign once in your wallet.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

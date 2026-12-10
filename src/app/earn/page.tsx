@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export const metadata: Metadata = {
   title: "Earn",
@@ -29,64 +31,68 @@ export default function EarnPage() {
   return (
     <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
-        <div className="mb-10">
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-              Earn
-            </h1>
-            <span className="rounded-full border border-[var(--line)] px-2.5 py-1">
-              <span className="mono-label !text-[var(--accent)]">V1 SOON</span>
-            </span>
-          </div>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fg-muted)]">
-            Real work, paid in USDC on Arc. This is the plan, stated plainly,
-            while the escrow rails are being built. Nothing here is listed
-            yet, and no numbers on this page are invented.
-          </p>
-        </div>
+        <PageHeader
+          title="Earn"
+          subtitle="Real work, paid in USDC on Arc. This is the plan, stated plainly, while the escrow rails are being built. Nothing here is listed yet, and no numbers on this page are invented."
+          badge="V1 SOON"
+        />
 
-        <div className="mb-10 grid gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2">
+        <div className="mb-10 grid gap-4 sm:grid-cols-2 sm:gap-6">
           {CARDS.map((c) => (
-            <div key={c.title} className="bg-[var(--bg-raised)] p-6">
-              <div className="mb-4 flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                  {c.title === "Bounties" ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <div key={c.title} className="vf-card p-5 sm:p-7">
+              <SectionHeader
+                icon={
+                  c.title === "Bounties" ? (
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
                       <circle cx="12" cy="12" r="5" stroke="currentColor" strokeWidth="1.5" />
                       <circle cx="12" cy="12" r="1" stroke="currentColor" strokeWidth="1.5" />
                     </svg>
                   ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path d="M12 20h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  )}
-                </span>
-                <h3 className="mono-label !text-[var(--accent)]">{c.tag}</h3>
-              </div>
-              <h2 className="mb-2 text-lg font-semibold text-[var(--fg)]">
-                {c.title}
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                  )
+                }
+                title={c.title}
+                right={
+                  <span className="inline-flex items-center rounded-full bg-[var(--glass-strong)] px-3 py-1.5">
+                    <span className="mono-label !text-[var(--accent)]">{c.tag}</span>
+                  </span>
+                }
+              />
+              <p className="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">
                 {c.body}
               </p>
             </div>
           ))}
         </div>
 
-        <h2 className="mono-label mb-4 !text-[var(--fg-muted)]">
-          HOW EARN WILL RUN
-        </h2>
-        <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-          {RULES.map((r, i) => (
-            <div key={r} className="flex items-start gap-3 py-3.5">
-              <span className="font-mono text-sm text-[var(--data)]">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <p className="text-sm leading-relaxed text-[var(--fg)]">{r}</p>
-            </div>
-          ))}
+        <div className="vf-card p-5 sm:p-7">
+          <SectionHeader
+            icon={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 6h11" />
+                <path d="M9 12h11" />
+                <path d="M9 18h11" />
+                <path d="m3 6 1 1 2-2" />
+                <path d="m3 12 1 1 2-2" />
+                <path d="m3 18 1 1 2-2" />
+              </svg>
+            }
+            title="How Earn will run"
+          />
+          <div className="mt-2 divide-y divide-[var(--line)]">
+            {RULES.map((r, i) => (
+              <div key={r} className="flex items-start gap-3 py-3.5">
+                <span className="font-mono text-sm text-[var(--data)]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="text-sm leading-relaxed text-[var(--fg)]">{r}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <p className="mt-8 text-xs leading-relaxed text-[var(--fg-faint)]">
