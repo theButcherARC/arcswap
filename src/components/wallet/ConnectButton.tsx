@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useAccount, useDisconnect } from "wagmi";
 import { useConnectWallet, usePrivy, useWallets } from "@privy-io/react-auth";
 import { useSetActiveWallet } from "@privy-io/wagmi";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { ROUTES } from "@/constants/routes";
 import { truncateAddress } from "@/utils/address";
 import { useArcNetwork } from "@/hooks/useArcNetwork";
 
@@ -190,6 +192,14 @@ export function ConnectButton() {
           >
             {copied ? "Copied" : "Copy address"}
           </button>
+          <Link
+            role="menuitem"
+            href={ROUTES.ADD_FUNDS}
+            onClick={() => setMenuOpen(false)}
+            className="block w-full px-2.5 py-2 text-left text-xs font-medium text-[var(--fg)] hover:bg-[var(--glass-strong)] pressable"
+          >
+            Add funds
+          </Link>
           <button
             role="menuitem"
             onClick={() => {

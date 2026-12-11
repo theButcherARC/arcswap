@@ -13,6 +13,7 @@ export const ROUTES = {
   BULK_PAY_AI: "/bulk-pay/ai",
   SCHEDULED: "/scheduled",
   DASHBOARD: "/dashboard",
+  ADD_FUNDS: "/add-funds",
   SOCIAL_PROFILE: "/social-profile",
   ROADMAP: "/roadmap",
 } as const;
