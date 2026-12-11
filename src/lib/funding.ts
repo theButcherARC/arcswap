@@ -149,21 +149,29 @@ export type BridgeStepName = "approve" | "burn" | "fetchAttestation" | "mint";
 export interface BridgeOutcome {
   state: "success" | "error" | "pending";
   steps: { name: string; state: string; txHash?: string }[];
+  /** Raw Bridge Kit result, kept so a failed bridge can be resumed with retryBridgeIn. */
+  resumable: unknown;
+}
+
+interface BridgeKitResult {
+  state: "success" | "error" | "pending";
+  steps?: {
+    name: string;
+    state: string;
+    data?: { txHash?: string };
+    txHash?: string;
+  }[];
 }
 
 interface BridgeKitLike {
   estimate: (params: unknown) => Promise<{
     fees?: { type: string; amount: string | null }[];
   }>;
-  bridge: (params: unknown) => Promise<{
-    state: "success" | "error" | "pending";
-    steps?: {
-      name: string;
-      state: string;
-      data?: { txHash?: string };
-      txHash?: string;
-    }[];
-  }>;
+  bridge: (params: unknown) => Promise<BridgeKitResult>;
+  retry: (
+    result: unknown,
+    context: { from: unknown; to?: unknown },
+  ) => Promise<BridgeKitResult>;
   on: (
     event: BridgeStepName | "*",
     handler: (event: { method?: string; values?: { txHash?: string } }) => void,
@@ -224,6 +232,34 @@ export async function estimateBridgeIn(args: {
   return { fees, totalFeeUsdc };
 }
 
+function listenForSteps(
+  kit: BridgeKitLike,
+  onStep?: (step: BridgeStepName, txHash?: string) => void,
+) {
+  if (!onStep) return;
+  const steps: BridgeStepName[] = [
+    "approve",
+    "burn",
+    "fetchAttestation",
+    "mint",
+  ];
+  for (const step of steps) {
+    kit.on(step, (event) => onStep(step, event?.values?.txHash));
+  }
+}
+
+function toOutcome(result: BridgeKitResult): BridgeOutcome {
+  return {
+    state: result.state,
+    steps: (result.steps ?? []).map((s) => ({
+      name: s.name,
+      state: s.state,
+      txHash: s.data?.txHash ?? s.txHash,
+    })),
+    resumable: result,
+  };
+}
+
 export async function executeBridgeIn(args: {
   provider: unknown;
   sourceChainId: string;
@@ -233,26 +269,25 @@ export async function executeBridgeIn(args: {
   onStep?: (step: BridgeStepName, txHash?: string) => void;
 }): Promise<BridgeOutcome> {
   const { kit, adapter } = await loadBridgeKit(args.provider);
-  if (args.onStep) {
-    const steps: BridgeStepName[] = [
-      "approve",
-      "burn",
-      "fetchAttestation",
-      "mint",
-    ];
-    for (const step of steps) {
-      kit.on(step, (event) => args.onStep?.(step, event?.values?.txHash));
-    }
-  }
-  const result = await kit.bridge(bridgeParams({ ...args, adapter }));
-  return {
-    state: result.state,
-    steps: (result.steps ?? []).map((s) => ({
-      name: s.name,
-      state: s.state,
-      txHash: s.data?.txHash ?? s.txHash,
-    })),
-  };
+  listenForSteps(kit, args.onStep);
+  return toOutcome(await kit.bridge(bridgeParams({ ...args, adapter })));
+}
+
+/**
+ * Resume a bridge that failed part-way (for example after the burn) with
+ * kit.retry(). Completed steps are not repeated. The destination is the
+ * Forwarding Service, so no destination adapter is passed.
+ */
+export async function retryBridgeIn(args: {
+  provider: unknown;
+  resumable: unknown;
+  onStep?: (step: BridgeStepName, txHash?: string) => void;
+}): Promise<BridgeOutcome> {
+  const { kit, adapter } = await loadBridgeKit(args.provider);
+  listenForSteps(kit, args.onStep);
+  return toOutcome(
+    await kit.retry(args.resumable, { from: adapter, to: undefined }),
+  );
 }
 
 /** Plain-words error text for wallet and bridge failures. */

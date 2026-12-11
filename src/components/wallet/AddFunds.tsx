@@ -23,10 +23,12 @@ import {
   arcExplorerTx,
   estimateBridgeIn,
   executeBridgeIn,
+  retryBridgeIn,
   fundingErrorText,
   transferUsdcOnArc,
   waitForArcReceipt,
   type BridgeEstimate,
+  type BridgeOutcome,
   type BridgeStepName,
 } from "@/lib/funding";
 
@@ -658,6 +660,8 @@ function BridgeRoute({
   const [stepsDone, setStepsDone] = useState<BridgeStepName[]>([]);
   const [burnHash, setBurnHash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Raw Bridge Kit result of a bridge that failed part-way, used by Retry.
+  const [resumable, setResumable] = useState<unknown>(null);
 
   // Keep the source selection valid when the network flips.
   useEffect(() => {
@@ -697,12 +701,33 @@ function BridgeRoute({
     }
   };
 
+  const handleStep = (step: BridgeStepName, txHash?: string) => {
+    setStepsDone((prev) => (prev.includes(step) ? prev : [...prev, step]));
+    if (step === "burn" && txHash) setBurnHash(txHash);
+    if (step === "burn") setPhase("confirming");
+  };
+
+  const finishBridge = (outcome: BridgeOutcome) => {
+    const burn = outcome.steps.find((s) => s.name === "burn");
+    if (burn?.txHash) setBurnHash(burn.txHash);
+    if (outcome.state !== "success") {
+      setResumable(outcome.resumable);
+      throw new Error(
+        "The bridge did not finish. If USDC left your wallet, it is still on its way or recoverable. You can retry to resume from where it stopped.",
+      );
+    }
+    setResumable(null);
+    setPhase("done");
+    onDone();
+  };
+
   const confirm = async () => {
     if (!external || !amountOk) return;
     setPhase("waiting");
     setError(null);
     setStepsDone([]);
     setBurnHash(null);
+    setResumable(null);
     try {
       const provider = await external.getEthereumProvider();
       const outcome = await executeBridgeIn({
@@ -711,23 +736,28 @@ function BridgeRoute({
         recipient: embeddedAddress,
         amount: amount.trim(),
         isTestnet,
-        onStep: (step, txHash) => {
-          setStepsDone((prev) =>
-            prev.includes(step) ? prev : [...prev, step],
-          );
-          if (step === "burn" && txHash) setBurnHash(txHash);
-          if (step === "burn") setPhase("confirming");
-        },
+        onStep: handleStep,
       });
-      const burn = outcome.steps.find((s) => s.name === "burn");
-      if (burn?.txHash) setBurnHash(burn.txHash);
-      if (outcome.state !== "success") {
-        throw new Error(
-          "The bridge did not finish. If USDC left your wallet, it is still on its way or recoverable; check the source transaction before trying again.",
-        );
-      }
-      setPhase("done");
-      onDone();
+      finishBridge(outcome);
+    } catch (err) {
+      setError(fundingErrorText(err));
+      setPhase("failed");
+    }
+  };
+
+  // Resume a failed bridge from where it stopped instead of starting over.
+  const retry = async () => {
+    if (!external || resumable === null) return;
+    setPhase(burnHash ? "confirming" : "waiting");
+    setError(null);
+    try {
+      const provider = await external.getEthereumProvider();
+      const outcome = await retryBridgeIn({
+        provider,
+        resumable,
+        onStep: handleStep,
+      });
+      finishBridge(outcome);
     } catch (err) {
       setError(fundingErrorText(err));
       setPhase("failed");
@@ -888,6 +918,28 @@ function BridgeRoute({
                 </a>
               ) : null}
             </StatusNote>
+          ) : null}
+          {phase === "failed" && resumable !== null ? (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={retry}
+                className="vf-btn-primary pressable"
+              >
+                Retry bridge
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setResumable(null);
+                  setError(null);
+                  setPhase("idle");
+                }}
+                className="vf-btn-ghost pressable min-h-[44px]"
+              >
+                Start over
+              </button>
+            </div>
           ) : null}
 
           <div>
