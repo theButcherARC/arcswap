@@ -183,6 +183,13 @@ export function HomeTop() {
         ))}
       </div>
 
+      <Link
+        href={ROUTES.ADD_FUNDS}
+        className="vf-btn-primary pressable mb-6"
+      >
+        Add funds to your VibeFlow wallet
+      </Link>
+
       {/* Quick actions: pale tiles inside one white card */}
       <div className="vf-card p-4 sm:p-5">
         <div className="grid grid-cols-2 gap-2.5">

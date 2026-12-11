@@ -13,6 +13,7 @@ const APP_PREFIXES = [
   "/square",
   "/home",
   "/earn",
+  "/add-funds",
 ];
 
 export function Chrome({ children }: { children: React.ReactNode }) {
