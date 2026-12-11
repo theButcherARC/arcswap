@@ -454,6 +454,13 @@ export default function SocialProfilePage() {
               ) : (
                 <p className="text-sm text-[var(--fg-faint)]">Connect X to generate your VibeID.</p>
               )}
+              <p className="mt-3 text-xs leading-relaxed text-[var(--fg-muted)]">
+                Claiming your VibeID onchain needs a small amount of USDC in
+                your VibeFlow wallet.{" "}
+                <a href="/add-funds" className="font-semibold text-[var(--accent)] underline">
+                  Add funds
+                </a>
+              </p>
             </div>
           )}
 
