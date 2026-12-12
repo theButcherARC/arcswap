@@ -5,6 +5,7 @@ import { PrivyProvider } from "@privy-io/react-auth";
 import { WagmiProvider } from "@privy-io/wagmi";
 import { wagmiConfig } from "./wagmi";
 import { PRIVY_APP_ID, arcForPrivy, arcTestnetForPrivy } from "./privy";
+import { AccountLinker } from "@/components/auth/AccountLinker";
 
 /**
  * Providers tree for the entire application.
@@ -40,11 +41,13 @@ export function Providers({ children }: ProvidersProps) {
     <PrivyProvider
       appId={PRIVY_APP_ID}
       config={{
-        // X is the proven login from the item 4 test build; email and
-        // external wallets are the Privy app defaults that were already
-        // on. Google stays OFF until Phase C (it is enabled in the
-        // Privy console, not from code).
-        loginMethods: ["twitter", "email", "wallet"],
+        // Phase C1 access model: X and Google are the only login
+        // doors. Email and wallet login are retired as entry points;
+        // MetaMask is a funding source connected only inside
+        // Add funds, never an entry point. Google must also be enabled in the Privy
+        // dashboard (console step); until then the Google door shows
+        // Privy's own unavailable state and X keeps working.
+        loginMethods: ["twitter", "google"],
         defaultChain: arcForPrivy,
         supportedChains: [arcForPrivy, arcTestnetForPrivy],
         embeddedWallets: {
@@ -54,7 +57,10 @@ export function Providers({ children }: ProvidersProps) {
       }}
     >
       <QueryClientProvider client={queryClient}>
-        <WagmiProvider config={wagmiConfig}>{children}</WagmiProvider>
+        <WagmiProvider config={wagmiConfig}>
+          <AccountLinker />
+          {children}
+        </WagmiProvider>
       </QueryClientProvider>
     </PrivyProvider>
   );

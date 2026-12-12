@@ -14,6 +14,7 @@ import { formatUnits, parseUnits, type Address } from "viem";
 import { arc, arcTestnet } from "@/constants/chains";
 import { ROUTES } from "@/constants/routes";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { ConnectXPrompt } from "@/components/auth/ConnectXPrompt";
 import { truncateAddress } from "@/utils/address";
 import {
   BRIDGE_SOURCES_MAINNET,
@@ -385,6 +386,12 @@ export function AddFunds() {
               </span>
             }
           />
+          <div className="mt-5 empty:hidden">
+            <ConnectXPrompt
+              compact
+              subtitle="Your VibeID name comes from your X username, so connect X before claiming."
+            />
+          </div>
           {funded ? (
             <Link
               href={ROUTES.SOCIAL_PROFILE}
@@ -404,6 +411,7 @@ export function AddFunds() {
           isTestnet={isTestnet}
           networkLabel={networkLabel}
           onConnectExternal={() => connectWallet()}
+          onDisconnectExternal={() => void external?.disconnect()}
           onDone={() => {
             void refetchEmbedded();
             void refetchExternal();
@@ -415,9 +423,42 @@ export function AddFunds() {
           isTestnet={isTestnet}
           networkLabel={networkLabel}
           onConnectExternal={() => connectWallet()}
+          onDisconnectExternal={() => void external?.disconnect()}
           onDone={() => void refetchEmbedded()}
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * The external wallet exists only inside this funding section
+ * (Haroon, 2026-12-13). When one is connected, both funding cards
+ * name it and offer disconnect right here; nowhere else in the app
+ * connects or disconnects an external wallet.
+ */
+function FundingWalletRow({
+  external,
+  onDisconnectExternal,
+}: {
+  external: ConnectedWallet;
+  onDisconnectExternal: () => void;
+}) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <p className="text-[13px] text-[var(--fg-muted)]">
+        Funding from{" "}
+        <span className="font-mono font-semibold text-[var(--fg)]">
+          {truncateAddress(external.address)}
+        </span>
+      </p>
+      <button
+        type="button"
+        onClick={onDisconnectExternal}
+        className="vf-btn-ghost pressable min-h-[44px]"
+      >
+        Disconnect
+      </button>
     </div>
   );
 }
@@ -433,6 +474,7 @@ function TransferRoute({
   isTestnet,
   networkLabel,
   onConnectExternal,
+  onDisconnectExternal,
   onDone,
 }: {
   external: ConnectedWallet | undefined;
@@ -441,6 +483,7 @@ function TransferRoute({
   isTestnet: boolean;
   networkLabel: string;
   onConnectExternal: () => void;
+  onDisconnectExternal: () => void;
   onDone: () => void;
 }) {
   const [amount, setAmount] = useState("");
@@ -491,6 +534,12 @@ function TransferRoute({
         title={`Transfer from your wallet on ${networkLabel}`}
         subtitle="Move USDC from MetaMask (or another connected wallet) straight into your VibeFlow wallet."
       />
+      {external && !busy ? (
+        <FundingWalletRow
+          external={external}
+          onDisconnectExternal={onDisconnectExternal}
+        />
+      ) : null}
 
       {!external ? (
         <>
@@ -643,6 +692,7 @@ function BridgeRoute({
   isTestnet,
   networkLabel,
   onConnectExternal,
+  onDisconnectExternal,
   onDone,
 }: {
   external: ConnectedWallet | undefined;
@@ -650,6 +700,7 @@ function BridgeRoute({
   isTestnet: boolean;
   networkLabel: string;
   onConnectExternal: () => void;
+  onDisconnectExternal: () => void;
   onDone: () => void;
 }) {
   const sources = isTestnet ? BRIDGE_SOURCES_TESTNET : BRIDGE_SOURCES_MAINNET;
@@ -776,6 +827,12 @@ function BridgeRoute({
         title="Bridge from another chain"
         subtitle={`Bring USDC from another chain into your VibeFlow wallet on ${networkLabel}, through Circle CCTP. Circle mints it to your address, so your VibeFlow wallet needs no gas first.`}
       />
+      {external && !busy ? (
+        <FundingWalletRow
+          external={external}
+          onDisconnectExternal={onDisconnectExternal}
+        />
+      ) : null}
 
       {!external ? (
         <>
