@@ -131,7 +131,7 @@ export function TipButton({
       <button
         onClick={() => {
           if (!isConnected) {
-            setNote("Connect your wallet first to tip.");
+            setNote("Sign in first to tip. Your VibeFlow wallet signs the tip.");
             openComposer();
             return;
           }

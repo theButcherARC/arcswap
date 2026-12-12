@@ -50,7 +50,7 @@ export function PayRequestButton({
   function pay() {
     setNote(null);
     if (!isConnected) {
-      setNote("Connect your wallet first to pay.");
+      setNote("Sign in first to pay. Your VibeFlow wallet signs the payment.");
       return;
     }
     let value: bigint;

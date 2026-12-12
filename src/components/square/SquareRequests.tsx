@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import { useCallback, useEffect, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { TokenCoin } from "@/components/TokenCoin";
@@ -40,7 +41,7 @@ export function SquareRequests() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/square/requests", { cache: "no-store" });
+      const res = await authFetch("/api/square/requests", { cache: "no-store" });
       if (!res.ok) return;
       const json = (await res.json()) as { requests: PayRequest[] };
       setRequests(json.requests);
@@ -67,7 +68,7 @@ export function SquareRequests() {
       const message =
         "VibeSquare request\n" + timestamp + "\n" + amt + "\n" + what;
       const signature = await signMessageAsync({ message });
-      const res = await fetch("/api/square/requests", {
+      const res = await authFetch("/api/square/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -99,7 +100,7 @@ export function SquareRequests() {
       const timestamp = Date.now();
       const message = "VibeSquare close request\n" + timestamp + "\n" + r.id;
       const signature = await signMessageAsync({ message });
-      const res = await fetch("/api/square/requests", {
+      const res = await authFetch("/api/square/requests", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: r.id, address, signature, timestamp }),
@@ -175,7 +176,7 @@ export function SquareRequests() {
           </>
         ) : (
           <p className="py-1 text-sm text-[var(--fg-muted)]">
-            Connect your wallet to post a pay request. Anyone can pay one.
+            Sign in to post a pay request. Anyone can pay one.
           </p>
         )}
         {note && <p className="mt-3 text-xs text-[var(--fg-muted)]">{note}</p>}
