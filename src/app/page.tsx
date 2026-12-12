@@ -12,7 +12,6 @@ import Reveal from "@/components/landing/Reveal";
 import { HeroScroll } from "@/components/landing/HeroScroll";
 import HeroCoin from "@/components/landing/HeroCoin";
 import { TokenCoin } from "@/components/TokenCoin";
-import { JoinWithXButton } from "@/components/auth/JoinWithXButton";
 
 const FEATURES = [
   {
@@ -68,8 +67,8 @@ const FEATURES = [
 const STEPS = [
   {
     fig: "STEP 01",
-    title: "Connect",
-    body: "Connect any EVM wallet, or pay people by their VibeID handle instead of a raw address.",
+    title: "Sign in",
+    body: "Sign in with X or Google and your VibeFlow wallet is created for you. Pay people by their VibeID handle instead of a raw address.",
     points: ["Any EVM wallet", "Auto network switch", "Pay by @handle or VibeID"],
   },
   {
@@ -134,7 +133,12 @@ export default function VibeFlowLanding() {
                 <path d="M3 9H15M15 9L10 4M15 9L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
-            <JoinWithXButton variant="hero" />
+            <Link
+              href={ROUTES.WELCOME + "?mode=signup"}
+              className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--bg-raised)] px-8 py-4 text-base font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)]"
+            >
+              Sign up
+            </Link>
             <Link
               href={ROUTES.VIBRAIN}
               className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full px-6 py-4 text-base font-medium text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
