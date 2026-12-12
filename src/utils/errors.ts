@@ -25,7 +25,7 @@ export function isUserRejection(error: unknown): boolean {
 /** Well-known VibeFlow error messages shown in the UI */
 export const APP_ERRORS = {
   WRONG_NETWORK:        "Please switch to Arc to continue.",
-  WALLET_NOT_CONNECTED: "Connect your wallet to continue.",
+  WALLET_NOT_CONNECTED: "Sign in to continue. Your VibeFlow wallet signs the payment.",
   INSUFFICIENT_BALANCE: "Insufficient token balance.",
   APPROVAL_REQUIRED:    "Token approval required before proceeding.",
   TX_REJECTED:          "Transaction rejected.",

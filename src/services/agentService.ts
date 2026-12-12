@@ -1,6 +1,8 @@
 // src/services/agentService.ts
 // VibeAI - parses natural language into BulkPay recipient data
 
+import { authFetch } from "@/lib/appFetch";
+
 export interface ParsedRecipient {
   name: string;
   address: string;
@@ -65,7 +67,7 @@ If you cannot parse, return:
 export async function parsePaymentInstruction(
   instruction: string
 ): Promise<ParsedBulkPay> {
-  const response = await fetch("/api/agent", {
+  const response = await authFetch("/api/agent", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ instruction }),
