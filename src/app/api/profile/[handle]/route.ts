@@ -3,7 +3,8 @@ import { socialProfiles, user as userTable, userProfiles } from "@/lib/db/schema
 import { eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
-// Public profile lookup by X handle (the VibeID). Returns only what the
+// Public by design (Phase C1 wall exception): public profile lookup
+// by X handle (the VibeID), for the signed-out /u page. Returns only what the
 // public profile page shows: name, photo, bio, telegram, VibeID code and
 // the linked wallet, never email or session data.
 export async function GET(

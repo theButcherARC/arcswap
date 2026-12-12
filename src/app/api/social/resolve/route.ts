@@ -2,8 +2,13 @@ import { db } from '@/lib/db'
 import { socialProfiles, user as userTable } from '@/lib/db/schema'
 import { eq, ilike } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
+import { requireAppSession, unauthorized } from '@/lib/server/appSession'
 
 export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   const identifier = req.nextUrl.searchParams.get('username') ?? req.nextUrl.searchParams.get('identifier')
   if (!identifier) {
     return NextResponse.json({ error: 'identifier is required' }, { status: 400 })

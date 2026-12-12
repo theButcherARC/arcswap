@@ -1,18 +1,17 @@
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { scheduledBatches } from '@/lib/db/schema'
 import { and, eq } from 'drizzle-orm'
-import { headers } from 'next/headers'
+import { requireAppSession, unauthorized } from '@/lib/server/appSession'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
 
   const { id } = await params
   const body = await req.json().catch(() => null)
@@ -30,7 +29,7 @@ export async function PATCH(
     .where(
       and(
         eq(scheduledBatches.id, id),
-        eq(scheduledBatches.userId, session.user.id),
+        eq(scheduledBatches.userId, session.appUserId),
       ),
     )
     .limit(1)

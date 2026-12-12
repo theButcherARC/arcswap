@@ -3,11 +3,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { SYSTEM_PROMPT } from "@/services/agentService";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 /** Resolve identifier (0x, @handle, or VIBE-ID) to wallet address */
-async function resolveIdentifier(identifier: string, baseUrl: string): Promise<string | null> {
+async function resolveIdentifier(identifier: string, baseUrl: string, authorization: string | null): Promise<string | null> {
   const trimmed = identifier.trim();
   
   // Already a wallet address
@@ -19,7 +20,12 @@ async function resolveIdentifier(identifier: string, baseUrl: string): Promise<s
   if (/^(VIBE-|@)/i.test(trimmed)) {
     try {
       const url = `${baseUrl}/api/social/resolve?username=${encodeURIComponent(trimmed)}`;
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url, {
+        cache: "no-store",
+        // Forward the caller session: /api/social/resolve is behind
+        // the Phase C1 wall like every other app API route.
+        headers: authorization ? { Authorization: authorization } : undefined,
+      });
       const data = await res.json();
       if (res.ok && data.address) {
         return data.address;
@@ -129,6 +135,10 @@ function cleanMemo(value: unknown): string | undefined {
 }
 
 export async function POST(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     const { instruction } = await req.json();
 
@@ -159,7 +169,7 @@ export async function POST(req: NextRequest) {
       // Validate and resolve CSV-parsed data
       const resolved = [];
       for (const recipient of csvParsed.recipients) {
-        const walletAddress = await resolveIdentifier(recipient.address, baseUrl);
+        const walletAddress = await resolveIdentifier(recipient.address, baseUrl, req.headers.get("authorization"));
         if (!walletAddress) {
           return NextResponse.json(
             {
@@ -251,7 +261,7 @@ export async function POST(req: NextRequest) {
     if (parsed.recipients && Array.isArray(parsed.recipients)) {
       const resolved = [];
       for (const recipient of parsed.recipients) {
-        const walletAddress = await resolveIdentifier(recipient.address, baseUrl);
+        const walletAddress = await resolveIdentifier(recipient.address, baseUrl, req.headers.get("authorization"));
         if (!walletAddress) {
           return NextResponse.json(
             {

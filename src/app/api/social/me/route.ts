@@ -1,10 +1,9 @@
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { account, user as userTable } from '@/lib/db/schema'
 import { generateVibeId } from '@/utils/vibeId'
 import { and, eq, ne } from 'drizzle-orm'
-import { headers } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { requireAppSession, unauthorized } from '@/lib/server/appSession'
 
 interface XProfileResponse {
   data?: {
@@ -15,16 +14,16 @@ interface XProfileResponse {
   }
 }
 
-export async function GET() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
 
   const [dbUser] = await db
     .select({ username: userTable.username, name: userTable.name, image: userTable.image, vibeId: userTable.vibeId })
     .from(userTable)
-    .where(eq(userTable.id, session.user.id))
+    .where(eq(userTable.id, session.appUserId))
     .limit(1)
 
   if (!dbUser) {
@@ -40,12 +39,12 @@ export async function GET() {
       const collision = await db
         .select({ id: userTable.id })
         .from(userTable)
-        .where(and(eq(userTable.vibeId, candidate), ne(userTable.id, session.user.id)))
+        .where(and(eq(userTable.vibeId, candidate), ne(userTable.id, session.appUserId)))
         .limit(1)
       if (collision.length === 0) break
     }
     vibeId = candidate
-    await db.update(userTable).set({ vibeId, updatedAt: new Date() }).where(eq(userTable.id, session.user.id))
+    await db.update(userTable).set({ vibeId, updatedAt: new Date() }).where(eq(userTable.id, session.appUserId))
   }
 
   if (dbUser.username?.trim()) {
@@ -58,7 +57,7 @@ export async function GET() {
       const [xAccount] = await db
         .select({ accessToken: account.accessToken })
         .from(account)
-        .where(and(eq(account.userId, session.user.id), eq(account.providerId, 'twitter')))
+        .where(and(eq(account.userId, session.appUserId), eq(account.providerId, 'twitter')))
         .limit(1)
       if (xAccount?.accessToken) {
         const xResponse = await fetch(
@@ -80,7 +79,7 @@ export async function GET() {
             await db
               .update(userTable)
               .set({ ...updates, updatedAt: new Date() })
-              .where(eq(userTable.id, session.user.id))
+              .where(eq(userTable.id, session.appUserId))
             name = updates.name ?? name
             image = updates.image ?? image
           }
@@ -100,7 +99,7 @@ export async function GET() {
   const [xAccount] = await db
     .select({ accessToken: account.accessToken })
     .from(account)
-    .where(and(eq(account.userId, session.user.id), eq(account.providerId, 'twitter')))
+    .where(and(eq(account.userId, session.appUserId), eq(account.providerId, 'twitter')))
     .limit(1)
 
   if (!xAccount?.accessToken) {
@@ -142,7 +141,7 @@ export async function GET() {
   await db
     .update(userTable)
     .set({ username, name, image, updatedAt: new Date() })
-    .where(eq(userTable.id, session.user.id))
+    .where(eq(userTable.id, session.appUserId))
 
   return NextResponse.json({ username, name, image, vibeId })
 }
