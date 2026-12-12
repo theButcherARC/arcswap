@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ConnectButton } from "@/components/wallet/ConnectButton";
+import { AccountButton } from "@/components/wallet/AccountButton";
 import { NetworkSwitcher } from "@/components/wallet/NetworkSwitcher";
 import { LogoMark } from "@/components/brand/Logo";
 import { SectionWheel } from "@/components/layout/SectionWheel";
@@ -188,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="xl:hidden">
               <WheelButton onClick={() => setWheelOpen(true)} />
             </span>
-            <ConnectButton />
+            <AccountButton />
           </div>
         </div>
       </header>

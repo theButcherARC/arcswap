@@ -176,7 +176,7 @@ export function HomeTop() {
                   {b.value}
                 </p>
               ) : (
-                <p className="text-sm text-[var(--fg-muted)]">Connect wallet</p>
+                <p className="text-sm text-[var(--fg-muted)]">Sign in to see your balance</p>
               )}
             </div>
           </div>

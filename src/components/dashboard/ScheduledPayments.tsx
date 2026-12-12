@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -37,7 +38,7 @@ export function ScheduledPayments() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/scheduled-batches");
+      const res = await authFetch("/api/scheduled-batches");
       if (!res.ok) {
         setFailed(true);
         return;
@@ -78,7 +79,7 @@ export function ScheduledPayments() {
         if (settled) return;
         settled = true;
         try {
-          await fetch("/api/scheduled-batches/" + id, {
+          await authFetch("/api/scheduled-batches/" + id, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ status: "cancelled" }),

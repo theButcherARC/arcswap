@@ -1,10 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { ConnectButton } from '@/components/wallet/ConnectButton';
 import { HeaderVolume } from './HeaderVolume';
-import { NetworkSwitcher } from '@/components/wallet/NetworkSwitcher';
-import { JoinWithXButton } from '@/components/auth/JoinWithXButton';
 import { LogoMark } from '@/components/brand/Logo';
 import { ROUTES } from '@/constants/routes';
 
@@ -13,7 +10,7 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg-raised)_86%,transparent)] backdrop-blur-2xl">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <div className="flex h-[var(--header-h)] items-center justify-between gap-6">
+        <div className="flex h-[var(--header-h)] items-center justify-between gap-3 sm:gap-6">
           {/* Logo */}
           <Link href={ROUTES.HOME} className="flex items-center gap-2.5 group">
             <span className="transition-opacity duration-300 group-hover:opacity-80">
@@ -31,9 +28,6 @@ export function Header() {
 
           {/* Right Side */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:block">
-              <NetworkSwitcher />
-            </div>
             <a
               href="https://x.com/The_Last_Dip"
               target="_blank"
@@ -45,8 +39,21 @@ export function Header() {
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
             </a>
-            <JoinWithXButton variant="header" />
-            <ConnectButton />
+            {/* Sign in and Sign up are the only doors (Haroon,
+                2026-12-13). Both land on /welcome; Sign up carries
+                the mode so the screen copy matches the intent. */}
+            <Link
+              href={ROUTES.WELCOME}
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] pressable sm:px-3"
+            >
+              Sign in
+            </Link>
+            <Link
+              href={ROUTES.WELCOME + "?mode=signup"}
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--fg)] px-4 text-sm font-semibold text-[var(--bg-raised)] transition-opacity hover:opacity-85 pressable sm:px-5"
+            >
+              Sign up
+            </Link>
           </div>
         </div>
       </div>
