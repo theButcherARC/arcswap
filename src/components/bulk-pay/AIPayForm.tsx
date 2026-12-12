@@ -5,7 +5,6 @@ import { parseUnits } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
 import Link from "next/link";
-import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { useBulkPay } from "@/hooks/useBulkPay";
 import { toast } from "sonner";
 import { TOKENS, BULK_PAY_MAX_RECIPIENTS } from "@/constants/tokens";
@@ -522,13 +521,13 @@ export default function AIPayForm() {
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2M3 7v10a2 2 0 002 2h15a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></span>
                 <p className="text-sm text-[var(--fg-muted)]">
-                  <span className="font-semibold text-[var(--fg)]">Connect your wallet to send.</span>{" "}
-                  MetaMask on Arc Mainnet is required before you can submit a batch.
+                  <span className="font-semibold text-[var(--fg)]">Your VibeFlow wallet signs this batch.</span>{" "}
+                  It is getting ready, or its balance is empty. Add funds first if you need USDC.
                 </p>
               </div>
-              <div className="shrink-0">
-                <ConnectButton />
-              </div>
+              <Link href="/add-funds" className="vf-btn-ghost pressable shrink-0">
+                Add funds
+              </Link>
             </div>
           ) : null}
 
