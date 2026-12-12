@@ -70,7 +70,7 @@ function TestBody() {
   // connection every wagmi action dies with "Connector not connected",
   // which is exactly what the first live send test hit. So as soon as
   // the embedded wallet exists and wagmi is not connected, activate it
-  // through the bridge, the same call the Phase B ConnectButton makes.
+  // through the bridge, the same call AccountLinker makes app-wide.
   // The connectors dependency matters: setActiveWallet silently no-ops
   // until the bridge has synced the embedded wallet's connector into
   // the wagmi config, so a connectors change must re-run this effect.

@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { JoinWithXButton } from '@/components/auth/JoinWithXButton'
 import ShareSheet from '@/components/ui/ShareSheet'
 import { ROUTES } from '@/constants/routes'
 
@@ -78,7 +77,12 @@ export default function PublicProfilePage() {
               @{handle} has not joined VibeFlow. Your handle could be yours in one tap.
             </p>
             <div className="mt-6 flex justify-center">
-              <JoinWithXButton variant="hero" />
+              <Link
+                href="/welcome?mode=signup"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-[var(--fg)] px-8 py-4 text-base font-semibold text-[var(--bg-raised)] pressable hover:opacity-85"
+              >
+                Sign up
+              </Link>
             </div>
           </div>
         )}
