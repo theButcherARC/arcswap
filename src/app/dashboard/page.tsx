@@ -1,7 +1,7 @@
 "use client";
 
+import Link from "next/link";
 import { useAccount } from "wagmi";
-import { ConnectButton } from "@/components/wallet/ConnectButton";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import useSWR from "swr";
@@ -321,7 +321,7 @@ export default function DashboardPage() {
               <button
                 onClick={handleSync}
                 disabled={syncLoading || isLoading || !isConnected}
-                title={!isConnected ? "Connect your wallet to sync" : "Refresh dashboard data"}
+                title={!isConnected ? "Sign in to sync" : "Refresh dashboard data"}
                 className="vf-btn-ghost pressable hover:border-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Refresh dashboard data"
               >
@@ -388,7 +388,7 @@ export default function DashboardPage() {
 
         {!isConnected ? (
           <section
-            aria-label="Wallet connection required"
+            aria-label="Sign in required"
             className="animate-settle-in delay-100 glass-panel px-6 sm:px-8 py-16 sm:py-20 text-center"
           >
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -399,13 +399,15 @@ export default function DashboardPage() {
               </svg>
             </div>
             <h2 className="text-lg sm:text-xl font-semibold text-[var(--fg)]">
-              Connect your wallet
+              Sign in to see your dashboard
             </h2>
             <p className="mt-2 text-sm text-[var(--fg-muted)] max-w-sm mx-auto">
-              View your payment history and transaction analytics by connecting your wallet
+              Your payment history and transaction analytics live with your VibeFlow wallet.
             </p>
             <div className="mt-6 flex justify-center">
-              <ConnectButton />
+              <Link href="/welcome" className="vf-btn-primary pressable">
+                Sign in
+              </Link>
             </div>
           </section>
         ) : (

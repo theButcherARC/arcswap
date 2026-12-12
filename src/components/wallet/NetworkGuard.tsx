@@ -10,9 +10,9 @@ interface NetworkGuardProps {
 }
 
 /**
- * Wraps pages that require a connected wallet on Arc.
+ * Wraps pages that require the VibeFlow wallet on Arc.
  *
- * - Not connected → prompt to connect
+ * - Not signed in: prompt to sign in
  * - Wrong network → prompt to switch
  * - Correct → render children
  */
@@ -25,9 +25,9 @@ export function NetworkGuard({ children }: NetworkGuardProps) {
       <div className="flex min-h-[60vh] items-center justify-center px-4">
         <Card className="max-w-sm w-full text-center">
           <p className="mb-4 text-sm text-[var(--fg)]">
-            Connect your wallet to use VibeFlow.
+            Sign in to use VibeFlow.
           </p>
-          {/* ConnectButton handles the actual connection */}
+          {/* The wall sends signed-out visitors to /welcome. */}
         </Card>
       </div>
     );

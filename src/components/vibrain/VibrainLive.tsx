@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import { useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -264,7 +265,7 @@ function FreezePanel() {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch("/api/vibrain/freezes", { cache: "no-store" });
+        const res = await authFetch("/api/vibrain/freezes", { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
         if (alive && json && json.global) setFz(json);
@@ -292,7 +293,7 @@ function FreezePanel() {
     }
     setChecking(true);
     try {
-      const res = await fetch(
+      const res = await authFetch(
         "/api/vibrain/freezes?chain=" +
           chain +
           "&check=" +
@@ -518,7 +519,7 @@ export function VibrainLive() {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch("/api/vibrain", { cache: "no-store" });
+        const res = await authFetch("/api/vibrain", { cache: "no-store" });
         if (!res.ok) throw new Error("bad status");
         const json = (await res.json()) as VibrainData;
         if (!alive) return;
@@ -534,7 +535,7 @@ export function VibrainLive() {
     const id = setInterval(load, REFRESH_MS);
     async function loadHistory() {
       try {
-        const res = await fetch("/api/vibrain/history", { cache: "no-store" });
+        const res = await authFetch("/api/vibrain/history", { cache: "no-store" });
         if (!res.ok) return;
         const json = await res.json();
         if (alive && Array.isArray(json.points)) setHistory(json.points);

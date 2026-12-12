@@ -115,3 +115,22 @@ export const squareRequests = pgTable('square_requests', {
   status:        text('status').notNull().default('open'),   // open | closed
   createdAt:     timestamp('createdAt').notNull().defaultNow(),
 })
+
+// ── Privy account linking record (VibeWallet Phase C1) ─────────────────────
+// Maps a Privy user (the X and Google login surface) to the app user
+// record. Created on first Privy login by /api/account/link from a
+// verified Privy identity token. Accounts are never linked by matching
+// email alone; the only automatic match to a legacy app user is the X
+// account subject recorded by the old Better Auth Twitter provider.
+export const privyLinks = pgTable('privy_links', {
+  id:                    text('id').primaryKey(),
+  privyUserId:           text('privyUserId').notNull().unique(),
+  userId:                text('userId').notNull().references(() => user.id),
+  embeddedWalletAddress: text('embeddedWalletAddress'),
+  xSubject:              text('xSubject'),
+  xUsername:             text('xUsername'),
+  googleSubject:         text('googleSubject'),
+  googleEmail:           text('googleEmail'),
+  createdAt:             timestamp('createdAt').notNull().defaultNow(),
+  updatedAt:             timestamp('updatedAt').notNull().defaultNow(),
+})

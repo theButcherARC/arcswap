@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,11 @@ async function rpcBatch(calls: [string, unknown[]][]): Promise<any[]> {
   return arr.map((r: any) => r.result);
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     const [latestHex] = await rpcBatch([["eth_blockNumber", []]]);
     const latest = parseInt(latestHex, 16);

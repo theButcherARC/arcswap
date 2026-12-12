@@ -16,6 +16,7 @@ export const ROUTES = {
   ADD_FUNDS: "/add-funds",
   SOCIAL_PROFILE: "/social-profile",
   ROADMAP: "/roadmap",
+  WELCOME: "/welcome",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

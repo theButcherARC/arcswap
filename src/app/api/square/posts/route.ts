@@ -4,6 +4,7 @@ import { desc, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyMessage } from "viem";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 
 // The square_posts table is created on first use so this feature ships
 // without a manual migration step. Column names are quoted to match the
@@ -33,7 +34,11 @@ function ensureTable(): Promise<void> {
 const MAX_CONTENT = 500;
 const SIGN_WINDOW_MS = 10 * 60 * 1000;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     await ensureTable();
     const rows = await db
@@ -57,6 +62,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     await ensureTable();
     const body = await req.json();

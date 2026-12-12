@@ -1,14 +1,14 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { parseUnits, createPublicClient, http } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
-import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { useBulkPay } from "@/hooks/useBulkPay";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import { usePrivy } from "@privy-io/react-auth";
 import { toChecksumAddress } from "@/utils/address";
 import { isValidAddress } from "@/utils/address";
 import { parseTokenAmount } from "@/utils/format";
@@ -118,7 +118,7 @@ export default function BulkPayForm() {
   const [showReview, setShowReview] = useState(false);
   const [showMemo, setShowMemo] = useState(false);
   const reviewRef = useRef<HTMLDivElement>(null);
-  const { data: session } = authClient.useSession();
+  const { authenticated: signedIn } = usePrivy();
   const [scheduleDate, setScheduleDate] = useState("");
   const [scheduleSaving, setScheduleSaving] = useState(false);
   const [scheduleMsg, setScheduleMsg] = useState("");
@@ -146,7 +146,7 @@ export default function BulkPayForm() {
     if (!id) return;
     (async () => {
       try {
-        const res = await fetch("/api/scheduled-batches");
+        const res = await authFetch("/api/scheduled-batches");
         if (!res.ok) return;
         const data = await res.json();
         const item = (data.schedules || []).find(
@@ -181,7 +181,7 @@ export default function BulkPayForm() {
   /* ---- Mark a loaded schedule as sent once its payment succeeds ---- */
   useEffect(() => {
     if (status !== "success" || !loadedScheduleId) return;
-    fetch("/api/scheduled-batches/" + loadedScheduleId, {
+    authFetch("/api/scheduled-batches/" + loadedScheduleId, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: "sent", txHash: txHash || undefined }),
@@ -517,7 +517,7 @@ export default function BulkPayForm() {
     }
     setScheduleSaving(true);
     try {
-      const res = await fetch("/api/scheduled-batches", {
+      const res = await authFetch("/api/scheduled-batches", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -604,12 +604,12 @@ export default function BulkPayForm() {
                 </svg>
               </span>
               <p className="flex-1 text-sm text-[var(--fg-muted)]">
-                <span className="font-semibold text-[var(--fg)]">Connect your wallet to send.</span>{" "}
-                MetaMask on Arc Mainnet is required before you can submit a batch.
+                <span className="font-semibold text-[var(--fg)]">Your VibeFlow wallet signs this batch.</span>{" "}
+                It is getting ready, or its balance is empty. Add funds first if you need USDC.
               </p>
-              <div className="shrink-0">
-                <ConnectButton />
-              </div>
+              <Link href="/add-funds" className="vf-btn-ghost pressable shrink-0">
+                Add funds
+              </Link>
             </div>
           ) : null}
 
@@ -1033,7 +1033,7 @@ export default function BulkPayForm() {
                     }
                     title="Or save it for later"
                   />
-                  {session?.user ? (
+                  {signedIn ? (
                     <>
                       <p className="text-xs text-[var(--fg-faint)] leading-relaxed">
                         Scheduling saves this batch to your dashboard.

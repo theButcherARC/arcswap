@@ -1,8 +1,7 @@
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { userProfiles } from "@/lib/db/schema";
 import { eq, sql } from "drizzle-orm";
-import { headers } from "next/headers";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 import { NextRequest, NextResponse } from "next/server";
 
 // The user_profiles table is created on first use so this feature ships
@@ -33,11 +32,11 @@ function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-export async function GET() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
   try {
     await ensureProfilesTable();
     const [row] = await db
@@ -47,7 +46,7 @@ export async function GET() {
         telegram: userProfiles.telegram,
       })
       .from(userProfiles)
-      .where(eq(userProfiles.userId, session.user.id))
+      .where(eq(userProfiles.userId, session.appUserId))
       .limit(1);
     return NextResponse.json({
       displayName: row?.displayName ?? "",
@@ -60,10 +59,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
   try {
     await ensureProfilesTable();
     const body = await req.json();
@@ -73,7 +72,7 @@ export async function POST(req: NextRequest) {
       .replace(/^https?:\/\/t\.me\//, "")
       .replace(/^@/, "");
     const values = {
-      userId: session.user.id,
+      userId: session.appUserId,
       displayName: displayName || null,
       bio: bio || null,
       telegram: telegram || null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import React, { useMemo, useState, useRef } from "react";
 import { isValidAddress } from "@/utils/address";
 import { formatMoney } from "@/lib/money";
@@ -49,7 +50,7 @@ export default function RecipientRow({
     if (!identifier) return;
     setHandleState('resolving');
     try {
-      const res = await fetch('/api/social/resolve?username=' + encodeURIComponent(identifier));
+      const res = await authFetch('/api/social/resolve?username=' + encodeURIComponent(identifier));
       const json = await res.json();
       if (res.ok && json.address) {
         const label = isVibeId

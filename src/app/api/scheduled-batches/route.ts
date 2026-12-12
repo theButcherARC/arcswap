@@ -1,8 +1,7 @@
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { scheduledBatches } from '@/lib/db/schema'
 import { desc, eq } from 'drizzle-orm'
-import { headers } from 'next/headers'
+import { requireAppSession, unauthorized } from '@/lib/server/appSession'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 
@@ -14,16 +13,16 @@ interface ScheduledRecipient {
   amount: number
 }
 
-export async function GET() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
 
   const rows = await db
     .select()
     .from(scheduledBatches)
-    .where(eq(scheduledBatches.userId, session.user.id))
+    .where(eq(scheduledBatches.userId, session.appUserId))
     .orderBy(desc(scheduledBatches.scheduledFor))
 
   return NextResponse.json({
@@ -42,10 +41,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
 
   const body = await req.json().catch(() => null)
   if (!body) {
@@ -100,7 +99,7 @@ export async function POST(req: NextRequest) {
   const id = randomUUID()
   await db.insert(scheduledBatches).values({
     id,
-    userId: session.user.id,
+    userId: session.appUserId,
     tokenSymbol,
     totalAmount: totalAmount.toFixed(2),
     recipients: JSON.stringify(

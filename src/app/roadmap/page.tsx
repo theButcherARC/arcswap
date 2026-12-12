@@ -14,7 +14,7 @@ const LIVE = [
   ["CSV Upload", "A spreadsheet becomes a batch payment, checked row by row."],
   ["AI Payment Agent", "Describe a payment in plain words, the agent builds it for your review."],
   ["Scheduled Payments", "Save a batch with a date, review and sign when it is due. Non-custodial."],
-  ["VibeID", "Join with X and your handle becomes your identity and payment address."],
+  ["VibeID", "Sign up with X and your handle becomes your identity and payment address."],
   ["Vibrain", "Arc mainnet, live: blocks, USDC transfers, the largest moves, and the USDC freeze watch."],
   ["VibeSquare", "The community feed where money is attached: tips and pay requests in USDC."],
   ["Dashboard", "Every batch, schedule and settlement, with explorer proof."],

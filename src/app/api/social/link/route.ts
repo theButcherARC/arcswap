@@ -1,16 +1,16 @@
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { socialProfiles } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
-import { headers } from 'next/headers'
+import { requireAppSession, unauthorized } from '@/lib/server/appSession'
+import { xUsernameOf } from '@/lib/access'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 
 export async function POST(req: NextRequest) {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session?.user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session; account data is keyed by the resolved app user.
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
 
   const body = await req.json()
   const walletAddress: string = body.walletAddress
@@ -26,6 +26,19 @@ export async function POST(req: NextRequest) {
 
   const clean = username.replace(/^@/, '').toLowerCase()
 
+  // When the request carries a verified Privy identity token, the
+  // handle being linked must be the X username on that token. A
+  // signed-in user cannot point someone else's handle at a wallet.
+  if (session.linkedAccounts) {
+    const own = xUsernameOf({ linkedAccounts: session.linkedAccounts })
+    if (!own || own.toLowerCase() !== clean) {
+      return NextResponse.json(
+        { error: 'Connect X first, then link your own handle.' },
+        { status: 403 },
+      )
+    }
+  }
+
   // Upsert: update if username exists for this user, insert otherwise
   const existing = await db
     .select()
@@ -38,7 +51,7 @@ export async function POST(req: NextRequest) {
       .update(socialProfiles)
       .set({
         walletAddress,
-        userId: session.user.id,
+        userId: session.appUserId,
         verified: true,
         updatedAt: new Date(),
       })
@@ -47,9 +60,9 @@ export async function POST(req: NextRequest) {
     await db.insert(socialProfiles).values({
       id:            randomUUID(),
       username:      clean,
-      xUserId:       session.user.id,
+      xUserId:       session.appUserId,
       walletAddress,
-      userId:        session.user.id,
+      userId:        session.appUserId,
       verified:      true,
       addedByAdmin:  false,
       createdAt:     new Date(),

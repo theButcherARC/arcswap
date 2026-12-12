@@ -1,10 +1,12 @@
 "use client";
 
+import { authFetch } from "@/lib/appFetch";
 import { useCallback, useEffect, useState } from "react";
 import { useAccount, useSignMessage } from "wagmi";
 import { TipButton } from "@/components/square/TipButton";
 import { SquareRequests } from "@/components/square/SquareRequests";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ConnectXPrompt } from "@/components/auth/ConnectXPrompt";
 
 type Post = {
   id: string;
@@ -40,7 +42,7 @@ export function SquareFeed() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch("/api/square/posts", { cache: "no-store" });
+      const res = await authFetch("/api/square/posts", { cache: "no-store" });
       if (!res.ok) return;
       const json = (await res.json()) as { posts: Post[] };
       setPosts(json.posts);
@@ -65,7 +67,7 @@ export function SquareFeed() {
       const timestamp = Date.now();
       const message = "VibeSquare post\n" + timestamp + "\n" + content;
       const signature = await signMessageAsync({ message });
-      const res = await fetch("/api/square/posts", {
+      const res = await authFetch("/api/square/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ address, content, signature, timestamp }),
@@ -119,13 +121,21 @@ export function SquareFeed() {
           </>
         ) : (
           <p className="py-2 text-sm text-[var(--fg-muted)]">
-            Connect your wallet from the top bar to post. Reading the Square
-            is open to everyone.
+            Sign in to post. Your VibeFlow wallet signs your posts.
           </p>
         )}
         {note && (
           <p className="mt-3 text-xs text-[var(--fg-muted)]">{note}</p>
         )}
+      </div>
+
+      {/* Square posting identity is VibeID-gated: Google-only accounts
+          post as an address until they connect X (Phase C1). */}
+      <div className="mb-10 empty:hidden">
+        <ConnectXPrompt
+          compact
+          subtitle="Connect X so your posts carry your handle instead of a raw address."
+        />
       </div>
 
       <SquareRequests />

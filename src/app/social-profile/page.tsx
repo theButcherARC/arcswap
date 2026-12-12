@@ -1,7 +1,10 @@
 'use client'
 
+import { authFetch } from "@/lib/appFetch";
 import { authClient } from '@/lib/auth-client'
-import { JoinWithXButton } from '@/components/auth/JoinWithXButton'
+import { ConnectXPrompt } from '@/components/auth/ConnectXPrompt'
+import { usePrivy } from '@privy-io/react-auth'
+import { canUseVibeId } from '@/lib/access'
 import { useAccount, useReadContract } from 'wagmi'
 import { erc20Abi, formatUnits } from 'viem'
 import { TOKENS } from '@/constants/tokens'
@@ -42,6 +45,7 @@ export default function SocialProfilePage() {
           maximumFractionDigits: 6,
         })
   const { data: session, isPending } = authClient.useSession()
+  const { ready: privyReady, authenticated, user: privyUser, logout } = usePrivy()
 
   const [profile, setProfile] = useState<ProfileData | null>(null)
   const [fetchingProfile, setFetchingProfile] = useState(false)
@@ -61,7 +65,7 @@ export default function SocialProfilePage() {
     setFetchingProfile(true)
     setProfileError(null)
     try {
-      const res = await fetch('/api/social/me', { cache: 'no-store' })
+      const res = await authFetch('/api/social/me', { cache: 'no-store' })
       const json = await res.json()
       if (!res.ok) throw new Error(json.error ?? 'Could not load profile.')
       const handle = String(json.username ?? '').replace(/^@/, '').trim().toLowerCase()
@@ -72,7 +76,7 @@ export default function SocialProfilePage() {
         vibeId: json.vibeId ?? '',
       })
       if (handle) {
-        const resolveRes = await fetch('/api/social/resolve?username=' + encodeURIComponent(handle), { cache: 'no-store' })
+        const resolveRes = await authFetch('/api/social/resolve?username=' + encodeURIComponent(handle), { cache: 'no-store' })
         const resolveJson = await resolveRes.json()
         if (resolveRes.ok && resolveJson.address) {
           setStatus('success')
@@ -88,7 +92,7 @@ export default function SocialProfilePage() {
 
   const fetchExtras = useCallback(async () => {
     try {
-      const res = await fetch('/api/profile', { cache: 'no-store' })
+      const res = await authFetch('/api/profile', { cache: 'no-store' })
       if (!res.ok) return
       const json = await res.json()
       const next: Extras = {
@@ -104,14 +108,15 @@ export default function SocialProfilePage() {
   }, [])
 
   useEffect(() => {
-    if (session?.user?.id) {
+    if (session?.user?.id || authenticated) {
       fetchProfile()
       fetchExtras()
     }
-  }, [session?.user?.id, fetchProfile, fetchExtras])
+  }, [session?.user?.id, authenticated, fetchProfile, fetchExtras])
 
   async function handleLogout() {
-    await authClient.signOut()
+    await authClient.signOut().catch(() => {})
+    await logout().catch(() => {})
     setProfile(null)
     setProfileError(null)
     setMessage('')
@@ -125,7 +130,7 @@ export default function SocialProfilePage() {
     setSaving(true)
     setSaveNote('')
     try {
-      const res = await fetch('/api/profile', {
+      const res = await authFetch('/api/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -150,7 +155,7 @@ export default function SocialProfilePage() {
   }
 
   async function handleLinkWallet() {
-    if (!session?.user || !isConnected || !address) return
+    if ((!session?.user && !canUseVibeId(privyUser)) || !isConnected || !address) return
 
     let username = profile?.username ?? ''
 
@@ -158,7 +163,7 @@ export default function SocialProfilePage() {
       setStatus('linking')
       setMessage('Verifying your X handle...')
       try {
-        const res = await fetch('/api/social/me', { cache: 'no-store' })
+        const res = await authFetch('/api/social/me', { cache: 'no-store' })
         const json = await res.json()
         if (!res.ok) throw new Error(json.error ?? 'Could not verify X profile.')
         username = String(json.username ?? '').replace(/^@/, '').trim().toLowerCase()
@@ -175,7 +180,7 @@ export default function SocialProfilePage() {
     setMessage('')
 
     try {
-      const res = await fetch('/api/social/link', {
+      const res = await authFetch('/api/social/link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, walletAddress: address }),
@@ -198,7 +203,8 @@ export default function SocialProfilePage() {
     })
   }
 
-  const xConnected = !!session?.user
+  const xConnected = !!session?.user || canUseVibeId(privyUser)
+  const googleOnly = authenticated && !canUseVibeId(privyUser) && !session?.user
   const walletConnected = isConnected && !!address
   const canLink = xConnected && walletConnected && !fetchingProfile && status !== 'linking'
   const displayName = extras.displayName || profile?.name || session?.user?.name || ''
@@ -232,15 +238,20 @@ export default function SocialProfilePage() {
 
           {/* ── Profile header ─────────────────────────────────────────── */}
           <div className="vf-card p-6">
-            {isPending ? (
+            {isPending && !privyReady ? (
               <div className="h-24 animate-pulse bg-black/[0.06]" />
+            ) : googleOnly ? (
+              <ConnectXPrompt />
             ) : !xConnected ? (
               <div className="flex flex-col items-start gap-4">
-                <p className="text-base font-semibold text-[var(--fg)]">Join with X to create your profile</p>
+                <p className="text-base font-semibold text-[var(--fg)]">Connect X to create your profile</p>
                 <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
                   Your X username becomes your VibeID. One tap, no forms, and anyone can pay you by your handle.
                 </p>
-                <JoinWithXButton variant="hero" />
+                <ConnectXPrompt
+                  title="Connect X to create your profile"
+                  subtitle="Your X username becomes your VibeID, and anyone can pay you by your handle."
+                />
               </div>
             ) : (
               <>
@@ -478,7 +489,7 @@ export default function SocialProfilePage() {
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1 rounded-lg border border-[color-mix(in_srgb,var(--accent)_20%,transparent)] bg-[var(--accent-soft)] px-4 py-3">
                   <p className="break-all font-mono text-sm text-[var(--fg)]">{address}</p>
-                  <p className="mt-0.5 text-xs text-[var(--fg-faint)]">Wallet connected</p>
+                  <p className="mt-0.5 text-xs text-[var(--fg-faint)]">Your VibeFlow wallet</p>
                 </div>
                 <button
                   onClick={() => copyText('wallet', address ?? '')}
@@ -500,7 +511,7 @@ export default function SocialProfilePage() {
               </div>
               </>
             ) : (
-              <p className="text-sm text-[var(--fg-faint)]">Use the &quot;Connect Wallet&quot; button in the header to connect your wallet.</p>
+              <p className="text-sm text-[var(--fg-faint)]">Sign in and your VibeFlow wallet is created for you. Its address will show here.</p>
             )}
           </div>
 

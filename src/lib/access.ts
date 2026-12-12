@@ -1,0 +1,99 @@
+/**
+ * Access model helpers (VibeWallet Phase C1).
+ *
+ * One shared place decides what a signed-in account can unlock.
+ * Haroon's ruling: X and Google both sign in; a Google-only account
+ * is a real account that roams the app, and VibeID-gated surfaces
+ * (pay by handle identity, profile and VibeID surfaces, Square
+ * posting identity) show a connect-X prompt at the point of use.
+ * Every gated surface checks through here, never ad hoc.
+ *
+ * The input is the Privy user object (structural type, so server
+ * code can pass the linked accounts parsed from a verified Privy
+ * identity token through the same helpers).
+ */
+
+export interface LinkedAccountLike {
+  type: string;
+  username?: string | null;
+  email?: string | null;
+  address?: string | null;
+  subject?: string | null;
+  name?: string | null;
+  walletClientType?: string | null;
+  connectorType?: string | null;
+}
+
+export interface AccessUserLike {
+  linkedAccounts?: LinkedAccountLike[] | null;
+}
+
+function accounts(user: AccessUserLike | null | undefined): LinkedAccountLike[] {
+  return user?.linkedAccounts ?? [];
+}
+
+/** The linked X account, when the user has connected X. */
+export function xAccountOf(
+  user: AccessUserLike | null | undefined,
+): LinkedAccountLike | null {
+  return accounts(user).find((a) => a.type === "twitter_oauth") ?? null;
+}
+
+/** The linked Google account, when the user has connected Google. */
+export function googleAccountOf(
+  user: AccessUserLike | null | undefined,
+): LinkedAccountLike | null {
+  return accounts(user).find((a) => a.type === "google_oauth") ?? null;
+}
+
+export function hasXLinked(user: AccessUserLike | null | undefined): boolean {
+  return xAccountOf(user) !== null;
+}
+
+export function hasGoogleLinked(
+  user: AccessUserLike | null | undefined,
+): boolean {
+  return googleAccountOf(user) !== null;
+}
+
+/**
+ * True when the account signed in with Google and has not connected
+ * X yet. These users get the connect-X prompt on VibeID-gated
+ * surfaces; the rest of the app stays open to them.
+ */
+export function isGoogleOnly(user: AccessUserLike | null | undefined): boolean {
+  return hasGoogleLinked(user) && !hasXLinked(user);
+}
+
+/**
+ * The one VibeID gate check. VibeID-gated surfaces call this and
+ * render ConnectXPrompt when it returns false. Claimed-handle state
+ * joins this check in Phase D; in C1 the gate is the X link itself,
+ * because the VibeID claim is seeded from the X username.
+ */
+export function canUseVibeId(user: AccessUserLike | null | undefined): boolean {
+  return hasXLinked(user);
+}
+
+export function xUsernameOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  const username = xAccountOf(user)?.username;
+  return username ? username.replace(/^@/, "") : null;
+}
+
+export function googleEmailOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  return googleAccountOf(user)?.email ?? null;
+}
+
+/** The Privy embedded wallet address, when one exists. */
+export function embeddedWalletOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  const wallet = accounts(user).find(
+    (a) => a.type === "wallet" && a.walletClientType === "privy",
+  );
+  return wallet?.address ?? null;
+}

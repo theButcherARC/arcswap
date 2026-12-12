@@ -68,6 +68,10 @@ async function rpcBatch(calls: Call[]): Promise<any[]> {
   return arr.map((r: any) => r.result);
 }
 
+// Public by design (Phase C1 wall exception): aggregate Arc chain
+// stats only, no account data. The landing live numbers strip and
+// header ticker read this signed out; the app-only Vibrain panels
+// (freezes, history) are gated.
 export async function GET() {
   const globalPromise = globalUsdcTotal();
   try {

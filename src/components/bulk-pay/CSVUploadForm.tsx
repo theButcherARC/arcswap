@@ -632,7 +632,7 @@ export default function CSVUploadForm() {
               <div className="mb-4 flex flex-col gap-3 rounded-lg border border-[var(--line)] bg-[var(--bg-raised)] px-4 py-3 sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2M3 7v10a2 2 0 002 2h15a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></span>
-                  <p className="text-xs text-[var(--fg-muted)]">Connect your wallet to send payments</p>
+                  <p className="text-xs text-[var(--fg-muted)]">Your VibeFlow wallet signs this batch. Add funds first if its balance is empty.</p>
                 </div>
               </div>
             )}
