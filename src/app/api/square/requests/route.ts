@@ -4,6 +4,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyMessage } from "viem";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 
 // The square_requests table is created on first use, same pattern as
 // square_posts: no manual migration step. A pay request is a public
@@ -61,7 +62,11 @@ async function signatureOk(
   }).catch(() => false);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     await ensureTable();
     const rows = await db
@@ -87,6 +92,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     await ensureTable();
     const body = await req.json();
@@ -152,6 +161,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   try {
     await ensureTable();
     const body = await req.json();

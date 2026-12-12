@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 import { FREEZE_ARC } from "../../../../data/freeze-arc";
 import { FREEZE_ETH_A } from "../../../../data/freeze-ethereum-a";
 import { FREEZE_ETH_B } from "../../../../data/freeze-ethereum-b";
@@ -346,6 +347,10 @@ let FULL_CACHE: { at: number; body: unknown } | null = null;
 const FULL_TTL_MS = 180000;
 
 export async function GET(req: Request) {
+  // Wall (Phase C1): trusts the Privy session or the Better Auth
+  // account session, resolved by requireAppSession.
+  const session = await requireAppSession(req);
+  if (!session) return unauthorized();
   const params = new URL(req.url).searchParams;
   const check = params.get("check");
   if (check) {
