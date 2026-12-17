@@ -134,3 +134,16 @@ export const privyLinks = pgTable('privy_links', {
   createdAt:             timestamp('createdAt').notNull().defaultNow(),
   updatedAt:             timestamp('updatedAt').notNull().defaultNow(),
 })
+
+// ── Password login attempts (VibeWallet Phase C2) ──────────────────────────
+// Failed password sign-in and code-send attempts, for the per-account
+// lockout (5 failed sign-ins per 15 minutes) and IP throttling. Rows
+// are pruned by age on write; the table is created on first use, the
+// same pattern as privy_links, so C2 ships without a manual migration.
+export const passwordLoginAttempts = pgTable('password_login_attempts', {
+  id:        text('id').primaryKey(),
+  userId:    text('userId'),
+  ipAddress: text('ipAddress'),
+  kind:      text('kind').notNull(), // sign-in-failed | code-sent
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
