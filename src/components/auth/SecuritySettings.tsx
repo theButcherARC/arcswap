@@ -4,8 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { authFetch } from "@/lib/appFetch";
-import { useLinkAccount, usePrivy } from "@privy-io/react-auth";
-import { hasGoogleLinked, hasXLinked } from "@/lib/access";
+import { ConnectedApps } from "@/components/auth/ConnectedApps";
 
 /**
  * Account security settings (VibeWallet Phase C2).
@@ -66,9 +65,6 @@ function Note({ tone, children }: { tone: "error" | "ok" | "warn"; children: str
 }
 
 export function SecuritySettings() {
-  const { ready: privyReady, authenticated: privyAuthenticated, user: privyUser } =
-    usePrivy();
-  const { linkGoogle, linkTwitter } = useLinkAccount();
   const [state, setState] = useState<SecurityState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -329,61 +325,7 @@ export function SecuritySettings() {
             </section>
 
 
-            <section className="vf-card p-5 sm:p-7">
-              <SectionHeader
-                icon={deviceIcon}
-                title="Linked logins"
-                subtitle="Backup login is required. If one account is suspended or locked, the other is how you keep your wallet."
-              />
-              <div className="mt-5 flex flex-col gap-3">
-                <div className="vf-card-sub flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <p className="text-sm text-[var(--fg-muted)]">
-                    <span className="font-semibold text-[var(--fg)]">X</span>{" "}
-                    {state.xLinked
-                      ? "linked" + (state.xUsername ? " as @" + state.xUsername.replace(/^@/, "") : "")
-                      : "not linked yet"}
-                  </p>
-                  {!state.xLinked && privyAuthenticated ? (
-                    <button
-                      type="button"
-                      onClick={() => linkTwitter()}
-                      className="vf-btn-ghost pressable min-h-[44px]"
-                    >
-                      Connect X
-                    </button>
-                  ) : null}
-                </div>
-                <div className="vf-card-sub flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <p className="text-sm text-[var(--fg-muted)]">
-                    <span className="font-semibold text-[var(--fg)]">Google</span>{" "}
-                    {state.googleLinked ? "linked" : "not linked yet"}
-                  </p>
-                  {!state.googleLinked && privyAuthenticated ? (
-                    <button
-                      type="button"
-                      onClick={() => linkGoogle()}
-                      className="vf-btn-ghost pressable min-h-[44px]"
-                    >
-                      Link Google
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-              {privyReady && !privyAuthenticated ? (
-                <Note tone="warn">
-                  You signed in with your password. To link a backup login,
-                  sign in with X or Google first, then come back here.
-                </Note>
-              ) : null}
-              {privyAuthenticated &&
-              hasXLinked(privyUser) &&
-              hasGoogleLinked(privyUser) ? (
-                <Note tone="ok">
-                  Both logins are linked. Either one can bring you back to
-                  your wallet.
-                </Note>
-              ) : null}
-            </section>
+            <ConnectedApps state={state} />
 
             <section className="vf-card p-5 sm:p-7">
               <SectionHeader
@@ -405,9 +347,9 @@ export function SecuritySettings() {
               </p>
               {!state.emailConfigured ? (
                 <Note tone="warn">
-                  Email codes are not switched on yet, so an email cannot be
-                  verified right now. Your password still works; reset by
-                  email code starts once email sending is configured.
+                  {state.emailVerified && state.email
+                    ? "Email codes are not switched on yet, so a reset code cannot be sent right now. Your password still works; reset by email code starts once email sending is configured."
+                    : "Email codes are not switched on yet, so an email cannot be verified right now. Your password still works; reset by email code starts once email sending is configured."}
                 </Note>
               ) : null}
               <div className="mt-5 flex flex-col gap-4">
