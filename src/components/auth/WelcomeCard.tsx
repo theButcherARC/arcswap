@@ -10,8 +10,11 @@ import { ROUTES } from "@/constants/routes";
 /**
  * Sign-in screen (VibeWallet Phase C1, route /welcome).
  *
- * The wall lands signed-out visitors here. Two doors only: X and
- * Google, matching the Privy loginMethods config. Signing in creates
+ * The wall lands signed-out visitors here. Three doors: X and
+ * Google (Privy loginMethods), and VibeID + password, the backup
+ * credential from Phase C2. The password door opens the account;
+ * signing payments still needs the X or Google wallet session,
+ * and the copy under the form says so. Signing in creates
  * the embedded VibeFlow wallet for users who do not have one yet
  * (createOnLogin), so the copy can promise a wallet with no seed
  * phrase step. MetaMask stays a funding source inside the app, not
@@ -67,6 +70,14 @@ export function WelcomeCard() {
   const signup = searchParams.get("mode") === "signup";
   const { ready, authenticated } = usePrivy();
   const [error, setError] = useState<string | null>(null);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<"request" | "code">("request");
+  const [resetCode, setResetCode] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetNote, setResetNote] = useState<string | null>(null);
   const [slowReady, setSlowReady] = useState(false);
   useEffect(() => {
     if (ready) return;
@@ -89,6 +100,96 @@ export function WelcomeCard() {
   const start = (method: "twitter" | "google") => {
     setError(null);
     login({ loginMethods: [method] });
+  };
+
+  const passwordSignIn = async () => {
+    setError(null);
+    setPasswordBusy(true);
+    try {
+      const res = await fetch("/api/account/password-sign-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (!res.ok) {
+        setError(data?.error ?? "Password sign-in unavailable right now");
+        return;
+      }
+      router.replace(next);
+      router.refresh();
+    } catch {
+      setError("Password sign-in unavailable right now");
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+
+  const requestReset = async () => {
+    setError(null);
+    setResetNote(null);
+    setPasswordBusy(true);
+    try {
+      const res = await fetch("/api/account/password-reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        message?: string;
+        emailConfigured?: boolean;
+      } | null;
+      if (data?.emailConfigured === false) {
+        setResetNote(
+          "Email codes are not switched on yet, so a reset code cannot be sent right now. Sign in with X or Google instead.",
+        );
+        return;
+      }
+      setResetNote(
+        data?.message ??
+          "If that account has a verified email, a reset code is on its way.",
+      );
+      setResetStep("code");
+    } catch {
+      setError("Password reset unavailable right now");
+    } finally {
+      setPasswordBusy(false);
+    }
+  };
+
+  const finishReset = async () => {
+    setError(null);
+    setPasswordBusy(true);
+    try {
+      const res = await fetch("/api/account/password-reset", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier,
+          code: resetCode,
+          newPassword: resetPassword,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (!res.ok) {
+        setError(data?.error ?? "Password reset unavailable right now");
+        return;
+      }
+      setResetOpen(false);
+      setResetStep("request");
+      setResetCode("");
+      setResetPassword("");
+      setPassword("");
+      setResetNote("Password reset. Sign in with your new password.");
+    } catch {
+      setError("Password reset unavailable right now");
+    } finally {
+      setPasswordBusy(false);
+    }
   };
 
   return (
@@ -142,6 +243,156 @@ export function WelcomeCard() {
               <GoogleGlyph className="h-5 w-5" />
               Continue with Google
             </button>
+          </div>
+
+
+          <div className="mt-6 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-[var(--line)]" />
+            <span className="text-xs font-semibold text-[var(--fg-faint)]">
+              or with your password
+            </span>
+            <span className="h-px flex-1 bg-[var(--line)]" />
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3">
+            <div>
+              <label htmlFor="welcome-identifier" className="vf-label">
+                VibeID or email
+              </label>
+              <input
+                id="welcome-identifier"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                autoComplete="username"
+                placeholder="yourname or you@email.com"
+                className="vf-input w-full px-4 py-3.5"
+              />
+            </div>
+            {!resetOpen ? (
+              <>
+                <div>
+                  <label htmlFor="welcome-password" className="vf-label">
+                    Password
+                  </label>
+                  <input
+                    id="welcome-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void passwordSignIn();
+                    }}
+                    autoComplete="current-password"
+                    className="vf-input w-full px-4 py-3.5"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={passwordBusy || !identifier.trim() || !password}
+                  onClick={() => void passwordSignIn()}
+                  className="vf-btn-primary pressable disabled:cursor-not-allowed"
+                >
+                  {passwordBusy ? "Signing in..." : "Sign in with password"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetOpen(true);
+                    setError(null);
+                    setResetNote(null);
+                  }}
+                  className="min-h-[44px] text-sm font-semibold text-[var(--accent)]"
+                >
+                  Forgot your password?
+                </button>
+              </>
+            ) : resetStep === "request" ? (
+              <>
+                <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                  We email a 6-digit reset code to the verified email on
+                  the account. It expires in 15 minutes.
+                </p>
+                <button
+                  type="button"
+                  disabled={passwordBusy || !identifier.trim()}
+                  onClick={() => void requestReset()}
+                  className="vf-btn-primary pressable disabled:cursor-not-allowed"
+                >
+                  {passwordBusy ? "Sending..." : "Email me a reset code"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResetOpen(false)}
+                  className="min-h-[44px] text-sm font-semibold text-[var(--fg-muted)]"
+                >
+                  Back to password sign-in
+                </button>
+              </>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="welcome-reset-code" className="vf-label">
+                    Reset code
+                  </label>
+                  <input
+                    id="welcome-reset-code"
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value)}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="6-digit code"
+                    className="vf-input w-full px-4 py-3.5"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="welcome-reset-password" className="vf-label">
+                    New password
+                  </label>
+                  <input
+                    id="welcome-reset-password"
+                    type="password"
+                    value={resetPassword}
+                    onChange={(e) => setResetPassword(e.target.value)}
+                    autoComplete="new-password"
+                    className="vf-input w-full px-4 py-3.5"
+                  />
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-faint)]">
+                    Use at least 10 characters.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={
+                    passwordBusy ||
+                    resetCode.trim().length !== 6 ||
+                    resetPassword.length < 10
+                  }
+                  onClick={() => void finishReset()}
+                  className="vf-btn-primary pressable disabled:cursor-not-allowed"
+                >
+                  {passwordBusy ? "Resetting..." : "Reset password"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetOpen(false);
+                    setResetStep("request");
+                  }}
+                  className="min-h-[44px] text-sm font-semibold text-[var(--fg-muted)]"
+                >
+                  Back to password sign-in
+                </button>
+              </>
+            )}
+            {resetNote ? (
+              <p className="rounded-2xl bg-[var(--accent-soft)] px-4 py-3 text-sm leading-relaxed text-[var(--fg)]">
+                {resetNote}
+              </p>
+            ) : null}
+            <p className="text-sm leading-relaxed text-[var(--fg-faint)]">
+              Password sign-in opens your account. To sign payments, sign
+              in with X or Google so your VibeFlow wallet can sign.
+            </p>
           </div>
 
           {!ready && slowReady ? (
