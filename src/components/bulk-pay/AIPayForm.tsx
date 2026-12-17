@@ -4,6 +4,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from "react"
 import { parseUnits } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
+import { usePasswordOnlySession } from "@/hooks/usePasswordOnlySession";
 import Link from "next/link";
 import { useBulkPay } from "@/hooks/useBulkPay";
 import { toast } from "sonner";
@@ -200,6 +201,7 @@ export default function AIPayForm() {
     status === "sending" ||
     status === "reconciling";
   const { isConnected } = useAccount();
+  const passwordOnly = usePasswordOnlySession();
 
   /* ---- Agent handlers ---- */
   // The preview leaves along the path it entered (drawer pattern):
@@ -522,7 +524,9 @@ export default function AIPayForm() {
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 7a2 2 0 012-2h13a1 1 0 011 1v2M3 7v10a2 2 0 002 2h15a1 1 0 001-1v-8a1 1 0 00-1-1H5a2 2 0 01-2-2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="16.5" cy="14" r="1" fill="currentColor"/></svg></span>
                 <p className="text-sm text-[var(--fg-muted)]">
                   <span className="font-semibold text-[var(--fg)]">Your VibeFlow wallet signs this batch.</span>{" "}
-                  It is getting ready, or its balance is empty. Add funds first if you need USDC.
+                  {passwordOnly
+                    ? "You signed in with your password, which opens your account only. Sign in with X or Google to sign payments."
+                    : "It is getting ready, or its balance is empty. Add funds first if you need USDC."}
                 </p>
               </div>
               <Link href="/add-funds" className="vf-btn-ghost pressable shrink-0">
