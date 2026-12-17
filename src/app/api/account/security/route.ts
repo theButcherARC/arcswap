@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAppSession, unauthorized } from "@/lib/server/appSession";
+import { emailConfigured } from "@/lib/server/mailer";
+import {
+  getAppUser,
+  hasPassword,
+  isPlaceholderEmail,
+} from "@/lib/server/passwordAccount";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { privyLinks } from "@/lib/db/schema";
+
+/**
+ * Account security state for the signed-in user (Phase C2): whether
+ * the mandatory backup password is set, the verified email state,
+ * and whether email codes can be sent at all. Accepts either the
+ * Privy session or the password session; the response names no
+ * secret and no wallet material.
+ */
+export async function GET(req: NextRequest) {
+  const session = await requireAppSession(req);
+  if (!session?.appUserId) return unauthorized();
+  try {
+    const user = await getAppUser(session.appUserId);
+    if (!user) return unauthorized();
+    const placeholder = isPlaceholderEmail(user.email);
+    const [link] = await db
+      .select({
+        xSubject: privyLinks.xSubject,
+        xUsername: privyLinks.xUsername,
+        googleSubject: privyLinks.googleSubject,
+      })
+      .from(privyLinks)
+      .where(eq(privyLinks.userId, user.id))
+      .limit(1)
+      .catch(() => [null]);
+    return NextResponse.json({
+      hasPassword: await hasPassword(user.id),
+      username: user.username,
+      vibeId: user.vibeId,
+      email: placeholder ? null : user.email,
+      emailVerified: !placeholder && user.emailVerified,
+      emailConfigured: emailConfigured(),
+      sessionSource: session.source,
+      xLinked: Boolean(link?.xSubject),
+      xUsername: link?.xUsername ?? null,
+      googleLinked: Boolean(link?.googleSubject),
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Account security unavailable right now" },
+      { status: 502 },
+    );
+  }
+}

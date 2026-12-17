@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AccountButton } from "@/components/wallet/AccountButton";
+import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
+import { BackupLoginPrompt } from "@/components/auth/BackupLoginPrompt";
 import { NetworkSwitcher } from "@/components/wallet/NetworkSwitcher";
 import { LogoMark } from "@/components/brand/Logo";
 import { SectionWheel } from "@/components/layout/SectionWheel";
@@ -192,6 +194,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
+
+      {/* Mandatory backup password prompt (Phase C2): returns each
+          session until the password is set. */}
+      <PasswordPrompt />
+      <BackupLoginPrompt />
 
       {/* Content: pages own their centered containers now */}
       <div>{children}</div>

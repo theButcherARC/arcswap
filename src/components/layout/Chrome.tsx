@@ -6,13 +6,17 @@ import { usePrivy } from "@privy-io/react-auth";
 import { Header } from "./Header";
 import { AppShell } from "./AppShell";
 import { ROUTES } from "@/constants/routes";
+import { authClient } from "@/lib/auth-client";
 
 /**
  * Chrome decides the shell per route and holds the access wall
  * (VibeWallet Phase C1).
  *
- * App routes (APP_PREFIXES) require a Privy app session: X or Google
- * sign-in. A signed-out visitor landing on an app route is sent to
+ * App routes (APP_PREFIXES) require an app session: X or Google
+ * sign-in (Privy), or the VibeID + password door (Phase C2, Better
+ * Auth session). A password session opens the account; signing a
+ * payment still needs the Privy wallet session, and send surfaces
+ * say so. A signed-out visitor landing on an app route is sent to
  * /welcome with a next path back. Public surfaces stay public: the
  * landing page, /roadmap, /welcome itself, and public profiles
  * under /u. API routes enforce the same wall server-side; this
@@ -28,6 +32,7 @@ const APP_PREFIXES = [
   "/home",
   "/earn",
   "/add-funds",
+  "/settings",
 ];
 
 function isAppPath(pathname: string): boolean {
@@ -39,8 +44,12 @@ function isAppPath(pathname: string): boolean {
 export function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { ready, authenticated } = usePrivy();
+  const { ready, authenticated: privyAuthenticated } = usePrivy();
+  const { data: passwordSession, isPending: passwordPending } =
+    authClient.useSession();
   const isApp = isAppPath(pathname);
+  const authenticated =
+    privyAuthenticated || Boolean(passwordSession?.user?.id);
 
   // If Privy is slow to initialise (poor network), do not hold the
   // visitor on a skeleton forever: after the timeout a still
@@ -53,7 +62,11 @@ export function Chrome({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [ready]);
 
-  const signedOut = isApp && !authenticated && (ready || readyTimedOut);
+  const signedOut =
+    isApp &&
+    !authenticated &&
+    !passwordPending &&
+    (ready || readyTimedOut);
 
   useEffect(() => {
     if (signedOut) {

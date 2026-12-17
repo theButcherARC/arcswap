@@ -6,6 +6,7 @@ import Link from "next/link";
 import { parseUnits, createPublicClient, http } from "viem";
 import type { Address } from "viem";
 import { useAccount } from "wagmi";
+import { usePasswordOnlySession } from "@/hooks/usePasswordOnlySession";
 import { useBulkPay } from "@/hooks/useBulkPay";
 import { toast } from "sonner";
 import { usePrivy } from "@privy-io/react-auth";
@@ -548,6 +549,7 @@ export default function BulkPayForm() {
 
   const atMaxRecipients = recipients.length >= BULK_PAY_MAX_RECIPIENTS;
   const { isConnected } = useAccount();
+  const passwordOnly = usePasswordOnlySession();
 
   /* ================================================================ */
   /*  RENDER - single return, ternary for success state               */
@@ -605,7 +607,9 @@ export default function BulkPayForm() {
               </span>
               <p className="flex-1 text-sm text-[var(--fg-muted)]">
                 <span className="font-semibold text-[var(--fg)]">Your VibeFlow wallet signs this batch.</span>{" "}
-                It is getting ready, or its balance is empty. Add funds first if you need USDC.
+                {passwordOnly
+                    ? "You signed in with your password, which opens your account only. Sign in with X or Google to sign payments."
+                    : "It is getting ready, or its balance is empty. Add funds first if you need USDC."}
               </p>
               <Link href="/add-funds" className="vf-btn-ghost pressable shrink-0">
                 Add funds
