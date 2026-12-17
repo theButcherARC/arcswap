@@ -3,6 +3,7 @@
 import { authFetch } from "@/lib/appFetch";
 import { authClient } from '@/lib/auth-client'
 import { ConnectXPrompt } from '@/components/auth/ConnectXPrompt'
+import { ConnectedApps, type ConnectedAppsState } from '@/components/auth/ConnectedApps'
 import { usePrivy } from '@privy-io/react-auth'
 import { canUseVibeId } from '@/lib/access'
 import { useAccount, useReadContract } from 'wagmi'
@@ -56,6 +57,28 @@ export default function SocialProfilePage() {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveNote, setSaveNote] = useState('')
+
+  const [connectedApps, setConnectedApps] = useState<ConnectedAppsState | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    authFetch('/api/account/security', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return
+        const json = await res.json()
+        if (!cancelled) {
+          setConnectedApps({
+            xLinked: Boolean(json.xLinked),
+            xUsername: json.xUsername ?? null,
+            googleLinked: Boolean(json.googleLinked),
+          })
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [authenticated])
 
   const [status, setStatus] = useState<'idle' | 'linking' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -521,7 +544,7 @@ export default function SocialProfilePage() {
               <div className={'flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ' + (status === 'success' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--glass-strong)] text-[var(--fg-muted)]')}>
                 {status === 'success' ? '✓' : '2'}
               </div>
-              <span className="text-sm font-semibold text-[var(--fg)]">Link Handle to Wallet</span>
+              <span className="text-sm font-semibold text-[var(--fg)]">Link Social to Wallet</span>
             </div>
 
             {status === 'success' ? (
@@ -553,7 +576,7 @@ export default function SocialProfilePage() {
                       <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                   )}
-                  {status === 'linking' ? 'Linking...' : profile?.username ? `Link @${profile.username} to Wallet` : 'Link X Handle to This Wallet'}
+                  {status === 'linking' ? 'Linking...' : profile?.username ? `Link @${profile.username} to Wallet` : 'Link Social to This Wallet'}
                 </button>
                 {!xConnected || !walletConnected ? (
                   <p className="mt-2 text-center text-xs text-[var(--fg-faint)]">Connect X and your wallet first</p>
@@ -561,6 +584,12 @@ export default function SocialProfilePage() {
               </>
             )}
           </div>
+
+          {connectedApps ? (
+            <div id="connected-apps" className="scroll-mt-24">
+              <ConnectedApps state={connectedApps} />
+            </div>
+          ) : null}
 
         </div>
       </div>
