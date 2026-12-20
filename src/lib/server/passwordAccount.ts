@@ -9,17 +9,17 @@ import {
   verification,
 } from "@/lib/db/schema";
 import { hashPassword, verifyPasswordHash } from "./passwordHash";
+import { userIdForClaimedHandle } from "./vibeIdClaim";
 
 /**
  * Password account layer (VibeWallet Phase C2).
  *
  * The backup password lives on the Better Auth credential account
  * row (providerId "credential") of the app user. The sign-in
- * identifier is the VibeID handle once claimed (Phase D binds
- * user.vibeId), the interim account name (user.username, seeded
- * from the X username at linking) before that, or the verified
- * email. Phase D only has to set vibeId; resolution already checks
- * it first.
+ * identifier is the claimed VibeID handle (Phase D cache, verified
+ * onchain before caching), the legacy VIBE-XXXXXX code
+ * (user.vibeId), the interim account name (user.username, seeded
+ * from the X username at linking), or the verified email.
  *
  * Isolation rule: nothing in this module imports Privy or touches
  * wallet keys, recovery, export or provisioning. Password sign-in
@@ -232,6 +232,17 @@ export async function resolveIdentifier(
 ): Promise<AppUserRow | null> {
   const clean = identifier.trim().replace(/^@/, "").toLowerCase();
   if (!clean || clean.length > 254) return null;
+  if (!clean.includes("@")) {
+    // Claimed VibeID handle first (Phase D, mainnet cache verified
+    // onchain before it was written).
+    const claimedUserId = await userIdForClaimedHandle(clean).catch(
+      () => null,
+    );
+    if (claimedUserId) {
+      const row = await getAppUser(claimedUserId);
+      if (row) return row;
+    }
+  }
   const columns = clean.includes("@")
     ? [userTable.email]
     : [userTable.vibeId, userTable.username, userTable.email];

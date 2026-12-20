@@ -4,6 +4,7 @@ import { authFetch } from "@/lib/appFetch";
 import { authClient } from '@/lib/auth-client'
 import { ConnectXPrompt } from '@/components/auth/ConnectXPrompt'
 import { ConnectedApps, type ConnectedAppsState } from '@/components/auth/ConnectedApps'
+import { VibeIdClaimCard } from '@/components/auth/VibeIdClaim'
 import { usePrivy } from '@privy-io/react-auth'
 import { requireVibeId } from '@/lib/access'
 import { useAccount, useReadContract } from 'wagmi'
@@ -492,15 +493,11 @@ export default function SocialProfilePage() {
               ) : (
                 <p className="text-sm text-[var(--fg-faint)]">Connect X to generate your VibeID.</p>
               )}
-              <p className="mt-3 text-xs leading-relaxed text-[var(--fg-muted)]">
-                Claiming your VibeID onchain needs a small amount of USDC in
-                your VibeFlow wallet.{" "}
-                <a href="/add-funds" className="font-semibold text-[var(--accent)] underline">
-                  Add funds
-                </a>
-              </p>
             </div>
           )}
+
+          {/* ── VibeID claim (Phase D) ─────────────────────────────────── */}
+          <VibeIdClaimCard />
 
           {/* ── Wallet ─────────────────────────────────────────────────── */}
           <div className="vf-card p-6">

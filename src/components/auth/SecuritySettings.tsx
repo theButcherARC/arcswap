@@ -7,6 +7,7 @@ import { authFetch } from "@/lib/appFetch";
 import { ConnectedApps } from "@/components/auth/ConnectedApps";
 import { WalletRecovery } from "@/components/auth/WalletRecovery";
 import { TwoFactorSettings } from "@/components/auth/TwoFactorSettings";
+import { VibeIdMoveCard } from "@/components/auth/VibeIdClaim";
 
 /**
  * Account security settings (VibeWallet Phase C2).
@@ -365,6 +366,8 @@ export function SecuritySettings() {
               hasPassword={state.hasPassword}
               twoFactorEnabled={state.twoFactor.enabled}
             />
+
+            <VibeIdMoveCard />
 
             <section className="vf-card p-5 sm:p-7">
               <SectionHeader

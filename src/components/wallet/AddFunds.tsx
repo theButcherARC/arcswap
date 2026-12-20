@@ -16,6 +16,9 @@ import { ROUTES } from "@/constants/routes";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { ConnectXPrompt } from "@/components/auth/ConnectXPrompt";
 import { truncateAddress } from "@/utils/address";
+import { VIBE_ID_REGISTRY_ABI } from "@/contracts/abis/vibeIdRegistry.abi";
+import { registryAddress } from "@/services/vibeIdService";
+import { hasXLinked } from "@/lib/access";
 import {
   BRIDGE_SOURCES_MAINNET,
   BRIDGE_SOURCES_TESTNET,
@@ -150,7 +153,7 @@ function ReviewRows({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 export function AddFunds() {
-  const { ready, authenticated, login } = usePrivy();
+  const { ready, authenticated, login, user } = usePrivy();
   const { wallets } = useWallets();
   const { connectWallet } = useConnectWallet();
   const { createWallet } = useCreateWallet();
@@ -183,6 +186,15 @@ export function AddFunds() {
   });
 
   const funded = (embeddedRaw ?? 0n) > 0n;
+
+  const { data: ownedHandle } = useReadContract({
+    address: registryAddress(network.id),
+    abi: VIBE_ID_REGISTRY_ABI,
+    functionName: "handleOf",
+    args: embeddedAddress ? [embeddedAddress] : undefined,
+    chainId: network.id,
+    query: { enabled: !!embeddedAddress },
+  });
 
   // If Privy is slow to initialise (poor network), do not leave the
   // page on a skeleton forever: fall through to the sign-in card.
@@ -368,36 +380,42 @@ export function AddFunds() {
         <section className="vf-card p-6">
           <SectionHeader
             icon={ICONS.badge}
-            title="VibeID claim"
+            title={ownedHandle ? "Your VibeID" : "VibeID claim"}
             subtitle={
-              funded
-                ? "Your wallet is funded, so your VibeID claim is available. Claiming writes your handle onchain and needs a small amount of USDC for the network fee."
-                : "Your VibeID claim is pending. It needs a small amount of USDC in your VibeFlow wallet for the network fee, so add funds first."
+              ownedHandle
+                ? `@${ownedHandle} is registered to this wallet on ${networkLabel}. People can pay you by that handle.`
+                : !hasXLinked(user)
+                  ? "Without X there is no username and no VibeID. Connect X and your X username becomes your VibeID username."
+                  : funded
+                  ? "Your wallet is funded, so your VibeID claim is available. Claiming writes your handle onchain and needs a small amount of USDC for the network fee."
+                  : "Your VibeID claim is pending. It needs a small amount of USDC in your VibeFlow wallet for the network fee, so add funds first."
             }
             right={
               <span
                 className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wide ${
-                  funded
+                  ownedHandle || (funded && hasXLinked(user))
                     ? "bg-[var(--success-soft)] text-[var(--success)]"
                     : "bg-[var(--glass-strong)] text-[var(--fg-muted)]"
                 }`}
               >
-                {funded ? "Available" : "Pending"}
+                {ownedHandle ? "Claimed" : funded && hasXLinked(user) ? "Available" : "Pending"}
               </span>
             }
           />
-          <div className="mt-5 empty:hidden">
-            <ConnectXPrompt
-              compact
-              subtitle="Your VibeID name comes from your X username, so connect X before claiming."
-            />
-          </div>
-          {funded ? (
+          {!ownedHandle ? (
+            <div className="mt-5 empty:hidden">
+              <ConnectXPrompt
+                compact
+                subtitle="Without X there is no username and no VibeID."
+              />
+            </div>
+          ) : null}
+          {funded && !ownedHandle && hasXLinked(user) ? (
             <Link
-              href={ROUTES.SOCIAL_PROFILE}
-              className="vf-btn-ghost pressable mt-5 min-h-[44px]"
+              href={`${ROUTES.SOCIAL_PROFILE}#vibeid-claim`}
+              className="vf-btn-primary vf-btn-primary-auto pressable mt-5 min-h-[44px]"
             >
-              Go to your profile
+              Claim your VibeID
             </Link>
           ) : null}
         </section>
