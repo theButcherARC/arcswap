@@ -2,7 +2,7 @@
 
 import { useLinkAccount, usePrivy } from "@privy-io/react-auth";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { canUseVibeId } from "@/lib/access";
+import { requireVibeId } from "@/lib/access";
 
 /**
  * Connect-X prompt for VibeID-gated surfaces (Phase C1).
@@ -10,7 +10,7 @@ import { canUseVibeId } from "@/lib/access";
  * A Google-only account is a real account; the VibeID surfaces are
  * the one locked door, and this prompt is the key shown inline at
  * the point of use, never a dead end. Renders nothing when the
- * account already passes the shared VibeID gate (canUseVibeId), so
+ * account already passes the shared VibeID gate (requireVibeId), so
  * gated surfaces can mount it unconditionally.
  */
 export function ConnectXPrompt({
@@ -25,7 +25,8 @@ export function ConnectXPrompt({
   const { ready, authenticated, user } = usePrivy();
   const { linkTwitter } = useLinkAccount();
 
-  if (!ready || !authenticated || canUseVibeId(user)) return null;
+  const gate = requireVibeId(user, { authenticated });
+  if (!ready || gate.allowed || gate.reason === "signed-out") return null;
 
   const button = (
     <button

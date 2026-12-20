@@ -5,11 +5,13 @@ import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 import {
   PASSWORD_RULE_COPY,
   checkPassword,
+  clientIp,
   hasPassword,
   revokePasswordSessions,
   setPasswordHash,
   validPassword,
 } from "@/lib/server/passwordAccount";
+import { requireTotp } from "@/lib/server/twoFactor";
 
 /**
  * Set or change the backup password (Phase C2).
@@ -61,6 +63,7 @@ export async function PATCH(req: NextRequest) {
   const body = (await req.json().catch(() => null)) as {
     currentPassword?: unknown;
     newPassword?: unknown;
+    totpCode?: unknown;
   } | null;
   if (typeof body?.currentPassword !== "string" || !body.currentPassword) {
     return NextResponse.json(
@@ -80,6 +83,20 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json(
         { error: "That current password does not match." },
         { status: 401 },
+      );
+    }
+    // Tier 1 (Phase C3): changing the password needs a TOTP code
+    // once two-factor is on. Optional enrolment, so this passes
+    // untouched for accounts that never turned it on.
+    const totp = await requireTotp(
+      session.appUserId,
+      body.totpCode,
+      clientIp(req),
+    );
+    if (!totp.ok) {
+      return NextResponse.json(
+        { error: totp.error },
+        { status: totp.status },
       );
     }
     await setPasswordHash(session.appUserId, body.newPassword);

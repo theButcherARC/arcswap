@@ -16,7 +16,8 @@ import { hasPasskeyLinked } from "@/lib/access";
  * is shown inside Privy's iframe on a separate domain; our code
  * never displays, logs, or stores key material. Export
  * initiation is gated behind backup password confirmation,
- * verified server-side, until TOTP lands in C3. A password-only
+ * verified server-side, plus a TOTP code once two-factor is on
+ * (Phase C3 tier 1). A password-only
  * session has no wallet session and cannot export.
  */
 
@@ -47,7 +48,13 @@ const lifebuoyIcon = (
   </svg>
 );
 
-export function WalletRecovery({ hasPassword }: { hasPassword: boolean }) {
+export function WalletRecovery({
+  hasPassword,
+  twoFactorEnabled,
+}: {
+  hasPassword: boolean;
+  twoFactorEnabled: boolean;
+}) {
   const {
     ready: privyReady,
     authenticated: privyAuthenticated,
@@ -56,6 +63,7 @@ export function WalletRecovery({ hasPassword }: { hasPassword: boolean }) {
   } = usePrivy();
   const { linkPasskey } = useLinkAccount();
   const [exportPassword, setExportPassword] = useState("");
+  const [exportTotpCode, setExportTotpCode] = useState("");
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState(false);
 
@@ -69,7 +77,7 @@ export function WalletRecovery({ hasPassword }: { hasPassword: boolean }) {
       const res = await authFetch("/api/account/verify-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: exportPassword }),
+        body: JSON.stringify({ password: exportPassword, totpCode: exportTotpCode }),
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
@@ -81,6 +89,7 @@ export function WalletRecovery({ hasPassword }: { hasPassword: boolean }) {
         return;
       }
       setExportPassword("");
+      setExportTotpCode("");
       await exportWallet();
     } catch {
       setExportError(
@@ -163,9 +172,33 @@ export function WalletRecovery({ hasPassword }: { hasPassword: boolean }) {
                 className="vf-input w-full px-4 py-3.5"
               />
             </div>
+            {twoFactorEnabled ? (
+              <div>
+                <label htmlFor="export-totp" className="vf-label">
+                  Authenticator code
+                </label>
+                <input
+                  id="export-totp"
+                  value={exportTotpCode}
+                  onChange={(e) => setExportTotpCode(e.target.value)}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="6-digit code"
+                  className="vf-input w-full px-4 py-3.5"
+                />
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-faint)]">
+                  Two-factor is on, so key export also needs the code
+                  from your authenticator app.
+                </p>
+              </div>
+            ) : null}
             <button
               type="button"
-              disabled={exportBusy || !exportPassword}
+              disabled={
+                exportBusy ||
+                !exportPassword ||
+                (twoFactorEnabled && !exportTotpCode.trim())
+              }
               onClick={() => void startExport()}
               className="vf-btn-ghost pressable min-h-[48px] disabled:cursor-not-allowed disabled:opacity-50"
             >

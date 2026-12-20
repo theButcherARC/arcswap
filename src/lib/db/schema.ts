@@ -144,6 +144,24 @@ export const passwordLoginAttempts = pgTable('password_login_attempts', {
   id:        text('id').primaryKey(),
   userId:    text('userId'),
   ipAddress: text('ipAddress'),
-  kind:      text('kind').notNull(), // sign-in-failed | code-sent
+  kind:      text('kind').notNull(), // sign-in-failed | code-sent | totp-failed
   createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+
+// ── TOTP two-factor (VibeWallet Phase C3) ───────────────────────────────────
+// Optional authenticator-app 2FA. The secret is AES-256-GCM encrypted
+// with the app secret, backup codes are HMAC digests only, and
+// lastUsedCounter makes every TOTP code single-use. A row with
+// enabled=false is a pending enrolment that never verified. Created
+// on first use, the same pattern as privy_links, so C3 ships without
+// a manual migration.
+export const twoFactor = pgTable('two_factor', {
+  id:              text('id').primaryKey(),
+  userId:          text('userId').notNull().unique().references(() => user.id),
+  secretEncrypted: text('secretEncrypted').notNull(),
+  enabled:         boolean('enabled').notNull().default(false),
+  backupCodes:     text('backupCodes').notNull().default('[]'), // JSON HMAC digests
+  lastUsedCounter: text('lastUsedCounter'),
+  createdAt:       timestamp('createdAt').notNull().defaultNow(),
+  updatedAt:       timestamp('updatedAt').notNull().defaultNow(),
 })

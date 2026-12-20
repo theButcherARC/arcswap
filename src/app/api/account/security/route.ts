@@ -9,6 +9,7 @@ import {
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { privyLinks } from "@/lib/db/schema";
+import { twoFactorState } from "@/lib/server/twoFactor";
 
 /**
  * Account security state for the signed-in user (Phase C2): whether
@@ -45,6 +46,7 @@ export async function GET(req: NextRequest) {
       xLinked: Boolean(link?.xSubject),
       xUsername: link?.xUsername ?? null,
       googleLinked: Boolean(link?.googleSubject),
+      twoFactor: await twoFactorState(user.id),
     });
   } catch {
     return NextResponse.json(

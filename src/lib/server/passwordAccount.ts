@@ -154,6 +154,40 @@ export async function recordSignInFailure(
   await recordAttempt("sign-in-failed", userId, ip).catch(() => undefined);
 }
 
+/**
+ * Shared attempt limits for sensitive challenges (Phase C3 TOTP):
+ * same table, same numbers as sign-in, 5 failures per account per
+ * 15 minutes and 20 per IP, counted under their own kind so one
+ * surface cannot lock out another by accident.
+ */
+export async function challengeLockedOut(
+  kind: string,
+  userId: string | null,
+  ip: string | null,
+): Promise<boolean> {
+  try {
+    if (userId) {
+      const failures = await countAttempts(kind, "userId", userId);
+      if (failures >= LOCKOUT_MAX_FAILURES) return true;
+    }
+    if (ip) {
+      const failures = await countAttempts(kind, "ipAddress", ip);
+      if (failures >= IP_MAX_FAILURES) return true;
+    }
+  } catch {
+    // Limiter storage unavailable: fail open, matching sign-in.
+  }
+  return false;
+}
+
+export async function recordChallengeFailure(
+  kind: string,
+  userId: string | null,
+  ip: string | null,
+): Promise<void> {
+  await recordAttempt(kind, userId, ip).catch(() => undefined);
+}
+
 export async function codeSendAllowed(
   userId: string,
   ip: string | null,

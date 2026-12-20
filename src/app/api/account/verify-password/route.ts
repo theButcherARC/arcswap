@@ -7,12 +7,14 @@ import {
   recordSignInFailure,
   signInLockedOut,
 } from "@/lib/server/passwordAccount";
+import { requireTotp } from "@/lib/server/twoFactor";
 
 /**
  * Password confirmation for sensitive actions (Phase C4).
  *
- * Key export initiation sits behind this check until TOTP lands
- * in C3. The route only answers whether the backup password
+ * Key export initiation sits behind this check, and behind a
+ * TOTP code too once two-factor is on (Phase C3 tier 1). The
+ * route only answers whether the backup password
  * matches; it never touches wallet keys, recovery, or export.
  * Failed attempts share the sign-in lockout: 5 failures per
  * 15 minutes per account, plus the IP throttle.
@@ -23,6 +25,7 @@ export async function POST(req: NextRequest) {
   if (!session?.appUserId) return unauthorized();
   const body = (await req.json().catch(() => null)) as {
     password?: unknown;
+    totpCode?: unknown;
   } | null;
   if (typeof body?.password !== "string" || !body.password) {
     return NextResponse.json(
@@ -53,6 +56,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "That password does not match." },
         { status: 401 },
+      );
+    }
+    const totp = await requireTotp(session.appUserId, body.totpCode, ip);
+    if (!totp.ok) {
+      return NextResponse.json(
+        { error: totp.error },
+        { status: totp.status },
       );
     }
     return NextResponse.json({ ok: true });
