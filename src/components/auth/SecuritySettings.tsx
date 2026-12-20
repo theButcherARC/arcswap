@@ -8,6 +8,8 @@ import { ConnectedApps } from "@/components/auth/ConnectedApps";
 import { WalletRecovery } from "@/components/auth/WalletRecovery";
 import { TwoFactorSettings } from "@/components/auth/TwoFactorSettings";
 import { VibeIdMoveCard } from "@/components/auth/VibeIdClaim";
+import Link from "next/link";
+import { ROUTES } from "@/constants/routes";
 
 /**
  * Account security settings (VibeWallet Phase C2).
@@ -31,6 +33,12 @@ interface SecurityState {
   xUsername: string | null;
   googleLinked: boolean;
   twoFactor: { enabled: boolean; backupCodesRemaining: number };
+  consent: {
+    currentVersion: string;
+    agreedVersion: string | null;
+    agreedAt: string | null;
+    needsConsent: boolean;
+  } | null;
 }
 
 const shieldIcon = (
@@ -366,6 +374,42 @@ export function SecuritySettings() {
               hasPassword={state.hasPassword}
               twoFactorEnabled={state.twoFactor.enabled}
             />
+
+
+            <section className="vf-card p-5 sm:p-7">
+              <SectionHeader
+                icon={shieldIcon}
+                title="Consent agreement"
+                subtitle="The Terms and Privacy Policy version you agreed to."
+              />
+              <p className="mt-4 text-sm leading-relaxed text-[var(--fg-muted)]">
+                {state.consent && !state.consent.needsConsent && state.consent.agreedAt ? (
+                  <>
+                    Agreed to version{" "}
+                    <span className="font-semibold text-[var(--fg)]">
+                      {state.consent.agreedVersion}
+                    </span>{" "}
+                    on{" "}
+                    {new Date(state.consent.agreedAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                    .
+                  </>
+                ) : (
+                  "Not agreed yet. The agreement step appears at the top of the app until you agree."
+                )}
+              </p>
+              <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
+                <Link href={ROUTES.TERMS} target="_blank" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]">
+                  Terms of Service
+                </Link>
+                <Link href={ROUTES.PRIVACY} target="_blank" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]">
+                  Privacy Policy
+                </Link>
+              </p>
+            </section>
 
             <VibeIdMoveCard />
 

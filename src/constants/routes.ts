@@ -18,6 +18,8 @@ export const ROUTES = {
   ROADMAP: "/roadmap",
   WELCOME: "/welcome",
   SECURITY: "/settings/security",
+  TERMS: "/terms",
+  PRIVACY: "/privacy",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
