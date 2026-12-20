@@ -6,6 +6,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { authFetch } from "@/lib/appFetch";
 import { ConnectedApps } from "@/components/auth/ConnectedApps";
 import { WalletRecovery } from "@/components/auth/WalletRecovery";
+import { TwoFactorSettings } from "@/components/auth/TwoFactorSettings";
 
 /**
  * Account security settings (VibeWallet Phase C2).
@@ -28,6 +29,7 @@ interface SecurityState {
   xLinked: boolean;
   xUsername: string | null;
   googleLinked: boolean;
+  twoFactor: { enabled: boolean; backupCodesRemaining: number };
 }
 
 const shieldIcon = (
@@ -82,6 +84,7 @@ export function SecuritySettings() {
   const [emailBusy, setEmailBusy] = useState(false);
   const [sessionsNote, setSessionsNote] = useState<string | null>(null);
   const [sessionsBusy, setSessionsBusy] = useState(false);
+  const [passwordTotpCode, setPasswordTotpCode] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -118,7 +121,7 @@ export function SecuritySettings() {
       const res = await authFetch("/api/account/password", {
         method: state?.hasPassword ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({ currentPassword, newPassword, totpCode: passwordTotpCode }),
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
@@ -128,6 +131,7 @@ export function SecuritySettings() {
         return;
       }
       setCurrentPassword("");
+      setPasswordTotpCode("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordNote(
@@ -303,13 +307,36 @@ export function SecuritySettings() {
                     className="vf-input w-full px-4 py-3.5"
                   />
                 </div>
+                {state.hasPassword && state.twoFactor.enabled ? (
+                  <div>
+                    <label htmlFor="security-totp" className="vf-label">
+                      Authenticator code
+                    </label>
+                    <input
+                      id="security-totp"
+                      value={passwordTotpCode}
+                      onChange={(e) => setPasswordTotpCode(e.target.value)}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      placeholder="6-digit code"
+                      className="vf-input w-full px-4 py-3.5"
+                    />
+                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--fg-faint)]">
+                      Two-factor is on, so changing your password needs
+                      the code from your authenticator app.
+                    </p>
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   disabled={
                     passwordBusy ||
                     !newPassword ||
                     !confirmPassword ||
-                    (state.hasPassword && !currentPassword)
+                    (state.hasPassword && !currentPassword) ||
+                    (state.hasPassword &&
+                      state.twoFactor.enabled &&
+                      !passwordTotpCode.trim())
                   }
                   onClick={() => void submitPassword()}
                   className="vf-btn-primary pressable disabled:cursor-not-allowed"
@@ -328,7 +355,16 @@ export function SecuritySettings() {
 
             <ConnectedApps state={state} />
 
-            <WalletRecovery hasPassword={state.hasPassword} />
+            <TwoFactorSettings
+              enabled={state.twoFactor.enabled}
+              backupCodesRemaining={state.twoFactor.backupCodesRemaining}
+              onChanged={load}
+            />
+
+            <WalletRecovery
+              hasPassword={state.hasPassword}
+              twoFactorEnabled={state.twoFactor.enabled}
+            />
 
             <section className="vf-card p-5 sm:p-7">
               <SectionHeader

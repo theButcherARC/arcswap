@@ -82,6 +82,34 @@ export function canUseVibeId(user: AccessUserLike | null | undefined): boolean {
   return hasXLinked(user);
 }
 
+export interface VibeIdGate {
+  /** True when the surface may render its VibeID identity state. */
+  allowed: boolean;
+  /** Why not, in one word, for copy and logging. Null when allowed. */
+  reason: "signed-out" | "connect-x" | null;
+}
+
+/**
+ * The one gated-surface helper (Phase C3). Every VibeID-gated
+ * surface, profile and claim state, Square posting identity, pay
+ * by handle identity, Add funds claim card, asks here instead of
+ * re-deriving the rule. A legacy Better Auth session counts as
+ * allowed because those accounts arrived through X; pass it as
+ * hasLegacySession where the surface still reads one. Claimed
+ * handle state joins this check in Phase D.
+ */
+export function requireVibeId(
+  user: AccessUserLike | null | undefined,
+  options?: { authenticated?: boolean; hasLegacySession?: boolean },
+): VibeIdGate {
+  if (options?.hasLegacySession) return { allowed: true, reason: null };
+  if (canUseVibeId(user)) return { allowed: true, reason: null };
+  if (options?.authenticated === false) {
+    return { allowed: false, reason: "signed-out" };
+  }
+  return { allowed: false, reason: "connect-x" };
+}
+
 export function xUsernameOf(
   user: AccessUserLike | null | undefined,
 ): string | null {

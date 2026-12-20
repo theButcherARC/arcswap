@@ -5,7 +5,7 @@ import { authClient } from '@/lib/auth-client'
 import { ConnectXPrompt } from '@/components/auth/ConnectXPrompt'
 import { ConnectedApps, type ConnectedAppsState } from '@/components/auth/ConnectedApps'
 import { usePrivy } from '@privy-io/react-auth'
-import { canUseVibeId } from '@/lib/access'
+import { requireVibeId } from '@/lib/access'
 import { useAccount, useReadContract } from 'wagmi'
 import { erc20Abi, formatUnits } from 'viem'
 import { TOKENS } from '@/constants/tokens'
@@ -178,7 +178,7 @@ export default function SocialProfilePage() {
   }
 
   async function handleLinkWallet() {
-    if ((!session?.user && !canUseVibeId(privyUser)) || !isConnected || !address) return
+    if (!requireVibeId(privyUser, { hasLegacySession: !!session?.user }).allowed || !isConnected || !address) return
 
     let username = profile?.username ?? ''
 
@@ -226,8 +226,12 @@ export default function SocialProfilePage() {
     })
   }
 
-  const xConnected = !!session?.user || canUseVibeId(privyUser)
-  const googleOnly = authenticated && !canUseVibeId(privyUser) && !session?.user
+  const vibeIdGate = requireVibeId(privyUser, {
+    authenticated,
+    hasLegacySession: !!session?.user,
+  })
+  const xConnected = vibeIdGate.allowed
+  const googleOnly = vibeIdGate.reason === 'connect-x'
   const walletConnected = isConnected && !!address
   const canLink = xConnected && walletConnected && !fetchingProfile && status !== 'linking'
   const displayName = extras.displayName || profile?.name || session?.user?.name || ''
