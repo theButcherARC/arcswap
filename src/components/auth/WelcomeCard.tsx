@@ -254,6 +254,19 @@ export function WelcomeCard() {
                 your username.
               </p>
             ) : null}
+            {signup ? (
+              <p className="text-center text-xs leading-relaxed text-[var(--fg-faint)]">
+                Creating an account includes agreeing to the{" "}
+                <Link href={ROUTES.TERMS} target="_blank" className="font-semibold text-[var(--accent)]">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link href={ROUTES.PRIVACY} target="_blank" className="font-semibold text-[var(--accent)]">
+                  Privacy Policy
+                </Link>
+                . The agreement step appears right after sign-up.
+              </p>
+            ) : null}
             <button
               type="button"
               disabled={!ready}

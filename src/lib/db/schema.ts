@@ -185,3 +185,14 @@ export const vibeidClaims = pgTable('vibeid_claims', {
   updatedAt:     timestamp('updatedAt').notNull().defaultNow(),
 })
 
+
+// ── Consent records (Haroon order, 2026-12-20) ─────────────────────────────
+// One row per agreement: account, Terms and Privacy version, and
+// when it was agreed. A version bump asks again; old rows stay as
+// the record. Created on first use, same pattern as privy_links.
+export const consentRecords = pgTable('consent_records', {
+  id:        text('id').primaryKey(),
+  userId:    text('userId').notNull().references(() => user.id),
+  version:   text('version').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})

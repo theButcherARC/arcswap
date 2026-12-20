@@ -590,6 +590,8 @@ export default function VibeFlowLanding() {
             <div>
               <h4 className="mono-label mb-4 !text-[var(--fg-muted)]">Resources</h4>
               <ul className="space-y-3">
+                <li><Link href={ROUTES.TERMS} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Terms of Service</Link></li>
+                <li><Link href={ROUTES.PRIVACY} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Privacy Policy</Link></li>
                 <li><a href="https://github.com/theButcherARC/arcswap" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">GitHub</a></li>
               </ul>
             </div>

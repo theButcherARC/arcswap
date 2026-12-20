@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AccountButton } from "@/components/wallet/AccountButton";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
+import { ConsentPrompt } from "@/components/auth/ConsentPrompt";
 import { BackupLoginPrompt } from "@/components/auth/BackupLoginPrompt";
 import { IdentityPrompt } from "@/components/auth/IdentityPrompt";
 import { NetworkSwitcher } from "@/components/wallet/NetworkSwitcher";
@@ -198,6 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mandatory backup password prompt (Phase C2): returns each
           session until the password is set. */}
+      <ConsentPrompt />
       <PasswordPrompt />
       <BackupLoginPrompt />
       <IdentityPrompt />
