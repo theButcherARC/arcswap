@@ -97,7 +97,7 @@ export function WelcomeCard() {
     if (ready && authenticated) router.replace(next);
   }, [ready, authenticated, next, router]);
 
-  const start = (method: "twitter" | "google") => {
+  const start = (method: "twitter" | "google" | "passkey") => {
     setError(null);
     login({ loginMethods: [method] });
   };
@@ -242,6 +242,14 @@ export function WelcomeCard() {
             >
               <GoogleGlyph className="h-5 w-5" />
               Continue with Google
+            </button>
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => start("passkey")}
+              className="pressable min-h-[44px] w-full text-sm font-semibold text-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Sign in with passkey
             </button>
           </div>
 

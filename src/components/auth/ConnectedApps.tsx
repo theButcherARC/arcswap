@@ -1,7 +1,7 @@
 "use client";
 
 import { useLinkAccount, usePrivy } from "@privy-io/react-auth";
-import { hasGoogleLinked, hasXLinked } from "@/lib/access";
+import { hasGoogleLinked, hasPasskeyLinked, hasXLinked } from "@/lib/access";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /**
@@ -31,7 +31,7 @@ export interface ConnectedAppsState {
 export function ConnectedApps({ state }: { state: ConnectedAppsState }) {
   const { ready: privyReady, authenticated: privyAuthenticated, user: privyUser } =
     usePrivy();
-  const { linkGoogle, linkTwitter } = useLinkAccount();
+  const { linkGoogle, linkPasskey, linkTwitter } = useLinkAccount();
 
   const apps = [
     {
@@ -52,6 +52,13 @@ export function ConnectedApps({ state }: { state: ConnectedAppsState }) {
       detail: state.googleLinked ? "linked" : "not linked yet",
       actionLabel: "Link Google",
       onConnect: () => linkGoogle(),
+    },
+    {
+      name: "Passkey",
+      linked: hasPasskeyLinked(privyUser),
+      detail: hasPasskeyLinked(privyUser) ? "added" : "not added yet",
+      actionLabel: "Add passkey",
+      onConnect: () => linkPasskey(),
     },
   ];
 
