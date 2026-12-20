@@ -1,5 +1,6 @@
 import {
   boolean,
+  integer,
   pgTable,
   text,
   timestamp,
@@ -165,3 +166,22 @@ export const twoFactor = pgTable('two_factor', {
   createdAt:       timestamp('createdAt').notNull().defaultNow(),
   updatedAt:       timestamp('updatedAt').notNull().defaultNow(),
 })
+
+// ── VibeID claim cache (VibeWallet Phase D) ────────────────────────────────
+// The registry contract is the truth for handles; this table only
+// caches a verified claim for display and password sign-in by
+// handle. Rows are written only after the server reads resolve()
+// onchain and matches it to the account's embedded wallet. The
+// legacy VIBE-XXXXXX code on the user row is untouched. Created on
+// first use, the same pattern as privy_links.
+export const vibeidClaims = pgTable('vibeid_claims', {
+  id:            text('id').primaryKey(),
+  userId:        text('userId').notNull().references(() => user.id),
+  handle:        text('handle').notNull(),
+  walletAddress: text('walletAddress').notNull(),
+  chainId:       integer('chainId').notNull(),
+  txHash:        text('txHash'),
+  createdAt:     timestamp('createdAt').notNull().defaultNow(),
+  updatedAt:     timestamp('updatedAt').notNull().defaultNow(),
+})
+

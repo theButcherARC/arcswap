@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AccountButton } from "@/components/wallet/AccountButton";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
 import { BackupLoginPrompt } from "@/components/auth/BackupLoginPrompt";
+import { IdentityPrompt } from "@/components/auth/IdentityPrompt";
 import { NetworkSwitcher } from "@/components/wallet/NetworkSwitcher";
 import { LogoMark } from "@/components/brand/Logo";
 import { SectionWheel } from "@/components/layout/SectionWheel";
@@ -199,6 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           session until the password is set. */}
       <PasswordPrompt />
       <BackupLoginPrompt />
+      <IdentityPrompt />
 
       {/* Content: pages own their centered containers now */}
       <div>{children}</div>

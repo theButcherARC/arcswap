@@ -225,24 +225,35 @@ export function WelcomeCard() {
           </p>
 
           <div className="mt-7 flex flex-col gap-3">
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={() => start("twitter")}
-              className="pressable flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full bg-[var(--fg)] px-6 text-[15px] font-bold text-[var(--bg-raised)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <XGlyph className="h-5 w-5" />
-              Continue with X
-            </button>
+            <div>
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => start("twitter")}
+                className="pressable flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-full bg-[var(--fg)] px-6 text-base font-bold text-[var(--bg-raised)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <XGlyph className="h-5 w-5" />
+                Continue with X
+              </button>
+              <p className="mt-2 text-center text-sm font-medium text-[var(--fg-muted)]">
+                X gives you your VibeID username, the name people pay you by.
+              </p>
+            </div>
             <button
               type="button"
               disabled={!ready}
               onClick={() => start("google")}
-              className="pressable flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--bg-raised)] px-6 text-[15px] font-bold text-[var(--fg)] transition-colors hover:bg-[var(--glass-strong)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="pressable flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--bg-raised)] px-6 text-[15px] font-semibold text-[var(--fg-muted)] transition-colors hover:bg-[var(--glass-strong)] hover:text-[var(--fg)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <GoogleGlyph className="h-5 w-5" />
               Continue with Google
             </button>
+            {signup ? (
+              <p className="text-center text-xs leading-relaxed text-[var(--fg-faint)]">
+                Starting with Google? Next step you connect X to get
+                your username.
+              </p>
+            ) : null}
             <button
               type="button"
               disabled={!ready}
@@ -417,8 +428,8 @@ export function WelcomeCard() {
           ) : null}
 
           <p className="mt-6 text-sm leading-relaxed text-[var(--fg-muted)]">
-            With X, your username becomes the name people pay you by.
-            With Google, you can connect X later to unlock your VibeID.
+            With Google, you can connect X later. Without X there is no
+            VibeID username.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[var(--fg-faint)]">
             Already have USDC in MetaMask? Sign in first, then add funds
