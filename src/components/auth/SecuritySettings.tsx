@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { authFetch } from "@/lib/appFetch";
 import { ConnectedApps } from "@/components/auth/ConnectedApps";
+import { WalletRecovery } from "@/components/auth/WalletRecovery";
 
 /**
  * Account security settings (VibeWallet Phase C2).
@@ -326,6 +327,8 @@ export function SecuritySettings() {
 
 
             <ConnectedApps state={state} />
+
+            <WalletRecovery hasPassword={state.hasPassword} />
 
             <section className="vf-card p-5 sm:p-7">
               <SectionHeader

@@ -56,6 +56,13 @@ export function hasGoogleLinked(
   return googleAccountOf(user) !== null;
 }
 
+/** True when a passkey is linked as a backup login (Phase C4). */
+export function hasPasskeyLinked(
+  user: AccessUserLike | null | undefined,
+): boolean {
+  return accounts(user).some((a) => a.type === "passkey");
+}
+
 /**
  * True when the account signed in with Google and has not connected
  * X yet. These users get the connect-X prompt on VibeID-gated

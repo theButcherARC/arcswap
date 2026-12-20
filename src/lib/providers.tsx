@@ -47,7 +47,10 @@ export function Providers({ children }: ProvidersProps) {
         // Add funds, never an entry point. Google must also be enabled in the Privy
         // dashboard (console step); until then the Google door shows
         // Privy's own unavailable state and X keeps working.
-        loginMethods: ["twitter", "google"],
+        // Passkey joined in Phase C4 as a backup login door; it
+        // must also be enabled in the Privy dashboard login
+        // methods, or enrolment and passkey sign-in will fail.
+        loginMethods: ["twitter", "google", "passkey"],
         defaultChain: arcForPrivy,
         supportedChains: [arcForPrivy, arcTestnetForPrivy],
         embeddedWallets: {
