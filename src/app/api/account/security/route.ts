@@ -33,6 +33,7 @@ export async function GET(req: NextRequest) {
         xSubject: privyLinks.xSubject,
         xUsername: privyLinks.xUsername,
         googleSubject: privyLinks.googleSubject,
+        googleEmail: privyLinks.googleEmail,
       })
       .from(privyLinks)
       .where(eq(privyLinks.userId, user.id))
@@ -52,6 +53,7 @@ export async function GET(req: NextRequest) {
       xLinked: Boolean(link?.xSubject),
       xUsername: link?.xUsername ?? null,
       googleLinked: Boolean(link?.googleSubject),
+      googleEmail: link?.googleEmail ?? null,
       twoFactor: await twoFactorState(user.id),
       consent: await consentState(user.id).catch(() => null),
     });

@@ -112,14 +112,31 @@ function Avatar({
 }) {
   const label =
     identity?.name ?? identity?.username ?? identity?.claimedHandle ?? "VibeFlow";
-  if (identity?.image) {
+  // Stored X avatar URLs go stale when the picture changes and the
+  // old file 404s; the profile page already falls back in stages.
+  // Same here: try the larger variant, then the stored URL, then
+  // initials. Never a broken image icon.
+  const image = identity?.image ?? "";
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    setStage(0);
+  }, [image]);
+  if (image && stage < 2) {
+    const src =
+      stage === 0 && image.includes("_normal.")
+        ? image.replace("_normal.", "_400x400.")
+        : image;
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={identity.image}
+        src={src}
         alt=""
         width={size}
         height={size}
+        referrerPolicy="no-referrer"
+        onError={() =>
+          setStage((current) => (image.includes("_normal.") ? current + 1 : 2))
+        }
         className="shrink-0 rounded-full object-cover"
         style={{ width: size, height: size }}
       />
