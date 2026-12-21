@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 import { Chrome } from '@/components/layout/Chrome';
 import { Providers } from '@/lib/providers';
@@ -10,9 +11,6 @@ import {
   SITE_KEYWORDS,
   SITE_TAGLINE,
 } from '@/lib/site';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -139,7 +137,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable} bg-[var(--bg)]`}>
+    <html lang="en" className="bg-[var(--bg)]">
       <body>
         <script
           type="application/ld+json"

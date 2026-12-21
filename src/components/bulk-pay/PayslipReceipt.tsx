@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Playfair_Display } from "next/font/google";
+import "@fontsource-variable/playfair-display";
 import { DEFAULT_CHAIN } from "@/constants/chains";
 import ShareSheet from "@/components/ui/ShareSheet";
 import { shortAddress } from "@/lib/bulkPayReview";
@@ -16,12 +16,6 @@ import type { BatchResult } from "@/types/bulkPay";
  * own theme: serif display for the big amount, mono uppercase labels,
  * a perforated payslip edge, hairline rules, teal PASS pills.
  */
-
-const serifDisplay = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-payslip-serif",
-});
 
 interface PayslipReceiptProps {
   result: BatchResult;
@@ -95,9 +89,7 @@ export default function PayslipReceipt({
 
   return (
     <div
-      className={
-        "relative mt-8 animate-settle-in bg-[var(--bg-raised)] text-left " + serifDisplay.variable
-      }
+      className="relative mt-8 animate-settle-in bg-[var(--bg-raised)] text-left"
       style={{ border: "1px solid var(--line)" }}
     >
       {/* Perforated top edge */}
