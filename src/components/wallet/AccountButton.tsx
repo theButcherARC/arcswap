@@ -9,6 +9,7 @@ import { truncateAddress } from "@/utils/address";
 import { useArcNetwork } from "@/hooks/useArcNetwork";
 import { authClient } from "@/lib/auth-client";
 import { authFetch } from "@/lib/appFetch";
+import { useClaimedHandle } from "@/hooks/useClaimedHandle";
 
 /**
  * Top bar profile control (Haroon, 2026-12-18). Like the big
@@ -33,7 +34,7 @@ interface Identity {
   name: string | null;
   username: string | null;
   image: string | null;
-  vibeId: string | null;
+  claimedHandle: string | null;
 }
 
 const iconProps = {
@@ -110,7 +111,7 @@ function Avatar({
   size: number;
 }) {
   const label =
-    identity?.name ?? identity?.username ?? identity?.vibeId ?? "VibeFlow";
+    identity?.name ?? identity?.username ?? identity?.claimedHandle ?? "VibeFlow";
   if (identity?.image) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -142,7 +143,7 @@ export function AccountButton() {
   const { ready, authenticated, logout } = usePrivy();
   const { data: passwordSession } = authClient.useSession();
   const passwordUser = passwordSession?.user as
-    | { id: string; name?: string; email?: string; username?: string; vibeId?: string }
+    | { id: string; name?: string; email?: string; username?: string }
     | undefined;
   const { wallets } = useWallets();
   const { isCorrectNetwork, isSwitching, switchToArc } = useArcNetwork();
@@ -152,6 +153,7 @@ export function AccountButton() {
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
+  const { handle: claimedHandle } = useClaimedHandle();
   const embedded = wallets.find((w) => w.walletClientType === "privy");
   const embeddedAddress = embedded?.address;
   const signedIn = authenticated || Boolean(passwordUser?.id);
@@ -169,7 +171,7 @@ export function AccountButton() {
           ? String(json.username).replace(/^@/, "")
           : null,
         image: json.image ?? null,
-        vibeId: json.vibeId ?? null,
+        claimedHandle: null,
       });
     } catch {
       // Initials fallback covers it.
@@ -250,20 +252,29 @@ export function AccountButton() {
     );
   }
 
-  const fallbackIdentity: Identity = identity ?? {
-    name: passwordUser?.name ?? null,
-    username: passwordUser?.username ?? null,
-    image: null,
-    vibeId: passwordUser?.vibeId ?? null,
+  const fallbackIdentity: Identity = {
+    ...(identity ?? {
+      name: passwordUser?.name ?? null,
+      username: passwordUser?.username ?? null,
+      image: null,
+      claimedHandle: null,
+    }),
+    claimedHandle,
   };
   const displayName =
     fallbackIdentity.name ??
     (fallbackIdentity.username
       ? "@" + fallbackIdentity.username.replace(/^@/, "")
-      : (fallbackIdentity.vibeId ?? "Your account"));
+      : fallbackIdentity.claimedHandle
+        ? "@" + fallbackIdentity.claimedHandle
+        : "Your account");
   const secondaryLine =
-    fallbackIdentity.vibeId ??
-    (embeddedAddress ? truncateAddress(embeddedAddress) : null);
+    fallbackIdentity.claimedHandle &&
+    displayName !== "@" + fallbackIdentity.claimedHandle
+      ? "VibeID @" + fallbackIdentity.claimedHandle
+      : embeddedAddress
+        ? truncateAddress(embeddedAddress)
+        : null;
 
   return (
     <div className="relative" ref={menuRef}>

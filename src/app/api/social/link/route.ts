@@ -26,17 +26,23 @@ export async function POST(req: NextRequest) {
 
   const clean = username.replace(/^@/, '').toLowerCase()
 
-  // When the request carries a verified Privy identity token, the
-  // handle being linked must be the X username on that token. A
-  // signed-in user cannot point someone else's handle at a wallet.
-  if (session.linkedAccounts) {
-    const own = xUsernameOf({ linkedAccounts: session.linkedAccounts })
-    if (!own || own.toLowerCase() !== clean) {
-      return NextResponse.json(
-        { error: 'Connect X first, then link your own handle.' },
-        { status: 403 },
-      )
-    }
+  // Phase E: handle linking requires a verified Privy identity
+  // token carrying the linked X account. A legacy cookie-only
+  // session, or an access token with no linked accounts, cannot
+  // prove the handle, so it cannot claim or move one. The handle
+  // being linked must be the X username on that token.
+  if (session.source !== 'privy' || !session.linkedAccounts) {
+    return NextResponse.json(
+      { error: 'Sign in with X again, then link your own handle.' },
+      { status: 403 },
+    )
+  }
+  const own = xUsernameOf({ linkedAccounts: session.linkedAccounts })
+  if (!own || own.toLowerCase() !== clean) {
+    return NextResponse.json(
+      { error: 'Connect X first, then link your own handle.' },
+      { status: 403 },
+    )
   }
 
   // Upsert: update if username exists for this user, insert otherwise

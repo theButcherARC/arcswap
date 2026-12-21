@@ -95,6 +95,27 @@ export async function userIdForClaimedHandle(
   return row?.userId ?? null;
 }
 
+/**
+ * Wallet owning a claimed mainnet handle, from the verified claim
+ * cache, for pay-by-handle resolution. Null when unclaimed.
+ */
+export async function claimedWalletForHandle(
+  handle: string,
+): Promise<string | null> {
+  await ensureVibeIdClaimsTable();
+  const [row] = await db
+    .select({ walletAddress: vibeidClaims.walletAddress })
+    .from(vibeidClaims)
+    .where(
+      and(
+        eq(vibeidClaims.handle, handle),
+        eq(vibeidClaims.chainId, arc.id),
+      ),
+    )
+    .limit(1);
+  return row?.walletAddress ?? null;
+}
+
 export type CacheClaimResult =
   | { ok: true; claim: CachedClaim }
   | { ok: false; error: string; status: number };

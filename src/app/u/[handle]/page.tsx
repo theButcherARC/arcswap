@@ -10,7 +10,7 @@ interface PublicProfile {
   username: string
   name: string
   image: string
-  vibeId: string
+  claimedHandle: string
   bio: string
   telegram: string
   walletAddress: string
@@ -52,8 +52,8 @@ export default function PublicProfilePage() {
   }, [handle])
 
   function copyVibe() {
-    if (!data?.vibeId) return
-    navigator.clipboard.writeText(data.vibeId).then(() => {
+    if (!data?.claimedHandle) return
+    navigator.clipboard.writeText('@' + data.claimedHandle).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })
@@ -114,13 +114,13 @@ export default function PublicProfilePage() {
               <p className="mt-0.5 text-sm text-[var(--fg-muted)]">@{data.username}</p>
               {data.bio && <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--fg)] [overflow-wrap:anywhere]">{data.bio}</p>}
 
-              {data.vibeId && (
+              {data.claimedHandle && (
                 <button
                   onClick={copyVibe}
                   title="Copy VibeID"
                   className="mt-4 inline-flex min-h-[44px] items-center bg-[var(--accent-soft)] px-4 font-mono text-xs font-semibold tracking-wider text-[var(--accent)] transition-opacity hover:opacity-80"
                 >
-                  {data.vibeId} {copied ? '· Copied' : ''}
+                  VibeID @{data.claimedHandle} {copied ? '· Copied' : ''}
                 </button>
               )}
 

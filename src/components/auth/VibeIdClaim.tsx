@@ -321,7 +321,8 @@ export function VibeIdClaimCard() {
           <div className="vf-card-sub px-4 py-3">
             <p className="font-mono text-lg font-bold text-[var(--accent)]">@{owned}</p>
             <p className="mt-0.5 text-xs text-[var(--fg-faint)]">
-              Registered to your VibeFlow wallet on {label}. One handle per wallet.
+              Registered to your VibeFlow wallet on {label}. One handle per
+              wallet, and it does not change once claimed.
             </p>
           </div>
           {claimed ? (
@@ -373,7 +374,8 @@ export function VibeIdClaimCard() {
                 Use a different name (optional)
               </button>
               <p className="text-xs text-[var(--fg-faint)]">
-                You can change the name before claiming if you want.
+                You can change the name before claiming if you want. Once
+                claimed, your VibeID does not change.
               </p>
             </div>
           ) : (
@@ -631,7 +633,7 @@ export function VibeIdMoveCard() {
         title="Move your VibeID"
         subtitle={
           ownedHandle
-            ? `Move @${ownedHandle} to another wallet you own, on ${label}.`
+            ? `Move @${ownedHandle} to another wallet you own, on ${label}. The handle stays the same; only the wallet changes.`
             : `You have no VibeID handle on ${label} yet. Claim it on your profile first.`
         }
       />

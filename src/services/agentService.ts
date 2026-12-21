@@ -28,7 +28,7 @@ const SYSTEM_PROMPT = `You are a payment parser for VibeFlow, a USDC batch payme
 Parse natural language payment instructions, CSV data, or structured lists into JSON recipient data.
 
 Parsing Rules:
-- Extract recipient name, identifier (wallet address 0x..., X handle @username, or VibeID VIBE-XXXXX), and amount in USDC
+- Extract recipient name, identifier (wallet address 0x... or VibeID handle @username), and amount in USDC
 - Handle multiple formats: natural language ("Pay Alice 100 to @bob"), CSV rows, or multi-line lists
 - CSV Format: name, address, amount OR name, address (with default amount)
 - Multi-line Format: Each line is "name, address, amount" or "name - address - amount"
@@ -36,8 +36,7 @@ Parsing Rules:
 - Token defaults to "USDC" unless EURC or cirBTC is explicitly mentioned
 - Identifiers can be:
   * Wallet addresses: 0x followed by 40 hex characters
-  * X/Twitter handles: @ followed by username (e.g. @alice)
-  * VibeID: VIBE- followed by alphanumerics (e.g. VIBE-ABC123)
+  * VibeID handles: @ followed by the claimed username (e.g. @alice)
 - If amounts are given as percentages, calculate from total
 - If "each" is specified with an amount, apply that amount to all recipients
 

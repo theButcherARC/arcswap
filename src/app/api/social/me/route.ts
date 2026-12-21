@@ -1,7 +1,6 @@
 import { db } from '@/lib/db'
 import { account, user as userTable } from '@/lib/db/schema'
-import { generateVibeId } from '@/utils/vibeId'
-import { and, eq, ne } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAppSession, unauthorized } from '@/lib/server/appSession'
 
@@ -21,30 +20,13 @@ export async function GET(req: NextRequest) {
   if (!session?.appUserId) return unauthorized();
 
   const [dbUser] = await db
-    .select({ username: userTable.username, name: userTable.name, image: userTable.image, vibeId: userTable.vibeId })
+    .select({ username: userTable.username, name: userTable.name, image: userTable.image })
     .from(userTable)
     .where(eq(userTable.id, session.appUserId))
     .limit(1)
 
   if (!dbUser) {
     return NextResponse.json({ error: 'User not found' }, { status: 404 })
-  }
-
-  // Assign a unique VibeID if missing
-  let vibeId = dbUser.vibeId
-  if (!vibeId) {
-    let candidate = ''
-    for (let attempt = 0; attempt < 10; attempt++) {
-      candidate = generateVibeId()
-      const collision = await db
-        .select({ id: userTable.id })
-        .from(userTable)
-        .where(and(eq(userTable.vibeId, candidate), ne(userTable.id, session.appUserId)))
-        .limit(1)
-      if (collision.length === 0) break
-    }
-    vibeId = candidate
-    await db.update(userTable).set({ vibeId, updatedAt: new Date() }).where(eq(userTable.id, session.appUserId))
   }
 
   if (dbUser.username?.trim()) {
@@ -92,7 +74,6 @@ export async function GET(req: NextRequest) {
       username: dbUser.username.trim(),
       name: name ?? '',
       image: image ?? '',
-      vibeId,
     })
   }
 
@@ -143,5 +124,5 @@ export async function GET(req: NextRequest) {
     .set({ username, name, image, updatedAt: new Date() })
     .where(eq(userTable.id, session.appUserId))
 
-  return NextResponse.json({ username, name, image, vibeId })
+  return NextResponse.json({ username, name, image })
 }

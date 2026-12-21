@@ -29,6 +29,12 @@ import { registryAddress, suggestHandleFromX } from "@/services/vibeIdService";
  * this prompt returning and the claim card visible on profile
  * and Add funds. X-first signup skips straight to username
  * ready plus the claim option.
+ *
+ * The trigger has no account-age or seen-before condition: any
+ * signed-in account with X linked and no claimed handle on Arc
+ * mainnet gets this prompt, old accounts exactly like new ones.
+ * The only dismissal is per browser session, so it returns on
+ * the next session until the handle is claimed.
  */
 export function IdentityPrompt() {
   const { ready, authenticated, user } = usePrivy();
@@ -79,6 +85,9 @@ export function IdentityPrompt() {
   if (!ready || !authenticated || dismissed) return null;
   if (pathname === ROUTES.SOCIAL_PROFILE) return null;
   if (xLinked && ownedHandle) return null;
+  // Do not flash the claim prompt at a claimed account while the
+  // registry read is still loading.
+  if (xLinked && embeddedAddress && ownedHandle === undefined) return null;
 
   const dismiss = () => {
     sessionStorage.setItem("vf-identity-prompt-dismissed", "1");
@@ -191,9 +200,10 @@ export function IdentityPrompt() {
       <div className="vf-card flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
         <p className="flex-1 text-sm leading-relaxed text-[var(--fg-muted)]">
           <span className="font-semibold text-[var(--fg)]">
-            Your username @{suggested || xUsername} is ready.
+            Claim @{suggested || xUsername} to set it as your VibeID.
           </span>{" "}
-          Claim your VibeID now, or later from your profile. Both are fine.
+          Once claimed, your VibeID does not change. Claim now, or later
+          from your profile. Both are fine.
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <Link

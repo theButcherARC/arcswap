@@ -10,6 +10,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { privyLinks } from "@/lib/db/schema";
 import { twoFactorState } from "@/lib/server/twoFactor";
+import { cachedClaimsForUser } from "@/lib/server/vibeIdClaim";
+import { arc } from "@/constants/chains";
 import { consentState } from "@/lib/server/consent";
 
 /**
@@ -39,7 +41,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       hasPassword: await hasPassword(user.id),
       username: user.username,
-      vibeId: user.vibeId,
+      claimedHandle:
+        (await cachedClaimsForUser(user.id).catch(() => [])).find(
+          (c) => c.chainId === arc.id,
+        )?.handle ?? null,
       email: placeholder ? null : user.email,
       emailVerified: !placeholder && user.emailVerified,
       emailConfigured: emailConfigured(),

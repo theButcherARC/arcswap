@@ -64,15 +64,6 @@ export function hasPasskeyLinked(
 }
 
 /**
- * True when the account signed in with Google and has not connected
- * X yet. These users get the connect-X prompt on VibeID-gated
- * surfaces; the rest of the app stays open to them.
- */
-export function isGoogleOnly(user: AccessUserLike | null | undefined): boolean {
-  return hasGoogleLinked(user) && !hasXLinked(user);
-}
-
-/**
  * The one VibeID gate check. VibeID-gated surfaces call this and
  * render ConnectXPrompt when it returns false. Claimed-handle state
  * joins this check in Phase D; in C1 the gate is the X link itself,
@@ -115,12 +106,6 @@ export function xUsernameOf(
 ): string | null {
   const username = xAccountOf(user)?.username;
   return username ? username.replace(/^@/, "") : null;
-}
-
-export function googleEmailOf(
-  user: AccessUserLike | null | undefined,
-): string | null {
-  return googleAccountOf(user)?.email ?? null;
 }
 
 /** The Privy embedded wallet address, when one exists. */

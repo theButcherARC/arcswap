@@ -17,9 +17,8 @@ import { userIdForClaimedHandle } from "./vibeIdClaim";
  * The backup password lives on the Better Auth credential account
  * row (providerId "credential") of the app user. The sign-in
  * identifier is the claimed VibeID handle (Phase D cache, verified
- * onchain before caching), the legacy VIBE-XXXXXX code
- * (user.vibeId), the interim account name (user.username, seeded
- * from the X username at linking), or the verified email.
+ * onchain before caching) or the verified email. There is no
+ * payment code and no other sign-in name.
  *
  * Isolation rule: nothing in this module imports Privy or touches
  * wallet keys, recovery, export or provisioning. Password sign-in
@@ -218,14 +217,14 @@ export interface AppUserRow {
   email: string;
   emailVerified: boolean;
   username: string | null;
-  vibeId: string | null;
 }
 
 /**
- * Resolve a sign-in identifier to the app user: VibeID handle first
- * (Phase D), then the interim account name, then email. Matching is
- * case-insensitive and a leading @ is ignored. Returns null for
- * anything unknown; callers answer generically either way.
+ * Resolve a sign-in identifier to the app user: the claimed
+ * VibeID handle (Phase D) or the verified email, nothing else.
+ * Matching is case-insensitive and a leading @ is ignored.
+ * Returns null for anything unknown; callers answer generically
+ * either way.
  */
 export async function resolveIdentifier(
   identifier: string,
@@ -243,9 +242,7 @@ export async function resolveIdentifier(
       if (row) return row;
     }
   }
-  const columns = clean.includes("@")
-    ? [userTable.email]
-    : [userTable.vibeId, userTable.username, userTable.email];
+  const columns = [userTable.email];
   for (const column of columns) {
     const [row] = await db
       .select({
@@ -254,7 +251,6 @@ export async function resolveIdentifier(
         email: userTable.email,
         emailVerified: userTable.emailVerified,
         username: userTable.username,
-        vibeId: userTable.vibeId,
       })
       .from(userTable)
       .where(sql`lower(${column}) = ${clean}`)
@@ -272,7 +268,6 @@ export async function getAppUser(userId: string): Promise<AppUserRow | null> {
       email: userTable.email,
       emailVerified: userTable.emailVerified,
       username: userTable.username,
-      vibeId: userTable.vibeId,
     })
     .from(userTable)
     .where(eq(userTable.id, userId))

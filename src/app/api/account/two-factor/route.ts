@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getAppUser(session.appUserId);
     const accountName =
-      user?.vibeId ?? user?.username ?? user?.email ?? "account";
+      user?.username ?? user?.email ?? "account";
     const started = await startEnrolment(session.appUserId, accountName);
     if (started === "already-enabled") {
       return NextResponse.json(

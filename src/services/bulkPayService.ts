@@ -136,15 +136,3 @@ export function buildTransfers(params: BulkPayParams): TransferInstruction[] {
 export function getTotalAmount(instructions: TransferInstruction[]): bigint {
   return instructions.reduce((sum, i) => sum + i.amount, 0n);
 }
-
-/* --------------------------------------------------------------- */
-/*  Legacy v1 path (retired)                                        */
-/*                                                                  */
-/*  Batches used to be sent as plain ERC20 transfers through        */
-/*  Multicall3From. The address stays exported because the landing  */
-/*  page's onchain proof row references the v1 batch contract.      */
-/*  Nothing in the send path uses it any more.                      */
-/* --------------------------------------------------------------- */
-
-export const MULTICALL3_FROM_ADDRESS: Address =
-  "0x522fAf9A91c41c443c66765030741e4AaCe147D0";
