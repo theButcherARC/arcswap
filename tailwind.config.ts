@@ -10,8 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui"],
-        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["Inter Variable", "ui-sans-serif", "system-ui"],
+        mono: ["JetBrains Mono Variable", "ui-monospace", "monospace"],
       },
       borderRadius: {
         "2xl": "1rem",
