@@ -90,7 +90,7 @@ export function AccountLinker() {
       user.id +
       "|" +
       user.linkedAccounts
-        .map((a) => a.type + ":" + (("username" in a && a.username) || ("email" in a && a.email) || ("address" in a && a.address) || ""))
+        .map((a) => a.type + ":" + (("username" in a && a.username) || ("email" in a && a.email) || ("address" in a && a.address) || "") + ":" + (("profilePictureUrl" in a && a.profilePictureUrl) || ""))
         .sort()
         .join(",");
     if (lastPosted.current === signature) return;

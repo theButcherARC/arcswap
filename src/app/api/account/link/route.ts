@@ -7,9 +7,11 @@ import { verifyPrivyToken } from "@/lib/server/appSession";
 import {
   embeddedWalletOf,
   googleAccountOf,
+  linkedAvatarOf,
   xAccountOf,
   type LinkedAccountLike,
 } from "@/lib/access";
+import { refreshStoredAvatar } from "@/lib/server/avatarRefresh";
 
 /**
  * Account linking record (VibeWallet Phase C1).
@@ -118,6 +120,19 @@ export async function POST(req: NextRequest) {
             updatedAt: new Date(),
           })
           .where(eq(privyLinks.id, existing.id));
+        // Heal the stored avatar from the verified token on every
+        // login: a changed X picture replaces the stale URL, and a
+        // dead stored URL is cleared instead of persisting.
+        const [appUser] = await db
+          .select({ image: userTable.image })
+          .from(userTable)
+          .where(eq(userTable.id, existing.userId))
+          .limit(1);
+        await refreshStoredAvatar({
+          userId: existing.userId,
+          storedImage: appUser?.image,
+          linkedAccounts,
+        });
       }
       return NextResponse.json({
         appUserId: existing.userId,
@@ -161,6 +176,7 @@ export async function POST(req: NextRequest) {
         email,
         emailVerified: false,
         username: identityVerified ? (x?.username ?? null) : null,
+        image: identityVerified ? linkedAvatarOf(userLike) : null,
         createdAt: new Date(),
         updatedAt: new Date(),
       });
@@ -178,6 +194,19 @@ export async function POST(req: NextRequest) {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
+
+    if (identityVerified) {
+      const [appUser] = await db
+        .select({ image: userTable.image })
+        .from(userTable)
+        .where(eq(userTable.id, appUserId))
+        .limit(1);
+      await refreshStoredAvatar({
+        userId: appUserId,
+        storedImage: appUser?.image,
+        linkedAccounts,
+      });
+    }
 
     return NextResponse.json({ appUserId, identityVerified });
   } catch {

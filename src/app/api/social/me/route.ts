@@ -3,6 +3,7 @@ import { account, user as userTable } from '@/lib/db/schema'
 import { and, eq } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAppSession, unauthorized } from '@/lib/server/appSession'
+import { refreshStoredAvatar } from '@/lib/server/avatarRefresh'
 
 interface XProfileResponse {
   data?: {
@@ -30,12 +31,21 @@ export async function GET(req: NextRequest) {
   }
 
   if (dbUser.username?.trim()) {
-    // Best-effort refresh of name and avatar from X. Stored avatar URLs go
-    // stale when the X profile picture changes (the old file 404s), so heal
-    // them here. Never blocks or fails the response.
+    // Best-effort refresh of name and avatar. Stored avatar URLs go
+    // stale when the X profile picture changes (the old file 404s),
+    // so heal them here. The verified Privy linked account carries
+    // the current X picture and is the primary source; the legacy
+    // X API call below only runs when the session carried no linked
+    // accounts (access token or password cookie). Never blocks or
+    // fails the response.
     let name = dbUser.name
-    let image = dbUser.image
+    let image = await refreshStoredAvatar({
+      userId: session.appUserId,
+      storedImage: dbUser.image,
+      linkedAccounts: session.linkedAccounts,
+    })
     try {
+      if (session.linkedAccounts) throw new Error('privy-avatar-done')
       const [xAccount] = await db
         .select({ accessToken: account.accessToken })
         .from(account)
