@@ -20,6 +20,14 @@ export interface LinkedAccountLike {
   address?: string | null;
   subject?: string | null;
   name?: string | null;
+  // Avatar fields. The verified Privy identity token carries the raw
+  // snake_case profile_picture_url on twitter_oauth; the client SDK
+  // maps it to profilePictureUrl. Google carries no picture in Privy
+  // today, but read the same fields so a Google picture, when one is
+  // present, works as the fallback without another change.
+  profile_picture_url?: string | null;
+  profilePictureUrl?: string | null;
+  picture?: string | null;
   walletClientType?: string | null;
   connectorType?: string | null;
 }
@@ -106,6 +114,42 @@ export function xUsernameOf(
 ): string | null {
   const username = xAccountOf(user)?.username;
   return username ? username.replace(/^@/, "") : null;
+}
+
+function avatarUrlOf(
+  account: LinkedAccountLike | null,
+): string | null {
+  const url =
+    account?.profile_picture_url ??
+    account?.profilePictureUrl ??
+    account?.picture ??
+    null;
+  const trimmed = url?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** Current X profile picture from the linked account, when present. */
+export function xAvatarOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  return avatarUrlOf(xAccountOf(user));
+}
+
+/** Google profile picture from the linked account, when present. */
+export function googleAvatarOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  return avatarUrlOf(googleAccountOf(user));
+}
+
+/**
+ * The avatar to store and show: X first, Google as the fallback
+ * when X has no picture. Null when neither carries one.
+ */
+export function linkedAvatarOf(
+  user: AccessUserLike | null | undefined,
+): string | null {
+  return xAvatarOf(user) ?? googleAvatarOf(user);
 }
 
 /** The Privy embedded wallet address, when one exists. */
