@@ -15,6 +15,9 @@ export const user = pgTable('user', {
   emailVerified: boolean('emailVerified').notNull().default(false),
   image:         text('image'),
   username:      text('username'),
+  // Dormant legacy column (Phase E): the old payment code. Not
+  // read, shown, or resolved anywhere; kept so historical rows
+  // stay intact. The claimed handle is the only VibeID.
   vibeId:        text('vibeId').unique(),
   createdAt:     timestamp('createdAt').notNull().defaultNow(),
   updatedAt:     timestamp('updatedAt').notNull().defaultNow(),
@@ -171,9 +174,8 @@ export const twoFactor = pgTable('two_factor', {
 // The registry contract is the truth for handles; this table only
 // caches a verified claim for display and password sign-in by
 // handle. Rows are written only after the server reads resolve()
-// onchain and matches it to the account's embedded wallet. The
-// legacy VIBE-XXXXXX code on the user row is untouched. Created on
-// first use, the same pattern as privy_links.
+// onchain and matches it to the account's embedded wallet.
+// Created on first use, the same pattern as privy_links.
 export const vibeidClaims = pgTable('vibeid_claims', {
   id:            text('id').primaryKey(),
   userId:        text('userId').notNull().references(() => user.id),

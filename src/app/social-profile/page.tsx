@@ -13,12 +13,12 @@ import { TOKENS } from '@/constants/tokens'
 import { useState, useEffect, useCallback } from 'react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SectionHeader } from '@/components/ui/SectionHeader'
+import { useClaimedHandle } from '@/hooks/useClaimedHandle'
 
 interface ProfileData {
   username: string
   name: string
   image: string
-  vibeId: string
 }
 
 interface Extras {
@@ -48,6 +48,7 @@ export default function SocialProfilePage() {
         })
   const { data: session, isPending } = authClient.useSession()
   const { ready: privyReady, authenticated, user: privyUser, logout } = usePrivy()
+  const { handle: claimedHandle, loaded: claimLoaded } = useClaimedHandle()
 
   const [profile, setProfile] = useState<ProfileData | null>(null)
   const [fetchingProfile, setFetchingProfile] = useState(false)
@@ -97,7 +98,6 @@ export default function SocialProfilePage() {
         username: handle,
         name: json.name ?? '',
         image: json.image ?? '',
-        vibeId: json.vibeId ?? '',
       })
       if (handle) {
         const resolveRes = await authFetch('/api/social/resolve?username=' + encodeURIComponent(handle), { cache: 'no-store' })
@@ -192,7 +192,7 @@ export default function SocialProfilePage() {
         if (!res.ok) throw new Error(json.error ?? 'Could not verify X profile.')
         username = String(json.username ?? '').replace(/^@/, '').trim().toLowerCase()
         if (!username) throw new Error('X username not returned. Please reconnect X.')
-        if (json.vibeId) setProfile(prev => prev ? { ...prev, username, vibeId: json.vibeId } : null)
+        setProfile(prev => prev ? { ...prev, username } : null)
       } catch (err) {
         setStatus('error')
         setMessage(err instanceof Error ? err.message : 'Could not verify your X profile.')
@@ -245,7 +245,8 @@ export default function SocialProfilePage() {
     avatarStage === 0 && avatar.includes('_normal.')
       ? avatar.replace('_normal.', '_400x400.')
       : avatar
-  const publicUrl = profile?.username ? 'arcswap-lac.vercel.app/u/' + profile.username : ''
+  const publicHandle = claimedHandle ?? profile?.username ?? ''
+  const publicUrl = publicHandle ? 'arcswap-lac.vercel.app/u/' + publicHandle : ''
 
   return (
     <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
@@ -307,9 +308,9 @@ export default function SocialProfilePage() {
                       <p className="mt-0.5 truncate text-sm text-[var(--fg-muted)]">
                         {profile?.username ? '@' + profile.username : 'Connecting X...'}
                       </p>
-                      {profile?.vibeId && (
+                      {claimedHandle && (
                         <span className="mt-2 inline-block rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[0.6875rem] font-semibold tracking-wider text-[var(--accent)]">
-                          {profile.vibeId}
+                          VibeID @{claimedHandle}
                         </span>
                       )}
                       {isConnected && (
@@ -425,7 +426,7 @@ export default function SocialProfilePage() {
           </div>
 
           {/* ── Public profile link ────────────────────────────────────── */}
-          {xConnected && profile?.username && (
+          {xConnected && publicHandle && (
             <div className="vf-card p-6">
               <SectionHeader
                 icon={
@@ -446,7 +447,7 @@ export default function SocialProfilePage() {
                   {copied === 'link' ? 'Copied' : 'Copy'}
                 </button>
                 <a
-                  href={'/u/' + profile.username}
+                  href={'/u/' + publicHandle}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="vf-btn-ghost min-h-[44px] shrink-0 pressable"
@@ -463,19 +464,19 @@ export default function SocialProfilePage() {
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--bg-raised)] text-xs font-bold text-[var(--accent)]">V</div>
                 <span className="text-sm font-semibold text-[var(--fg)]">VibeID</span>
-                <span className="ml-1 text-xs text-[var(--fg-faint)]">Unique Payment Identifier</span>
+                <span className="ml-1 text-xs text-[var(--fg-faint)]">Your claimed handle</span>
               </div>
-              {fetchingProfile ? (
+              {fetchingProfile || !claimLoaded ? (
                 <div className="h-12 animate-pulse bg-black/[0.06]" />
-              ) : profile?.vibeId ? (
+              ) : claimedHandle ? (
                 <>
                   <div className="vf-card-sub flex items-center justify-between gap-3 px-4 py-3">
                     <div>
-                      <p className="font-mono text-lg font-bold tracking-widest text-[var(--accent)]">{profile.vibeId}</p>
-                      <p className="mt-0.5 text-xs text-[var(--fg-faint)]">Permanent · Cannot be changed</p>
+                      <p className="font-mono text-lg font-bold text-[var(--accent)]">@{claimedHandle}</p>
+                      <p className="mt-0.5 text-xs text-[var(--fg-faint)]">Your VibeID. It does not change once claimed.</p>
                     </div>
                     <button
-                      onClick={() => copyText('vibe', profile.vibeId)}
+                      onClick={() => copyText('vibe', '@' + claimedHandle)}
                       title="Copy VibeID"
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[color-mix(in_srgb,var(--accent)_30%,transparent)] bg-[var(--bg-raised)] text-[var(--accent)] pressable hover:bg-[var(--accent-soft)]"
                     >
@@ -487,11 +488,18 @@ export default function SocialProfilePage() {
                     </button>
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-[var(--fg-muted)]">
-                    Anyone can pay you using <span className="font-mono font-semibold text-[var(--accent)]">@{profile.username}</span> or this code in the Bulk Pay recipient field. Your wallet address fills in automatically once linked below.
+                    Anyone can pay you using <span className="font-mono font-semibold text-[var(--accent)]">@{claimedHandle}</span> in the Bulk Pay recipient field. Your wallet address fills in automatically.
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-[var(--fg-faint)]">Connect X to generate your VibeID.</p>
+                <>
+                  <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                    You have no VibeID yet. Claim your X username below and that becomes your VibeID. Once claimed, it does not change.
+                  </p>
+                  <a href="#vibeid-claim" className="vf-btn-primary vf-btn-primary-auto pressable mt-4 inline-flex min-h-[44px] items-center">
+                    Claim your VibeID
+                  </a>
+                </>
               )}
             </div>
           )}

@@ -32,39 +32,11 @@ export const auth = betterAuth({
   trustedOrigins,
   secret: process.env.BETTER_AUTH_SECRET!,
   database: pool,
-  socialProviders: {
-    twitter: {
-      clientId:     process.env.TWITTER_CLIENT_ID!,
-      clientSecret: process.env.TWITTER_CLIENT_SECRET!,
-      // Twitter OAuth v2 returns profile in various shapes - handle all of them
-      mapProfileToUser: (profile: Record<string, unknown>) => {
-        // Twitter API v2 wraps user object under 'data'
-        const data = (profile.data ?? profile) as Record<string, unknown>
-
-        // username is the @handle (screen_name equivalent in v2)
-        const username =
-          (data.username as string) ??
-          (profile.username as string) ??
-          (profile.screen_name as string) ??
-          ''
-
-        const name =
-          (data.name as string) ??
-          (profile.name as string) ??
-          ''
-
-        // profile_image_url is Twitter v2 field; remove _normal suffix for higher res
-        const rawImage =
-          (data.profile_image_url as string) ??
-          (profile.profile_image_url as string) ??
-          (profile.image as string) ??
-          ''
-        const image = rawImage.replace('_normal.', '_400x400.')
-
-        return { name, image, username }
-      },
-    },
-  },
+  // No social providers here (Phase E): X and Google sign-in run
+  // through Privy, and the retired Better Auth Twitter login entry
+  // is removed. Historical twitter account rows stay in the
+  // database and are still read for legacy account matching; they
+  // can no longer start a login.
   // VibeID + password backup layer (Phase C2). Accounts are created
   // by X or Google sign-in and linked in /api/account/link; the
   // password is a backup credential set afterwards, so email sign-up
@@ -106,14 +78,6 @@ export const auth = betterAuth({
         type: 'string',
         required: false,
         defaultValue: '',
-        input: false,
-      },
-      // Claimed VibeID handle (Phase D binds it). Declared now so
-      // the password sign-in identifier can resolve it without a
-      // config change later.
-      vibeId: {
-        type: 'string',
-        required: false,
         input: false,
       },
     },

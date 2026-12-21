@@ -33,8 +33,8 @@ It is built around three ideas:
 | **CSV Upload** | Upload a recipient/amount CSV instead of entering rows manually |
 | **USDC + EURC Toggle** | Switch between Circle USD and EUR stablecoins before sending |
 | **Onchain Memo Labels** | Attach payroll tags (e.g. "July Salary") stored permanently onchain, emitted by the BatchPay contract with each payment |
-| **Social Pay / VibeID** | Pay by @handle or VibeID instead of copying wallet addresses |
-| **X (Twitter) Linking** | Link an X account to a wallet; handles, names, and avatars resolve for payments |
+| **Social Pay / VibeID** | Pay by claimed @handle instead of copying wallet addresses. The claimed handle is the only VibeID; there is no payment code |
+| **Sign-in and identity** | Sign in with X (primary) or Google through Privy; an embedded wallet is created at sign-in. Identity completion, VibeID claim from the X username (claim now or later, testnet rehearsal first), mandatory backup password and backup login, passkey, key export, optional TOTP two-factor, and a consent agreement with /terms and /privacy v1.0 |
 | **Dashboard** | Transaction history, balances, and explorer links pulled from the Arc explorer API |
 | **Sub-second Finality** | Arc settles in under 1 second — orders of magnitude faster than L1s or L2s |
 
@@ -45,9 +45,9 @@ It is built around three ideas:
 | Layer | Technology |
 |---|---|
 | Framework | Next.js 14 (App Router), TypeScript 5, Tailwind CSS 3 |
-| Wallet / Chain | Wagmi v2 + Viem, MetaMask, Circle App Kit adapter |
+| Wallet / Chain | Privy embedded wallet (sign-in creates it), Wagmi v2 + Viem, Circle App Kit adapter. An external wallet connects only inside Add funds as a funding source |
 | AI | Groq (`llama-3.3-70b-versatile`), server-side only |
-| Auth | Better Auth + X OAuth for social linking |
+| Auth | Privy for X and Google sign-in and the embedded wallet; Better Auth for the backup password layer (Argon2id) and account sessions. The password opens the app account only and never touches wallet keys; signing always needs the Privy wallet session |
 | Database | Neon Postgres + Drizzle ORM |
 | Contracts | Solidity 0.8.24 + Hardhat (`/contracts`) |
 | Hosting | Vercel |
@@ -75,7 +75,8 @@ VibeFlow v1 routed batch transfers through Arc's `Multicall3From`. BatchPay v2 i
 ┌─────────────────────────────────────────────────────────────┐
 │                        VibeFlow                             │
 │                                                             │
-│  1. Operator connects MetaMask → Arc detected               │
+│  1. Operator signs in with X or Google; the embedded        │
+│     VibeFlow wallet is created and Arc is the network       │
 │                                                             │
 │  2. Selects token: USDC or EURC                             │
 │                                                             │
@@ -95,6 +96,27 @@ VibeFlow v1 routed batch transfers through Arc's `Multicall3From`. BatchPay v2 i
 ```
 
 ---
+
+## Sign-in, VibeID and account security
+
+- Sign in with X (primary) or Google through Privy. The embedded
+  VibeFlow wallet is created at sign-in and is the signer for sends.
+- Identity completion follows sign-in: display name optional, username
+  from X. Without X there is no username and no VibeID.
+- The VibeID is the claimed handle, registered onchain in the
+  VibeIDRegistry from the X username. Claim now or later from the
+  profile; Arc Testnet is the rehearsal, Arc mainnet is the real
+  claim. Once claimed, the handle does not change. There is no
+  payment code.
+- A backup password is mandatory for every account, with backup
+  login (the second of X or Google), passkey, key export, and
+  optional TOTP two-factor authentication in Account security.
+  Password sign-in accepts the claimed handle or the verified
+  email. The password never touches wallet keys: it opens the app
+  account only, and signing always needs the wallet session.
+- Registration includes a consent agreement; /terms and /privacy
+  are version 1.0. The profile menu carries Profile, Connected
+  apps, Account security, and Add funds.
 
 ## Getting Started
 
@@ -118,10 +140,11 @@ Set `PRIVATE_KEY` in `contracts/.env` (never committed). The deployer needs a sm
 
 ## Repository
 
-- `src/app` — pages (landing, dashboard, bulk pay, roadmap, architecture, admin)
-- `src/components` — bulk-pay flow, wallet, architecture diagram
+- `src/app` — pages (landing, welcome sign-in, home, dashboard, bulk pay, Add funds, profile, account security, roadmap, terms, privacy)
+- `src/components` — bulk-pay flow, wallet and Add funds, auth prompts and security settings, landing
 - `src/app/api/agent` — server-side Groq natural-language payment parsing
-- `src/app/api/social` — VibeID handle resolution and X account linking
+- `src/app/api/social` — claimed-handle resolution and X handle linking (verified Privy identity token only)
+- `src/app/api/account` — account linking, backup password, two-factor, consent, VibeID claim cache
 - `src/lib/db` — Drizzle schema (users, sessions, accounts, social identities)
 - `contracts/` — Solidity sources, deploy scripts, Hardhat config
 

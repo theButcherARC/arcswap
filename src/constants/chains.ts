@@ -59,6 +59,5 @@ export const arcTestnet = defineChain({
   testnet: true,
 });
 
-export const SUPPORTED_CHAINS = [arc, arcTestnet] as const;
 
 export const DEFAULT_CHAIN = arc;

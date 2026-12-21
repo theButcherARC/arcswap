@@ -37,9 +37,3 @@ export function parseTokenAmount(
   }
 }
 
-/**
- * Format a percentage with a fixed number of decimal places.
- */
-export function formatPercent(value: number, decimals = 2): string {
-  return `${value.toFixed(decimals)}%`;
-}

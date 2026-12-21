@@ -51,8 +51,6 @@ export const TOKENS: Record<string, Token> = {
   },
 } as const;
 
-/** Ordered list for UI rendering */
-export const TOKEN_LIST: Token[] = [TOKENS.USDC, TOKENS.EURC, TOKENS.cirBTC, TOKENS.VIBE];
 
 /**
  * Maximum recipients allowed in a single bulk pay operation.

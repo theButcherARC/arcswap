@@ -24,7 +24,7 @@ import { ROUTES } from "@/constants/routes";
 interface SecurityState {
   hasPassword: boolean;
   username: string | null;
-  vibeId: string | null;
+  claimedHandle: string | null;
   email: string | null;
   emailVerified: boolean;
   emailConfigured: boolean;
@@ -228,7 +228,7 @@ export function SecuritySettings() {
     }
   };
 
-  const identifier = state?.vibeId ?? state?.username;
+  const identifier = state?.claimedHandle ?? null;
 
   return (
     <main className="min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6">

@@ -7,7 +7,7 @@ import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-/** Resolve identifier (0x, @handle, or VIBE-ID) to wallet address */
+/** Resolve identifier (0x or @handle) to wallet address */
 async function resolveIdentifier(identifier: string, baseUrl: string, authorization: string | null): Promise<string | null> {
   const trimmed = identifier.trim();
   
@@ -16,8 +16,8 @@ async function resolveIdentifier(identifier: string, baseUrl: string, authorizat
     return trimmed;
   }
   
-  // VibeID or X handle - resolve via /api/social/resolve
-  if (/^(VIBE-|@)/i.test(trimmed)) {
+  // VibeID handle - resolve via /api/social/resolve
+  if (trimmed.startsWith("@")) {
     try {
       const url = `${baseUrl}/api/social/resolve?username=${encodeURIComponent(trimmed)}`;
       const res = await fetch(url, {
@@ -59,7 +59,7 @@ function tryParseCSV(input: string): { recipients: any[]; token: string; totalAm
   
   for (const line of lines) {
     // Skip if line doesn't contain an address/handle/vibeID
-    if (!/0x[a-fA-F0-9]{40}|@\w+|VIBE-\w+/i.test(line)) continue;
+    if (!/0x[a-fA-F0-9]{40}|@\w+/i.test(line)) continue;
     
     // Parse line: extract name, address, and optional amount
     // Patterns: "Name,0x...", "Name,0x...,amount", "0x...,amount", etc.
@@ -67,8 +67,8 @@ function tryParseCSV(input: string): { recipients: any[]; token: string; totalAm
     
     if (parts.length < 2) continue;
     
-    // Find address (0x, @, VIBE-)
-    const addrIdx = parts.findIndex(p => /^(0x[a-fA-F0-9]{40}|@\w+|VIBE-\w+)$/i.test(p));
+    // Find address (0x or @handle)
+    const addrIdx = parts.findIndex(p => /^(0x[a-fA-F0-9]{40}|@\w+)$/i.test(p));
     if (addrIdx === -1) continue;
     
     const address = parts[addrIdx];
@@ -159,7 +159,7 @@ export async function POST(req: NextRequest) {
     // the path that also extracts per-recipient and batch memos.
     const csvParsed = tryParseCSV(instruction);
     const identifierCount = (
-      instruction.match(/0x[a-fA-F0-9]{40}|@\w+|VIBE-\w+/gi) || []
+      instruction.match(/0x[a-fA-F0-9]{40}|@\w+/gi) || []
     ).length;
     if (
       csvParsed &&
@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
               recipients: [],
               token: "USDC",
               totalAmount: "0",
-              error: `Invalid identifier: ${recipient.address}. Use wallet address (0x...), X handle (@username), or VibeID (VIBE-XXXXX).`,
+              error: `Invalid identifier: ${recipient.address}. Use a wallet address (0x...) or a VibeID handle (@username).`,
             },
             { status: 200 }
           );
@@ -268,7 +268,7 @@ export async function POST(req: NextRequest) {
               recipients: [],
               token: "USDC",
               totalAmount: "0",
-              error: `Could not resolve identifier: ${recipient.address}. Use wallet address (0x...), X handle (@username), or VibeID (VIBE-XXXXX).`,
+              error: `Could not resolve identifier: ${recipient.address}. Use a wallet address (0x...) or a VibeID handle (@username).`,
             },
             { status: 200 }
           );

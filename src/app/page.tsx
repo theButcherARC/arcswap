@@ -432,7 +432,7 @@ export default function VibeFlowLanding() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-sm font-bold text-white">N</span>
                   <div>
                     <p className="text-sm font-semibold">noob</p>
-                    <p className="font-mono text-[0.6875rem] text-[var(--fg-faint)]">VibeID · VIBE-XEGGDV</p>
+                    <p className="font-mono text-[0.6875rem] text-[var(--fg-faint)]">VibeID · @the_last_dip</p>
                   </div>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed">

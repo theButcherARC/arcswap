@@ -402,6 +402,11 @@ export function AddFunds() {
               </span>
             }
           />
+          {ownedHandle ? (
+            <p className="mt-4 font-mono text-2xl font-bold text-[var(--accent)]">
+              @{ownedHandle}
+            </p>
+          ) : null}
           {!ownedHandle ? (
             <div className="mt-5 empty:hidden">
               <ConnectXPrompt
