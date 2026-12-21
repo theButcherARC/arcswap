@@ -1,7 +1,7 @@
 "use client";
 
 import { useLinkAccount, usePrivy } from "@privy-io/react-auth";
-import { hasGoogleLinked, hasPasskeyLinked, hasXLinked } from "@/lib/access";
+import { googleAccountOf, hasGoogleLinked, hasXLinked } from "@/lib/access";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 /**
@@ -10,7 +10,9 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
  * profile page. Linked state comes from the caller, which reads
  * the same /api/account/security source in both places. Future
  * providers slot in as rows in the apps array; only wired
- * providers ship.
+ * providers ship. Passkey is not a connected app (Haroon,
+ * 2026-12-21): it lives in Account security settings. Each row
+ * names the linked identity, X handle or Google email.
  */
 
 const appsIcon = (
@@ -26,12 +28,19 @@ export interface ConnectedAppsState {
   xLinked: boolean;
   xUsername: string | null;
   googleLinked: boolean;
+  googleEmail: string | null;
 }
 
 export function ConnectedApps({ state }: { state: ConnectedAppsState }) {
   const { ready: privyReady, authenticated: privyAuthenticated, user: privyUser } =
     usePrivy();
-  const { linkGoogle, linkPasskey, linkTwitter } = useLinkAccount();
+  const { linkGoogle, linkTwitter } = useLinkAccount();
+
+  // Identity shown, not just linked (Haroon, 2026-12-21): the
+  // Google row names the account email, like X names the handle.
+  // Server state first, Privy linked account as the live fallback.
+  const googleEmail =
+    state.googleEmail ?? googleAccountOf(privyUser)?.email ?? null;
 
   const apps = [
     {
@@ -49,16 +58,12 @@ export function ConnectedApps({ state }: { state: ConnectedAppsState }) {
     {
       name: "Google",
       linked: state.googleLinked,
-      detail: state.googleLinked ? "linked" : "not linked yet",
+      detail: state.googleLinked
+        ? "linked" +
+          (googleEmail ? " as " + googleEmail : "")
+        : "not linked yet",
       actionLabel: "Link Google",
       onConnect: () => linkGoogle(),
-    },
-    {
-      name: "Passkey",
-      linked: hasPasskeyLinked(privyUser),
-      detail: hasPasskeyLinked(privyUser) ? "added" : "not added yet",
-      actionLabel: "Add passkey",
-      onConnect: () => linkPasskey(),
     },
   ];
 

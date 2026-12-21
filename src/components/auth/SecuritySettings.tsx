@@ -32,6 +32,7 @@ interface SecurityState {
   xLinked: boolean;
   xUsername: string | null;
   googleLinked: boolean;
+  googleEmail: string | null;
   twoFactor: { enabled: boolean; backupCodesRemaining: number };
   consent: {
     currentVersion: string;

@@ -73,6 +73,7 @@ export default function SocialProfilePage() {
             xLinked: Boolean(json.xLinked),
             xUsername: json.xUsername ?? null,
             googleLinked: Boolean(json.googleLinked),
+            googleEmail: json.googleEmail ?? null,
           })
         }
       })
