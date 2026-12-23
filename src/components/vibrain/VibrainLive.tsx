@@ -415,7 +415,7 @@ function FreezePanel() {
       )}
 
       <div className="mt-8 max-w-xl">
-        <p className="vf-label">Check an address</p>
+        <label className="vf-label" htmlFor="vibrain-check-address">Check an address</label>
         <div className="mb-2">
           <Segmented
             options={[
@@ -429,6 +429,7 @@ function FreezePanel() {
         </div>
         <div className="flex gap-2">
           <input
+            id="vibrain-check-address"
             value={addr}
             onChange={(e) => setAddr(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && runCheck()}

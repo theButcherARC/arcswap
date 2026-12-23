@@ -34,6 +34,10 @@ function ensureTable(): Promise<void> {
 const MAX_CONTENT = 500;
 const SIGN_WINDOW_MS = 10 * 60 * 1000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export async function GET(req: NextRequest) {
   // Wall (Phase C1): trusts the Privy session or the Better Auth
   // account session, resolved by requireAppSession.
@@ -67,12 +71,29 @@ export async function POST(req: NextRequest) {
   const session = await requireAppSession(req);
   if (!session) return unauthorized();
   try {
-    await ensureTable();
-    const body = await req.json();
-    const address: string = body.address ?? "";
-    const content: string = (body.content ?? "").trim();
-    const signature: string = body.signature ?? "";
-    const timestamp: number = body.timestamp ?? 0;
+    const body = await req.json().catch(() => null);
+    if (!isRecord(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    // Type-check before any trim or regex: a non-string field is
+    // a bad request (400), never a server error.
+    if (
+      (body.address !== undefined && typeof body.address !== "string") ||
+      (body.content !== undefined && typeof body.content !== "string") ||
+      (body.signature !== undefined && typeof body.signature !== "string") ||
+      (body.timestamp !== undefined &&
+        (typeof body.timestamp !== "number" ||
+          !Number.isFinite(body.timestamp)))
+    ) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const address: string = typeof body.address === "string" ? body.address : "";
+    const content: string =
+      typeof body.content === "string" ? body.content.trim() : "";
+    const signature: string =
+      typeof body.signature === "string" ? body.signature : "";
+    const timestamp: number =
+      typeof body.timestamp === "number" ? body.timestamp : 0;
 
     if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
       return NextResponse.json({ error: "Invalid wallet address" }, { status: 400 });
@@ -100,6 +121,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Signature check failed" }, { status: 401 });
     }
 
+    await ensureTable();
     // If this wallet has a linked VibeID (social profile), show its handle.
     const [profile] = await db
       .select({ username: socialProfiles.username })

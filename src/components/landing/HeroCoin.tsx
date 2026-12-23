@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HERO_COIN_SRC } from "@/assets/heroCoin";
 
 // A real CSS 3D coin: two faces plus a segmented rim, so it keeps real
 // thickness while it turns. Spins slowly and continuously, the way the
@@ -41,14 +40,14 @@ export default function HeroCoin({
             className="absolute inset-0 overflow-hidden rounded-full"
             style={{ transform: `translateZ(${T / 2}px)`, backfaceVisibility: "hidden" }}
           >
-            <img src={HERO_COIN_SRC} alt="" className="h-full w-full object-cover" draggable={false} />
+            <img src="/hero-coin.webp" alt="" width={680} height={694} className="h-full w-full object-cover" draggable={false} />
           </div>
           {/* back face */}
           <div
             className="absolute inset-0 overflow-hidden rounded-full"
             style={{ transform: `rotateY(180deg) translateZ(${T / 2}px)`, backfaceVisibility: "hidden" }}
           >
-            <img src={HERO_COIN_SRC} alt="" className="h-full w-full object-cover" draggable={false} />
+            <img src="/hero-coin.webp" alt="" width={680} height={694} className="h-full w-full object-cover" draggable={false} />
           </div>
           {/* rim segments */}
           {size > 0 &&

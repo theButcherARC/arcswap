@@ -134,6 +134,12 @@ function cleanMemo(value: unknown): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
+// Per-account cap on the paid AI call (audit 2026-12-23). In-memory
+// per instance, so it is a bill brake, not a hard quota.
+const agentCalls = new Map<string, number[]>();
+const AGENT_LIMIT = 30;
+const AGENT_WINDOW_MS = 60 * 60 * 1000;
+
 export async function POST(req: NextRequest) {
   // Wall (Phase C1): trusts the Privy session or the Better Auth
   // account session, resolved by requireAppSession.
@@ -142,7 +148,11 @@ export async function POST(req: NextRequest) {
   try {
     const { instruction } = await req.json();
 
-    if (!instruction || typeof instruction !== "string") {
+    if (
+      !instruction ||
+      typeof instruction !== "string" ||
+      instruction.length > 20000
+    ) {
       return NextResponse.json(
         { error: "Missing instruction" },
         { status: 400 }
@@ -193,6 +203,20 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const callerKey = session.appUserId ?? session.privyUserId ?? "unknown";
+    const now = Date.now();
+    const recent = (agentCalls.get(callerKey) ?? []).filter(
+      (t) => now - t < AGENT_WINDOW_MS,
+    );
+    if (recent.length >= AGENT_LIMIT) {
+      return NextResponse.json(
+        { error: "AI limit reached for this hour. Try again later." },
+        { status: 429 },
+      );
+    }
+    recent.push(now);
+    agentCalls.set(callerKey, recent);
+
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
@@ -228,7 +252,7 @@ export async function POST(req: NextRequest) {
       const errText = await groqRes.text();
       console.error("Groq error:", errText);
       return NextResponse.json(
-        { error: "Groq API error: " + groqRes.status },
+        { error: "AI service unavailable right now. Try again." },
         { status: 502 }
       );
     }

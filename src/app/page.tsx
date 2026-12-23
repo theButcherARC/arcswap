@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { ROUTES } from "@/constants/routes";
 
@@ -553,8 +554,7 @@ export default function VibeFlowLanding() {
           <div className="mb-16 grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2 md:col-span-1">
               <Link href={ROUTES.HOME} className="mb-5 inline-flex items-center gap-2.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.png" alt="VibeFlow" width={32} height={32} className="rounded-none" />
+                <Image src="/logo-mark.svg" alt="VibeFlow" width={53} height={32} unoptimized className="rounded-none" />
                 <span className="text-lg font-semibold tracking-tight text-[var(--fg)]">VibeFlow</span>
               </Link>
               <p className="mb-6 max-w-xs text-sm leading-relaxed text-[var(--fg-faint)]">

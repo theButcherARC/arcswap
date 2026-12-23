@@ -545,6 +545,7 @@ export default function AIPayForm() {
             />
             <div>
                   <textarea
+                    aria-label="Describe your payment"
                     value={agentInput}
                     onChange={(e) => {
                       setAgentInput(e.target.value);

@@ -84,7 +84,7 @@ export const auth = betterAuth({
   },
   advanced: {
     defaultCookieAttributes: {
-      sameSite: 'none' as const,
+      sameSite: 'lax' as const,
       secure: true,
     },
   },

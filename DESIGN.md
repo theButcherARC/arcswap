@@ -17,7 +17,7 @@ Tokens live in src/app/globals.css and are the single source. Use the CSS variab
 - --line rgba(11, 13, 22, 0.09): every border and divider. Hairlines only.
 - --fg #0b0d16: primary text.
 - --fg-muted #59637a: secondary text.
-- --fg-faint #8b94a9: tertiary text, timestamps, hints.
+- --fg-faint #626b84: tertiary text, timestamps, hints.
 - --accent #2775ca: USDC blue. The only accent. Primary actions, live indicators, links of consequence.
 - --accent-soft rgba(39, 117, 202, 0.1): accent tint backgrounds.
 - --data #1f6fd0: data blue for numbers' unit labels and chart-like details.

@@ -98,18 +98,21 @@ export interface TwoFactorState {
 export async function twoFactorState(
   userId: string,
 ): Promise<TwoFactorState> {
-  try {
-    const row = await rowFor(userId);
-    if (!row || !row.enabled) {
-      return { enabled: false, backupCodesRemaining: 0 };
-    }
-    return {
-      enabled: true,
-      backupCodesRemaining: parseBackupDigests(row).length,
-    };
-  } catch {
+  // Fail closed: a storage error throws instead of reporting
+  // two-factor off, which would let requireTotp pass tier 1
+  // actions with no code. Every caller already handles a throw
+  // gracefully: the security route wraps this in try/catch and
+  // answers 502, and requireTotp callers (password PATCH and
+  // verify-password) do the same, so nothing crashes and no
+  // gated action goes through on a storage outage.
+  const row = await rowFor(userId);
+  if (!row || !row.enabled) {
     return { enabled: false, backupCodesRemaining: 0 };
   }
+  return {
+    enabled: true,
+    backupCodesRemaining: parseBackupDigests(row).length,
+  };
 }
 
 export async function isTwoFactorEnabled(userId: string): Promise<boolean> {

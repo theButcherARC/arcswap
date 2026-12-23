@@ -370,8 +370,9 @@ export default function SocialProfilePage() {
                 {editing && (
                   <div className="mt-5 flex animate-pop-in flex-col gap-4 border-t border-[var(--line)] pt-5">
                     <div>
-                      <label className="vf-label">Display name</label>
+                      <label className="vf-label" htmlFor="profile-display-name">Display name</label>
                       <input
+                        id="profile-display-name"
                         value={form.displayName}
                         onChange={e => setForm({ ...form, displayName: e.target.value })}
                         maxLength={50}
@@ -380,8 +381,9 @@ export default function SocialProfilePage() {
                       />
                     </div>
                     <div>
-                      <label className="vf-label">Bio</label>
+                      <label className="vf-label" htmlFor="profile-bio">Bio</label>
                       <textarea
+                        id="profile-bio"
                         value={form.bio}
                         onChange={e => setForm({ ...form, bio: e.target.value })}
                         maxLength={160}
@@ -392,8 +394,9 @@ export default function SocialProfilePage() {
                       <p className="mt-1 text-right text-[0.6875rem] text-[var(--fg-faint)]">{form.bio.length}/160</p>
                     </div>
                     <div>
-                      <label className="vf-label">Telegram</label>
+                      <label className="vf-label" htmlFor="profile-telegram">Telegram</label>
                       <input
+                        id="profile-telegram"
                         value={form.telegram}
                         onChange={e => setForm({ ...form, telegram: e.target.value })}
                         maxLength={40}

@@ -139,9 +139,12 @@ export async function signInLockedOut(
       const failures = await countAttempts("sign-in-failed", "ipAddress", ip);
       if (failures >= IP_MAX_FAILURES) return true;
     }
-  } catch {
-    // Limiter storage unavailable: fail open here, Better Auth's own
-    // per-IP rate limit on the sign-in endpoint still applies.
+  } catch (e) {
+    // Limiter storage unavailable: fail closed. A storage outage
+    // must not turn the lockout off; callers answer 429 and the
+    // user retries once storage is back.
+    console.error("signInLockedOut: attempt storage unavailable", e);
+    return true;
   }
   return false;
 }
@@ -173,8 +176,10 @@ export async function challengeLockedOut(
       const failures = await countAttempts(kind, "ipAddress", ip);
       if (failures >= IP_MAX_FAILURES) return true;
     }
-  } catch {
-    // Limiter storage unavailable: fail open, matching sign-in.
+  } catch (e) {
+    // Limiter storage unavailable: fail closed, matching sign-in.
+    console.error("challengeLockedOut: attempt storage unavailable", e);
+    return true;
   }
   return false;
 }
@@ -198,8 +203,10 @@ export async function codeSendAllowed(
       const byIp = await countAttempts("code-sent", "ipAddress", ip);
       if (byIp >= IP_MAX_FAILURES) return false;
     }
-  } catch {
-    return true;
+  } catch (e) {
+    // Limiter storage unavailable: fail closed, send no code.
+    console.error("codeSendAllowed: attempt storage unavailable", e);
+    return false;
   }
   return true;
 }
@@ -319,6 +326,13 @@ export async function checkPassword(
   userId: string,
   password: string,
 ): Promise<boolean> {
+  // Cap before Argon2: a stored password is at most
+  // PASSWORD_MAX_LENGTH, so anything longer cannot match and
+  // must not reach the expensive verify. Callers answer with
+  // their generic mismatch error, same as a wrong password.
+  if (typeof password !== "string" || password.length > PASSWORD_MAX_LENGTH) {
+    return false;
+  }
   const row = await credentialRow(userId);
   if (!row?.password) return false;
   return verifyPasswordHash({ hash: row.password, password });
@@ -350,7 +364,14 @@ export async function revokePasswordSessions(
  * a 5-attempt cap. The code itself only ever travels by email.
  */
 function codeDigest(identifier: string, code: string): string {
-  const secret = process.env.BETTER_AUTH_SECRET ?? "";
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!secret) {
+    // Never key the HMAC with an empty string: that would make
+    // every stored code digest computable by anyone.
+    throw new Error(
+      "BETTER_AUTH_SECRET is not configured; cannot digest one-time codes",
+    );
+  }
   return createHmac("sha256", secret)
     .update(identifier + ":" + code)
     .digest("hex");

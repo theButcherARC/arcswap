@@ -125,9 +125,23 @@ export function otpauthUri(secret: string, accountName: string): string {
   return "otpauth://totp/" + label + "?" + params.toString();
 }
 
+function requireAppSecret(): string {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!secret) {
+    // Never derive keys or digests from an empty string: anyone
+    // could then decrypt stored TOTP secrets or forge backup
+    // code digests. This is a server configuration error.
+    throw new Error(
+      "BETTER_AUTH_SECRET is not configured; cannot use two-factor secrets",
+    );
+  }
+  return secret;
+}
+
 function encryptionKey(): Buffer {
-  const secret = process.env.BETTER_AUTH_SECRET ?? "";
-  return createHash("sha256").update("vibeflow-totp:" + secret).digest();
+  return createHash("sha256")
+    .update("vibeflow-totp:" + requireAppSecret())
+    .digest();
 }
 
 /** AES-256-GCM, stored as iv.tag.ciphertext in base64url. */
@@ -145,12 +159,16 @@ export function encryptTotpSecret(secret: string): string {
 }
 
 export function decryptTotpSecret(stored: string): string | null {
+  // Resolve the key outside the try so a missing app secret
+  // throws as a configuration error instead of looking like a
+  // corrupt stored secret.
+  const key = encryptionKey();
   try {
     const [iv, tag, ciphertext] = stored
       .split(".")
       .map((part) => Buffer.from(part, "base64url"));
     if (!iv || !tag || !ciphertext) return null;
-    const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), iv);
+    const decipher = createDecipheriv("aes-256-gcm", key, iv);
     decipher.setAuthTag(tag);
     return Buffer.concat([
       decipher.update(ciphertext),
@@ -172,7 +190,7 @@ export function generateBackupCodes(): string[] {
 }
 
 export function backupCodeDigest(code: string): string {
-  const secret = process.env.BETTER_AUTH_SECRET ?? "";
+  const secret = requireAppSecret();
   const clean = code.toUpperCase().replace(/[^A-Z2-7]/g, "");
   return createHmac("sha256", secret)
     .update("vibeflow-backup-code:" + clean)

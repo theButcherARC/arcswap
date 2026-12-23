@@ -67,13 +67,23 @@ interface Jwk {
 }
 
 let jwksCache: { keys: Jwk[]; fetchedAt: number } | null = null;
+let lastForcedFetchAt = 0;
 const JWKS_TTL_MS = 10 * 60 * 1000;
 
 async function fetchJwks(force: boolean): Promise<Jwk[]> {
   if (!force && jwksCache && Date.now() - jwksCache.fetchedAt < JWKS_TTL_MS) {
     return jwksCache.keys;
   }
-  const res = await fetch(JWKS_URL, { cache: "no-store" });
+  // Unknown-kid tokens must not force an outbound fetch per request:
+  // at most one forced refetch per minute, 5s timeout either way.
+  if (force && jwksCache && Date.now() - lastForcedFetchAt < 60_000) {
+    return jwksCache.keys;
+  }
+  if (force) lastForcedFetchAt = Date.now();
+  const res = await fetch(JWKS_URL, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
+  });
   if (!res.ok) throw new Error("Privy JWKS unavailable");
   const json = (await res.json()) as { keys?: Jwk[] };
   const keys = json.keys ?? [];
@@ -164,6 +174,7 @@ function parseLinkedAccounts(
  * caller is signed out. Trust order: Privy bearer token first (the
  * login surface), then the Better Auth cookie (account layer).
  */
+
 export async function requireAppSession(
   req: Request,
 ): Promise<AppSession | null> {
@@ -195,6 +206,24 @@ export async function requireAppSession(
     // A bearer token was presented and failed verification. Do not
     // fall through to the cookie: a bad token is a signed-out call.
     return null;
+  }
+
+  // CSRF guard (audit 2026-12-23): cookie-authenticated mutations
+  // must be same-origin. Bearer requests above are not cookie
+  // ambient authority and skip this. A cross-site form or fetch can
+  // send the cookie but cannot forge a matching Origin header.
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method.toUpperCase())) {
+    const origin = req.headers.get("origin");
+    const host = req.headers.get("host");
+    const fetchSite = req.headers.get("sec-fetch-site");
+    if (fetchSite === "cross-site") return null;
+    if (origin) {
+      try {
+        if (new URL(origin).host !== host) return null;
+      } catch {
+        return null;
+      }
+    }
   }
 
   const session = await auth.api
