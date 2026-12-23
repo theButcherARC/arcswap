@@ -5,8 +5,8 @@ build/
 
 # ── Environment ───────────────────────────────
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # ── Node ─────────────────────────────────────
 node_modules/
@@ -27,4 +27,3 @@ contracts/typechain-types/
 
 .vercel
 tsconfig.tsbuildinfo
---full-page

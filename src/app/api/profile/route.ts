@@ -32,6 +32,10 @@ function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export async function GET(req: NextRequest) {
   // Wall (Phase C1): trusts the Privy session or the Better Auth
   // account session; account data is keyed by the resolved app user.
@@ -64,13 +68,41 @@ export async function POST(req: NextRequest) {
   const session = await requireAppSession(req);
   if (!session?.appUserId) return unauthorized();
   try {
-    await ensureProfilesTable();
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!isRecord(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    // Type-check before any trim: a non-string field is a bad
+    // request (400), never a server error or a silently cleared
+    // field.
+    if (
+      (body.displayName !== undefined &&
+        typeof body.displayName !== "string") ||
+      (body.bio !== undefined && typeof body.bio !== "string") ||
+      (body.telegram !== undefined && typeof body.telegram !== "string")
+    ) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
     const displayName = clean(body.displayName, 50);
     const bio = clean(body.bio, 160);
-    const telegram = clean(body.telegram, 32)
-      .replace(/^https?:\/\/t\.me\//, "")
+    // No length slice before validating: a handle over 32 chars
+    // must reject, not silently truncate into a different one.
+    // Empty stays allowed so the field can be cleared.
+    const telegram = (
+      typeof body.telegram === "string" ? body.telegram.trim() : ""
+    )
+      .replace(/^https?:\/\/t\.me\//i, "")
       .replace(/^@/, "");
+    if (telegram && !/^[A-Za-z0-9_]{3,32}$/.test(telegram)) {
+      return NextResponse.json(
+        {
+          error:
+            "Telegram handle must be 3 to 32 letters, numbers or underscores.",
+        },
+        { status: 400 },
+      );
+    }
+    await ensureProfilesTable();
     const values = {
       userId: session.appUserId,
       displayName: displayName || null,

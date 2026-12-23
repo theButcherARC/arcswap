@@ -379,7 +379,8 @@ export async function GET(req: Request) {
         frozen: bl ? BigInt(bl) === BigInt(1) : false,
         balance: bal ? Math.round((Number(BigInt(bal)) / 1e6) * 100) / 100 : 0,
       });
-    } catch {
+    } catch (e) {
+      console.error("freezes: address check failed", e);
       return NextResponse.json(
         { error: "Check unavailable right now" },
         { status: 502 },
@@ -397,7 +398,10 @@ export async function GET(req: Request) {
       try {
         return await processChain(cfg);
       } catch (e) {
-        errors[cfg.id] = e instanceof Error ? e.message : "unknown error";
+        // Raw upstream messages stay in the server log only; the
+        // response carries a generic message per chain.
+        console.error("freezes: " + cfg.id + " chain read failed", e);
+        errors[cfg.id] = "Freeze data unavailable right now";
         return null;
       }
     }),

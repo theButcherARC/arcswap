@@ -135,6 +135,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-[var(--bg)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:border focus:border-[var(--line)] focus:bg-[var(--bg-raised)] focus:px-4 focus:text-sm focus:font-semibold focus:text-[var(--fg)]"
+      >
+        Skip to main content
+      </a>
       {/* Top bar (RelayPay shell, Dec 10 2026): no sidebar, no drawer.
           Logo left, pill nav center on wide screens, wallet cluster
           right. On smaller screens the pill hides and the wheel
@@ -204,8 +210,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <BackupLoginPrompt />
       <IdentityPrompt />
 
-      {/* Content: pages own their centered containers now */}
-      <div>{children}</div>
+      {/* Content: pages own their centered containers and their own
+          main landmark, so this wrapper is only the skip-link target,
+          not a second main. */}
+      <div id="main-content" tabIndex={-1} className="outline-none">
+        {children}
+      </div>
 
       {/* Section wheel: lives here so it survives app-page
           navigations underneath it and keeps its rotation state. */}

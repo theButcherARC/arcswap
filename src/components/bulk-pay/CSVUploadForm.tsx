@@ -469,8 +469,9 @@ export default function CSVUploadForm() {
               <>
                 {/* Paste mode */}
                 <div className="space-y-3">
-                  <label className="vf-label">CSV Content</label>
+                  <label className="vf-label" htmlFor="csv-content">CSV Content</label>
                   <textarea
+                    id="csv-content"
                     value={pasteContent}
                     onChange={handlePaste}
                     placeholder="Paste CSV content here - name, address, amount per line"

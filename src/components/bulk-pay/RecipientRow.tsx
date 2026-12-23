@@ -139,10 +139,11 @@ export default function RecipientRow({
 
         {/* Name input */}
         <div className="min-w-[120px] flex-1">
-          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
+          <label htmlFor={"recipient-name-" + recipient.id} className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             Name
           </label>
           <input
+            id={"recipient-name-" + recipient.id}
             type="text"
             value={recipient.name}
             onChange={(e) => onNameChange(recipient.id, e.target.value)}
@@ -154,11 +155,12 @@ export default function RecipientRow({
 
         {/* Address input */}
         <div className="min-w-[180px] flex-[1.5]">
-          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
+          <label htmlFor={"recipient-address-" + recipient.id} className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             Address or @username
           </label>
           <div className="relative">
             <input
+              id={"recipient-address-" + recipient.id}
               type="text"
               value={recipient.address}
               onChange={(e) => handleAddressInput(e.target.value)}
@@ -234,7 +236,7 @@ export default function RecipientRow({
 
         {/* Amount / Percentage input */}
         <div className="w-[150px] shrink-0">
-          <label className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
+          <label htmlFor={"recipient-amount-" + recipient.id} className="mb-1.5 block text-[13px] font-semibold text-[var(--fg)] lg:hidden">
             {inputMode === "amount" ? "Amount" : "Percentage"}
           </label>
           <div className="relative">
@@ -244,6 +246,7 @@ export default function RecipientRow({
               </span>
             )}
             <input
+              id={"recipient-amount-" + recipient.id}
               type="text"
               inputMode="decimal"
               value={activeValue}

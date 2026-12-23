@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const identifier =
     typeof body?.identifier === "string" ? body.identifier.trim() : "";
   const password = typeof body?.password === "string" ? body.password : "";
-  if (!identifier || !password) {
+  if (!identifier || !password || password.length > 128 || identifier.length > 254) {
     return NextResponse.json({ error: GENERIC_ERROR }, { status: 400 });
   }
   const ip = clientIp(req);

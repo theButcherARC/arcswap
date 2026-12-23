@@ -98,6 +98,7 @@ export function SquareFeed() {
         {isConnected ? (
           <>
             <textarea
+              aria-label="Post to the Square"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={MAX_CONTENT}

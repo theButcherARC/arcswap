@@ -26,17 +26,22 @@ function fmtUsd(n: number): string {
 
 export function LiveStats() {
   const [data, setData] = useState<Stats | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     async function load() {
       try {
         const res = await fetch("/api/vibrain", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error("stats fetch failed");
         const json = (await res.json()) as Stats;
-        if (alive) setData(json);
+        if (alive) {
+          setData(json);
+          setFailed(false);
+        }
       } catch {
-        // Landing keeps its layout; numbers simply stay as placeholders.
+        // Honest state: unavailable, or stale if we already have numbers.
+        if (alive) setFailed(true);
       }
     }
     load();
@@ -85,7 +90,13 @@ export function LiveStats() {
             >
               {s.raw === null ? (
                 <span className="font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-                  ...
+                  {failed ? (
+                    <span className="text-lg font-semibold text-[var(--fg-muted)] sm:text-xl">
+                      Unavailable
+                    </span>
+                  ) : (
+                    "..."
+                  )}
                 </span>
               ) : (
                 <AnimatedNumber
@@ -98,6 +109,11 @@ export function LiveStats() {
             </div>
           ))}
         </div>
+        {failed && data ? (
+          <p className="mono-label mt-3" role="status">
+            Live update unavailable, showing last received numbers
+          </p>
+        ) : null}
       </div>
     </section>
   );

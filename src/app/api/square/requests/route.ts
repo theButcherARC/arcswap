@@ -40,6 +40,10 @@ const MAX_NOTE = 140;
 const MAX_AMOUNT = 1000000;
 const SIGN_WINDOW_MS = 10 * 60 * 1000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function validAmount(raw: string): boolean {
   if (!/^\d+(\.\d{1,6})?$/.test(raw)) return false;
   const n = Number(raw);
@@ -97,13 +101,31 @@ export async function POST(req: NextRequest) {
   const session = await requireAppSession(req);
   if (!session) return unauthorized();
   try {
-    await ensureTable();
-    const body = await req.json();
-    const address: string = body.address ?? "";
-    const amount: string = (body.amount ?? "").trim();
-    const note: string = (body.note ?? "").trim();
-    const signature: string = body.signature ?? "";
-    const timestamp: number = body.timestamp ?? 0;
+    const body = await req.json().catch(() => null);
+    if (!isRecord(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    // Type-check before any trim or regex: a non-string field is
+    // a bad request (400), never a server error.
+    if (
+      (body.address !== undefined && typeof body.address !== "string") ||
+      (body.amount !== undefined && typeof body.amount !== "string") ||
+      (body.note !== undefined && typeof body.note !== "string") ||
+      (body.signature !== undefined && typeof body.signature !== "string") ||
+      (body.timestamp !== undefined &&
+        (typeof body.timestamp !== "number" ||
+          !Number.isFinite(body.timestamp)))
+    ) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const address: string = typeof body.address === "string" ? body.address : "";
+    const amount: string =
+      typeof body.amount === "string" ? body.amount.trim() : "";
+    const note: string = typeof body.note === "string" ? body.note.trim() : "";
+    const signature: string =
+      typeof body.signature === "string" ? body.signature : "";
+    const timestamp: number =
+      typeof body.timestamp === "number" ? body.timestamp : 0;
 
     if (!/^0x[0-9a-fA-F]{40}$/.test(address)) {
       return NextResponse.json({ error: "Invalid wallet address" }, { status: 400 });
@@ -133,6 +155,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Signature check failed" }, { status: 401 });
     }
 
+    await ensureTable();
     const [profile] = await db
       .select({ username: socialProfiles.username })
       .from(socialProfiles)
@@ -166,12 +189,26 @@ export async function PATCH(req: NextRequest) {
   const session = await requireAppSession(req);
   if (!session) return unauthorized();
   try {
-    await ensureTable();
-    const body = await req.json();
-    const id: string = body.id ?? "";
-    const address: string = body.address ?? "";
-    const signature: string = body.signature ?? "";
-    const timestamp: number = body.timestamp ?? 0;
+    const body = await req.json().catch(() => null);
+    if (!isRecord(body)) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    if (
+      (body.id !== undefined && typeof body.id !== "string") ||
+      (body.address !== undefined && typeof body.address !== "string") ||
+      (body.signature !== undefined && typeof body.signature !== "string") ||
+      (body.timestamp !== undefined &&
+        (typeof body.timestamp !== "number" ||
+          !Number.isFinite(body.timestamp)))
+    ) {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const id: string = typeof body.id === "string" ? body.id : "";
+    const address: string = typeof body.address === "string" ? body.address : "";
+    const signature: string =
+      typeof body.signature === "string" ? body.signature : "";
+    const timestamp: number =
+      typeof body.timestamp === "number" ? body.timestamp : 0;
 
     if (!id || !/^0x[0-9a-fA-F]{40}$/.test(address)) {
       return NextResponse.json({ error: "Invalid close request" }, { status: 400 });
@@ -188,6 +225,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Signature check failed" }, { status: 401 });
     }
 
+    await ensureTable();
     const [existing] = await db
       .select({
         id: squareRequests.id,

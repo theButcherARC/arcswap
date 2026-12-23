@@ -20,17 +20,22 @@ function money(n: number): string {
 
 export function LiveTicker() {
   const [items, setItems] = useState<Transfer[]>([]);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let stop = false;
     const load = async () => {
       try {
         const r = await fetch("/api/vibrain");
-        if (!r.ok) return;
+        if (!r.ok) throw new Error("ticker fetch failed");
         const d = await r.json();
-        if (!stop && Array.isArray(d?.transfers)) setItems(d.transfers);
+        if (!stop && Array.isArray(d?.transfers)) {
+          setItems(d.transfers);
+          setFailed(false);
+        }
       } catch {
-        // keep the last transfers on a failed refresh
+        // Keep the last transfers, but stop calling them live.
+        if (!stop) setFailed(true);
       }
     };
     load();
@@ -76,15 +81,36 @@ export function LiveTicker() {
 
       <div className="absolute inset-y-0 left-0 z-10 flex items-center gap-2 bg-[var(--bg)] pl-4 pr-3 sm:pl-5">
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--success)]" />
+          {!failed ? (
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--success)] opacity-60" />
+          ) : null}
+          <span
+            className={
+              "relative inline-flex h-2 w-2 rounded-full " +
+              (failed ? "bg-[var(--fg-faint)]" : "bg-[var(--success)]")
+            }
+          />
         </span>
-        <span className="mono-label whitespace-nowrap">Live transfers</span>
+        <span className="mono-label whitespace-nowrap">
+          {failed
+            ? items.length > 0
+              ? "Transfers, last received"
+              : "Transfers unavailable"
+            : "Live transfers"}
+        </span>
       </div>
 
       {items.length === 0 ? (
-        <span className="pl-36 font-mono text-xs text-[var(--fg-faint)] sm:pl-44">
-          Reading Arc mainnet...
+        <span
+          className={
+            "font-mono text-xs text-[var(--fg-faint)] " +
+            (failed ? "pl-60 sm:pl-64" : "pl-36 sm:pl-44")
+          }
+          role={failed ? "status" : undefined}
+        >
+          {failed
+            ? "Live transfer data unavailable right now."
+            : "Reading Arc mainnet..."}
         </span>
       ) : (
         <div className="vf-ticker-track flex whitespace-nowrap pl-32 sm:pl-40">

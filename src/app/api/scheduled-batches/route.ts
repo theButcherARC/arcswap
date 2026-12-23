@@ -6,6 +6,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 
 const MAX_RECIPIENTS = 100
+const MAX_AMOUNT = 1000000
+
+// USDC and EURC carry 6 decimal places on chain, so an amount
+// with more precision can never be paid as written. The scaled
+// comparison tolerates float representation error (about 0.0003
+// at the 1,000,000 cap) while a 7th decimal place is 0.1 scaled
+// units and still rejects.
+function validAmount(amount: unknown): amount is number {
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) return false
+  if (amount <= 0 || amount > MAX_AMOUNT) return false
+  const scaled = amount * 1000000
+  return Math.abs(scaled - Math.round(scaled)) <= 0.001
+}
 
 interface ScheduledRecipient {
   name: string
@@ -74,9 +87,12 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       )
     }
-    if (typeof r.amount !== 'number' || !(r.amount > 0)) {
+    if (!validAmount(r.amount)) {
       return NextResponse.json(
-        { error: 'Every recipient needs an amount above 0' },
+        {
+          error:
+            'Every recipient needs an amount above 0 and up to 1,000,000, with at most 6 decimal places',
+        },
         { status: 400 },
       )
     }

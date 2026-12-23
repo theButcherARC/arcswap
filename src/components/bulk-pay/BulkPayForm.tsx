@@ -1156,7 +1156,8 @@ export default function BulkPayForm() {
                         type="button"
                         onClick={refreshGas}
                         title="Refresh gas estimate"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded hover:bg-black/[0.04] pressable"
+                        aria-label="Refresh gas estimate"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded hover:bg-black/[0.04] pressable"
                       >
                         <svg
                           width="10"
