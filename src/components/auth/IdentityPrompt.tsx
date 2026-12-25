@@ -122,7 +122,7 @@ export function IdentityPrompt() {
       type="button"
       aria-label="Dismiss for now"
       onClick={dismiss}
-      className="pressable flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[var(--fg-faint)] hover:text-[var(--fg)]"
+      className="pressable flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--glass-strong)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />
@@ -140,8 +140,7 @@ export function IdentityPrompt() {
                 Finish setting up your identity
               </h2>
               <p className="mt-0.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-                Your username comes from X. Without X there is no username
-                and no VibeID yet.
+Connect your X account to set up your username and VibeID. Without X, neither exists yet.
               </p>
             </div>
             {dismissButton}
@@ -202,8 +201,7 @@ export function IdentityPrompt() {
           <span className="font-semibold text-[var(--fg)]">
             Claim @{suggested || xUsername} to set it as your VibeID.
           </span>{" "}
-          Once claimed, your VibeID does not change. Claim now, or later
-          from your profile. Both are fine.
+It never changes once claimed. Claim now, or later from your profile.
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <Link

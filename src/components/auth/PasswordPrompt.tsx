@@ -61,8 +61,7 @@ export function PasswordPrompt() {
           <span className="font-semibold text-[var(--fg)]">
             Set your backup password.
           </span>{" "}
-          It is required for every account, so you can always get back in
-          even if X or Google is out of reach.
+Set a backup password so you can regain access if you ever lose your Google or X login. Required for every account.
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <Link href={ROUTES.SECURITY} className="vf-btn-ghost pressable min-h-[44px]">
@@ -75,7 +74,7 @@ export function PasswordPrompt() {
               sessionStorage.setItem("vf-password-prompt-dismissed", "1");
               setDismissed(true);
             }}
-            className="pressable flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--fg-faint)] hover:text-[var(--fg)]"
+            className="pressable flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line)] bg-[var(--glass-strong)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />

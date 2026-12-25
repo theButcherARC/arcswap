@@ -18,7 +18,7 @@ Tokens live in src/app/globals.css and are the single source. Use the CSS variab
 - --fg #0b0d16: primary text.
 - --fg-muted #59637a: secondary text.
 - --fg-faint #626b84: tertiary text, timestamps, hints.
-- --accent #2775ca: USDC blue. The only accent. Primary actions, live indicators, links of consequence.
+- --accent #2775ca: USDC blue. --accent-strong #1f63ab: darker accent for small text on accent-soft and primary button fills, 4.5:1 contrast (Floto review, Dec 26 2026). The only accent. Primary actions, live indicators, links of consequence.
 - --accent-soft rgba(39, 117, 202, 0.1): accent tint backgrounds.
 - --data #1f6fd0: data blue for numbers' unit labels and chart-like details.
 - --success #12805c: success and PASS states. --danger #c22744: errors and destructive actions. --warn #a35a08: warnings. Each has a soft tint (--success-soft, --danger-soft, --warn-soft) for badge and alert fills, on the --accent-soft pattern. Semantic UI uses these tokens, never Tailwind palette colors.

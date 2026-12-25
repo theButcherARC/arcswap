@@ -58,7 +58,7 @@ export default function PoweredBySection() {
             />
 
             <div className="marquee-track select-none py-2">
-              {[...Array(3)].map((_, i) =>
+              {[...Array(2)].map((_, i) =>
                 PARTNERS.map((p) => (
                   <span
                     key={`${p.name}-${i}`}

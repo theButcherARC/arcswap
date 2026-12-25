@@ -17,6 +17,7 @@
   --fg-muted: #59637a;
   --fg-faint: #626b84;
   --accent: #2775ca;
+  --accent-strong: #1f63ab;
   --accent-soft: rgba(39, 117, 202, 0.1);
   --data: #1f6fd0;
   --data-soft: rgba(39, 117, 202, 0.1);
@@ -158,14 +159,14 @@
   min-height: 54px;
   padding: 14px 24px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: var(--bg-raised);
   font-size: 15px;
   font-weight: 700;
 }
 .vf-btn-primary:disabled {
   background: var(--accent-soft);
-  color: var(--fg-faint);
+  color: var(--fg-muted);
   cursor: not-allowed;
 }
 /* Primary pill sized to its content (action rows, dropzones) */
@@ -847,3 +848,20 @@ a, button, [role="button"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Onboarding stepper: mandatory prompts show one at a time, in order.
+   Dismissing or finishing the first reveals the next. */
+.onboarding-stack:has(> *)::before {
+  content: "Finish setting up, one step at a time";
+  display: block;
+  max-width: 48rem;
+  margin: 1.25rem auto 0;
+  padding: 0 1rem;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+}
+@media (min-width: 640px) { .onboarding-stack:has(> *)::before { padding: 0 1.5rem; } }
+.onboarding-stack > *:not(:first-child) { display: none; }

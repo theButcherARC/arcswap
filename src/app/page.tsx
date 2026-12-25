@@ -51,7 +51,7 @@ const FEATURES = [
     fig: "FIG 05",
     sys: "SYS.SQUARE",
     title: "VibeSquare",
-    body: "The community feed where money is attached: tip any post in USDC in one tap, straight to its author, and post a pay request the whole Square can settle on the spot.",
+    body: "Sign posts with your wallet, no gas. Tips and pay requests settle in USDC straight to the author.",
     tag: "Live now",
     accent: "accent" as const,
   },
@@ -59,7 +59,7 @@ const FEATURES = [
     fig: "FIG 06",
     sys: "SYS.EARN",
     title: "Earn",
-    body: "Bounties and creator gigs paid in USDC. Budgets sit in escrow you can verify on the explorer, and approval pays out instantly, not in seven days.",
+    body: "Coming soon: bounties and creator gigs paid in USDC. Budgets will sit in escrow you can verify on the explorer, and approval will pay out at once, not in seven days.",
     tag: "Coming soon",
     accent: "data" as const,
   },
@@ -70,13 +70,13 @@ const STEPS = [
     fig: "STEP 01",
     title: "Sign in",
     body: "Sign in with X or Google and your VibeFlow wallet is created for you. Pay people by their VibeID handle instead of a raw address.",
-    points: ["Any EVM wallet", "Auto network switch", "Pay by @handle or VibeID"],
+    points: ["X or Google sign in", "Wallet created for you", "Pay by @handle or VibeID"],
   },
   {
     fig: "STEP 02",
     title: "Add recipients",
     body: "Type it in plain words for the agent, add rows by hand, or upload a CSV. Up to 1,000 people per batch.",
-    points: ["Natural language input", "Percentage splits", "Up to 1,000 recipients per batch"],
+    points: ["Natural language input", "CSV upload", "Percentage splits"],
   },
   {
     fig: "STEP 03",
@@ -89,7 +89,7 @@ const STEPS = [
 const CHIPS = [
   "0.2% flat fee · $0.01 min",
   "No code required",
-  "Zero approval needed",
+  "Exact-total approval, never unlimited",
   "AI drafts the batch",
   "Sub-second finality",
 ];
@@ -112,7 +112,7 @@ export default function VibeFlowLanding() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             </span>
-            <span className="mono-label !text-[var(--accent)]">VibeFlow · The Arc Hub · Live on mainnet</span>
+            <span className="mono-label !text-[var(--accent-strong)]">VibeFlow · USDC payments on Arc · Live on mainnet</span>
           </div>
 
           <h1 className="mx-auto mt-8 max-w-4xl text-6xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-7xl lg:mx-0 xl:text-8xl">
@@ -121,7 +121,7 @@ export default function VibeFlowLanding() {
           </h1>
 
           <p className="animate-fade-in-up delay-300 mx-auto mt-7 max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg lg:mx-0">
-            Pay your whole team in one signature, get paid from anywhere, and watch it all move live. Stablecoin payments for everyone, everywhere.
+            USDC payments for freelancers and teams. Get paid from abroad, or pay up to 1,000 people in one signature, settled in under a second on Arc.
           </p>
 
           <div className="animate-fade-in-up delay-300 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:items-start lg:justify-start">
@@ -129,16 +129,10 @@ export default function VibeFlowLanding() {
               href={ROUTES.BULK_PAY}
               className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--fg)] px-8 py-4 text-base font-semibold text-[var(--bg)] transition-opacity duration-200 hover:opacity-85"
             >
-              Launch App
+              Pay your team now
               <svg className="transition-transform duration-300 group-hover:translate-x-0.5" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M3 9H15M15 9L10 4M15 9L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </Link>
-            <Link
-              href={ROUTES.WELCOME + "?mode=signup"}
-              className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-[var(--line)] bg-[var(--bg-raised)] px-8 py-4 text-base font-semibold text-[var(--fg)] pressable hover:border-[var(--accent)]"
-            >
-              Sign up
             </Link>
             <Link
               href={ROUTES.VIBRAIN}
@@ -295,7 +289,7 @@ export default function VibeFlowLanding() {
           <div className="mx-auto max-w-2xl text-center">
             <span className="mono-label !text-[var(--accent)]">THE PROBLEM</span>
             <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">
-              Getting paid from abroad is broken.
+              Getting paid from abroad should not cost you days and fees.
             </h2>
           </div>
           <Reveal className="rv-group mt-14 grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] md:grid-cols-3">
@@ -310,9 +304,12 @@ export default function VibeFlowLanding() {
               </div>
             ))}
           </Reveal>
-          <p className="mx-auto mt-12 max-w-2xl text-center text-lg font-medium leading-relaxed">
-            VibeFlow runs on Arc instead: a dollar sent is a dollar received, settled in under a second, wallet to wallet. <span className="text-[var(--fg-muted)]">Nobody in the middle can freeze it.</span>
-          </p>
+          <div className="mx-auto mt-12 max-w-2xl border border-[var(--line)] bg-white px-8 py-8 text-center">
+            <span className="mono-label !text-[var(--accent-strong)]">THE VIBEFLOW WAY</span>
+            <p className="mt-3 text-lg font-medium leading-relaxed">
+              VibeFlow runs on Arc instead: a dollar sent is a dollar received, settled in under a second, wallet to wallet. <span className="text-[var(--fg-muted)]">Nobody in the middle can freeze it.</span>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -330,7 +327,7 @@ export default function VibeFlowLanding() {
               <div className="mt-6 flex items-center gap-3">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 <span className="mono-label !text-[var(--fg-muted)]">Live on mainnet, proven by a real batch</span>
-                <a href="https://explorer.arc.io/tx/0x2998eb1bab0bcdaf673f8f1e2558817faa6eba0dfc4f5cea4095648f444d9439" target="_blank" rel="noreferrer" className="mono-label !text-[var(--accent)] underline underline-offset-4">View tx</a>
+                <a href="https://explorer.arc.io/tx/0x2998eb1bab0bcdaf673f8f1e2558817faa6eba0dfc4f5cea4095648f444d9439" target="_blank" rel="noreferrer" className="mono-label !text-[var(--accent)] underline underline-offset-4">View tx on explorer <span aria-hidden="true">{"\u2197"}</span></a>
               </div>
             </div>
             <div className="rv-item relative">
@@ -338,7 +335,7 @@ export default function VibeFlowLanding() {
               <div className="glass-live relative rounded-lg">
                 <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-4">
                   <span className="mono-label">SYS.BATCH / TEAM PAYOUT</span>
-                  <span className="mono-label !text-[var(--accent)]">100 max</span>
+                  <span className="mono-label !text-[var(--accent)]">1,000 max</span>
                 </div>
                 <div className="divide-y divide-[var(--line)] px-6">
                   {[
@@ -372,7 +369,7 @@ export default function VibeFlowLanding() {
                 Latest blocks, USDC transfers and the largest moves on the chain, read straight from mainnet. Plus the USDC freeze watch: every frozen address, on the record.
               </p>
               <Link href={ROUTES.VIBRAIN} className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
-                Open Vibrain
+                See live Arc activity in Vibrain
                 <svg className="transition-transform duration-300 group-hover:translate-x-0.5" width="15" height="15" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M3 9H15M15 9L10 4M15 9L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -415,7 +412,7 @@ export default function VibeFlowLanding() {
           <Reveal className="rv-group grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div className="rv-item">
               <span className="mono-label !text-[var(--accent)]">SYS.SQUARE · COMMUNITY</span>
-              <h3 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-4xl">A feed where money is attached.</h3>
+              <h3 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Posts you can tip and pay in USDC.</h3>
               <p className="mt-4 max-w-md text-base leading-relaxed text-[var(--fg-muted)]">
                 VibeSquare is the community layer of the hub. Tip any post in USDC in one tap, straight to its author, or post a pay request and let the Square settle it on the spot.
               </p>
@@ -441,7 +438,7 @@ export default function VibeFlowLanding() {
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[var(--line)] pt-4">
                   <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white">Tip USDC</span>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--fg-muted)]">Pay request</span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--fg-muted)]">Request a payment</span>
                 </div>
               </div>
             </div>
@@ -454,7 +451,7 @@ export default function VibeFlowLanding() {
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <span className="mono-label !text-[var(--accent)]">SYS.FEATURES / 06</span>
-            <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">
+            <h2 className="mt-4 text-balance text-3xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">
               One hub. Every way money moves.
             </h2>
           </div>
@@ -468,8 +465,8 @@ export default function VibeFlowLanding() {
                 <h3 className="mb-3 text-xl font-semibold tracking-tight text-[var(--fg)]">{f.title}</h3>
                 <p className="mb-8 text-sm leading-relaxed text-[var(--fg-muted)]">{f.body}</p>
                 <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
-                  <span className="mono-label">{f.tag}</span>
-                  <span className={`h-1.5 w-1.5 ${f.accent === "accent" ? "bg-[var(--accent)]" : "bg-[var(--data)]"}`} />
+                  <span className={`mono-label ${f.tag === "Coming soon" ? "!text-[var(--fg-faint)]" : ""}`}>{f.tag}</span>
+                  <span className={`h-1.5 w-1.5 ${f.tag === "Coming soon" ? "bg-[var(--fg-faint)] opacity-50" : f.accent === "accent" ? "bg-[var(--accent)]" : "bg-[var(--data)]"}`} />
                 </div>
               </div>
             ))}
@@ -521,21 +518,21 @@ export default function VibeFlowLanding() {
                 The people layer of Arc is open.
               </h2>
               <p className="mx-auto mb-10 max-w-lg text-base leading-relaxed text-white/70">
-                Pay your whole team in one signature, get paid from anywhere, and watch it all move live.
+                Get paid from abroad, or pay your whole team in one signature. Settled in under a second on Arc.
               </p>
               <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href={ROUTES.BULK_PAY}
                   className="group inline-flex items-center gap-2.5 rounded-full bg-white px-10 py-4 text-base font-semibold text-[var(--fg)] transition-opacity duration-200 hover:opacity-90"
                 >
-                  Launch App
+                  Start with Bulk Pay
                   <svg className="transition-transform duration-300 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3 9H15M15 9L10 4M15 9L10 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>
                 <Link
                   href={ROUTES.ROADMAP}
-                  className="inline-flex items-center gap-2.5 rounded-full border border-white/30 px-8 py-4 text-base font-medium text-white transition-colors hover:border-white"
+                  className="inline-flex items-center gap-2.5 rounded-full border-2 border-white/70 px-8 py-4 text-base font-medium text-white transition-colors hover:border-white"
                 >
                   See the roadmap
                 </Link>
@@ -605,9 +602,9 @@ export default function VibeFlowLanding() {
           </div>
 
           {/* Giant outlined wordmark */}
-          <div className="pointer-events-none mb-10 select-none overflow-hidden" aria-hidden="true">
+          <div className="pointer-events-none mb-6 select-none overflow-hidden" aria-hidden="true">
             <p
-              className="text-center text-[19vw] font-bold leading-[0.8] tracking-[-0.02em] text-transparent md:text-[12.5rem]"
+              className="text-center text-[13vw] font-bold leading-[0.8] tracking-[-0.02em] text-transparent md:text-[8rem]"
               style={{ WebkitTextStroke: "1px var(--line-strong)" }}
             >
               VIBEFLOW
@@ -615,7 +612,7 @@ export default function VibeFlowLanding() {
           </div>
 
           <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--line)] pt-8">
-            <p className="mono-label">2026 VibeFlow. Built with Arc Studio by Butcher.</p>
+            <p className="mono-label">{"\u00a9"} 2026 VibeFlow. All rights reserved.</p>
             <div className="flex items-center gap-2">
               <span className="mono-label">Powered by</span>
               <span className="mono-label !text-[var(--fg-muted)]">Arc Studio</span>
@@ -625,17 +622,6 @@ export default function VibeFlowLanding() {
               <span className="mono-label !text-[var(--fg-muted)]">Circle USDC</span>
             </div>
           </div>
-          <p className="mono-label mt-6">
-            Link hover treatment adapted from{" "}
-            <a
-              href="https://skiper-ui.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-sweep !text-[var(--fg-muted)]"
-            >
-              Skiper UI
-            </a>
-          </p>
 
           {/* On-chain proof: contract addresses */}
           <div className="mt-8 flex flex-col gap-4 border-t border-[var(--line)] pt-6">

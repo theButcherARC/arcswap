@@ -6,7 +6,6 @@ import { useAccount, useSignMessage } from "wagmi";
 import { TipButton } from "@/components/square/TipButton";
 import { SquareRequests } from "@/components/square/SquareRequests";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ConnectXPrompt } from "@/components/auth/ConnectXPrompt";
 
 type Post = {
   id: string;
@@ -89,7 +88,7 @@ export function SquareFeed() {
       {/* Header */}
       <PageHeader
         title="VibeSquare"
-        subtitle="The people layer talking. Posts are signed by your wallet, no gas, no transaction. Tip any post in USDC, straight to its author, and settle pay requests in one tap."
+        subtitle="A social feed powered by your wallet. Sign posts with no gas fees, tip creators in USDC, and settle pay requests in one tap."
         badge="V1"
       />
 
@@ -114,7 +113,7 @@ export function SquareFeed() {
               <button
                 onClick={publish}
                 disabled={busy || !draft.trim()}
-                className="vf-btn-primary vf-btn-primary-auto pressable"
+                className="vf-btn-primary vf-btn-primary-auto pressable min-h-[48px] px-8 text-base shadow-sm"
               >
                 {busy ? "Signing..." : "Post"}
               </button>
@@ -128,15 +127,6 @@ export function SquareFeed() {
         {note && (
           <p className="mt-3 text-xs text-[var(--fg-muted)]">{note}</p>
         )}
-      </div>
-
-      {/* Square posting identity is VibeID-gated: Google-only accounts
-          post as an address until they connect X (Phase C1). */}
-      <div className="mb-10 empty:hidden">
-        <ConnectXPrompt
-          compact
-          subtitle="Connect X so your posts carry your handle instead of a raw address."
-        />
       </div>
 
       <SquareRequests />

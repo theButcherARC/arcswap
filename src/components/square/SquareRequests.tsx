@@ -166,7 +166,7 @@ export function SquareRequests() {
                 disabled={busy || !amount.trim() || !noteText.trim()}
                 className="vf-btn-primary vf-btn-primary-auto pressable"
               >
-                {busy ? "Signing..." : "Request USDC"}
+                {busy ? "Signing..." : "Post pay request"}
               </button>
             </div>
             <p className="mt-3 text-xs text-[var(--fg-faint)]">
@@ -204,9 +204,11 @@ export function SquareRequests() {
         </div>
       )}
       {loaded && requests.length === 0 && (
-        <p className="py-2 text-sm text-[var(--fg-muted)]">
-          No pay requests yet. Post the first one above.
-        </p>
+        <div className="vf-card p-6 text-center">
+          <p className="text-sm text-[var(--fg-muted)]">
+            No pay requests yet. Post the first one above.
+          </p>
+        </div>
       )}
       <div className="space-y-6">
         {[...open, ...closed].map((r) => {
