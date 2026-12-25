@@ -12,12 +12,13 @@ export const metadata: Metadata = {
 const LIVE = [
   ["Bulk Pay", "Up to 1,000 recipients in one batch, exact-total approval, simulated before signing."],
   ["CSV Upload", "A spreadsheet becomes a batch payment, checked row by row."],
-  ["AI Payment Agent", "Describe a payment in plain words, the agent builds it for your review."],
+  ["AI", "Describe a payment in plain words. The AI drafts it, you review and sign."],
   ["Scheduled Payments", "Save a batch with a date, review and sign when it is due. Non-custodial."],
   ["VibeID", "Sign up with X and your handle becomes your identity and payment address."],
   ["Vibrain", "Arc mainnet, live: blocks, USDC transfers, the largest moves, and the USDC freeze watch."],
   ["VibeSquare", "The community feed where money is attached: tips and pay requests in USDC."],
   ["Dashboard", "Every batch, schedule and settlement, with explorer proof."],
+  ["VibeWallet", "Your wallet inside the app, created at sign-in. Backup password, backup login and passkey keep you in control."],
 ] as const;
 
 export default function RoadmapPage() {
@@ -26,7 +27,7 @@ export default function RoadmapPage() {
       <div className="relative mx-auto w-full max-w-6xl">
         <div className="mb-12 flex items-center justify-between border-b border-[var(--line)] pb-3">
           <span className="text-xs font-semibold text-[var(--fg-muted)]">SYS.ROADMAP / VIBEFLOW</span>
-          <span className="hidden text-xs font-semibold text-[var(--fg-muted)] sm:inline">UPDATED NOV 2026</span>
+          <span className="hidden text-xs font-semibold text-[var(--fg-muted)] sm:inline">UPDATED DEC 2026</span>
         </div>
 
         <div className="text-center">
@@ -35,7 +36,7 @@ export default function RoadmapPage() {
             <span className="font-light">ahead.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
-            What VibeFlow is building, in the order we are building it. Payments stay the heart of it. Everything here serves one mission: stablecoin payments for everyone, everywhere.
+            What is live today, and what comes next, in order. The heart of it: getting paid from abroad and paying teams in USDC on Arc.
           </p>
         </div>
 
@@ -43,14 +44,14 @@ export default function RoadmapPage() {
         <section className="mt-20" aria-label="Live now">
           <div className="mb-10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-strong)]">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 12h4l3 8 4-16 3 8h4" />
                 </svg>
               </span>
               <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Live now</h2>
             </div>
-            <span className="hidden shrink-0 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)] md:inline">SYS.LIVE / 08</span>
+            <span className="hidden shrink-0 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)] md:inline">SYS.LIVE / 09</span>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {LIVE.map(([title, body]) => (
@@ -72,7 +73,7 @@ export default function RoadmapPage() {
         <section className="mt-24" aria-label="The plan">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">The plan, in order</h2>
-            <p className="mt-4 inline-flex rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)]">SYS.PLAN / 17 STOPS</p>
+            <p className="mt-4 text-xs font-semibold text-[var(--fg-faint)]">17 stops, in order</p>
             <p className="mt-3 text-sm text-[var(--fg-faint)]">Scroll. The road builds itself.</p>
           </div>
 
@@ -87,7 +88,7 @@ export default function RoadmapPage() {
               href={ROUTES.BULK_PAY}
               className="vf-btn-primary vf-btn-primary-auto pressable"
             >
-              Launch App
+              Start with Bulk Pay
             </Link>
           </div>
         </section>
