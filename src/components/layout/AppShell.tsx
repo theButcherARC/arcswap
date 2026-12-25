@@ -205,10 +205,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mandatory backup password prompt (Phase C2): returns each
           session until the password is set. */}
-      <ConsentPrompt />
-      <PasswordPrompt />
-      <BackupLoginPrompt />
-      <IdentityPrompt />
+      <div className="onboarding-stack">
+        <ConsentPrompt />
+        <PasswordPrompt />
+        <BackupLoginPrompt />
+        <IdentityPrompt />
+      </div>
 
       {/* Content: pages own their centered containers and their own
           main landmark, so this wrapper is only the skip-link target,

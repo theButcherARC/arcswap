@@ -9,7 +9,7 @@ const FAQS = [
   },
   {
     q: "Which wallet and network do I need?",
-    a: "MetaMask with USDC or EURC on Arc. The app auto-switches you to Arc Mainnet (or Testnet, if you prefer to try it first).",
+    a: "No wallet to install. Sign in with X or Google and your VibeFlow wallet is created for you on Arc. An external wallet like MetaMask is only an optional way to add funds.",
   },
   {
     q: "How many people can I pay at once?",
@@ -59,15 +59,15 @@ export default function FaqSection() {
                   <span className="text-base font-semibold text-[var(--fg)]">
                     {item.q}
                   </span>
-                  <span
+                  <svg
                     className={
-                      "shrink-0 text-xl text-[var(--fg-muted)] transition-transform duration-200 " +
-                      (isOpen ? "rotate-45" : "")
+                      "shrink-0 text-[var(--fg-muted)] transition-transform duration-200 " +
+                      (isOpen ? "rotate-180" : "")
                     }
-                    aria-hidden="true"
+                    width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
                   >
-                    +
-                  </span>
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
                 </button>
                 {isOpen ? (
                   <p className="pb-6 pr-8 text-sm leading-relaxed text-[var(--fg-muted)]">

@@ -145,16 +145,9 @@ export function HomeTop() {
             Home
           </h1>
           <p className="mt-2 text-sm text-[var(--fg-muted)]">
-            Your money and your people, in one place.
+            Get paid from abroad and pay your team in USDC, wallet to wallet on Arc. Your keys stay yours; VibeFlow never holds your funds.
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)]">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 9.5V21h14V9.5" />
-          </svg>
-          Home
-        </span>
       </div>
 
       {/* Balance cards: one coin per token */}
@@ -183,6 +176,11 @@ export function HomeTop() {
         ))}
       </div>
 
+      <p className="mb-6 text-xs leading-relaxed text-[var(--fg-faint)]">
+        Batch payments carry a 0.2% fee, minimum $0.01, always shown before
+        you confirm. Onchain payments are final once sent.
+      </p>
+
       <Link
         href={ROUTES.ADD_FUNDS}
         className="vf-btn-primary pressable mb-6"
@@ -197,7 +195,7 @@ export function HomeTop() {
             { label: "Send a batch", desc: "Bulk pay in one signature", href: ROUTES.BULK_PAY, icon: "batch" },
             { label: "Describe it to the agent", desc: "The AI drafts, you review and sign", href: ROUTES.BULK_PAY_AI, icon: "ai" },
             { label: "Schedule a payment", desc: "Save a batch for later", href: ROUTES.SCHEDULED, icon: "schedule" },
-            { label: "Watch Arc live", desc: "Live activity on Arc", href: ROUTES.VIBRAIN, icon: "live" },
+            { label: "Watch Arc live", desc: "Blocks and USDC transfers, live from mainnet", href: ROUTES.VIBRAIN, icon: "live" },
           ].map((a) => (
             <Link
               key={a.label}

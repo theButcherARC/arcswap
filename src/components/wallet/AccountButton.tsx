@@ -145,7 +145,7 @@ function Avatar({
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] font-semibold text-[var(--accent-strong)]"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
     >
       {initialsOf(label)}

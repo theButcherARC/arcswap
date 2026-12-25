@@ -58,8 +58,8 @@ export function BackupLoginPrompt() {
             Link your backup login.
           </span>{" "}
           {missingGoogle
-            ? "If your X account is suspended, your backup login is how you keep your wallet. Link Google now; it is required for every account."
-            : "If your Google account is ever locked, your backup login is how you keep your wallet. Link X now; it is required for every account."}
+            ? "Link Google as a backup login so you never lose access to your wallet if your X account is suspended. Required for every account."
+            : "Link X as a backup login so you never lose access to your wallet if your Google account is locked. Required for every account."}
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <button
@@ -76,7 +76,7 @@ export function BackupLoginPrompt() {
               sessionStorage.setItem("vf-backup-login-dismissed", "1");
               setDismissed(true);
             }}
-            className="pressable flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--fg-faint)] hover:text-[var(--fg)]"
+            className="pressable flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--line)] bg-[var(--glass-strong)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
