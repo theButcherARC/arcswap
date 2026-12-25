@@ -32,7 +32,7 @@ const SECTIONS = [
   {
     heading: "Fees",
     body: [
-      "BatchPay charges a fee of 0.2 percent of the batch total, with a minimum of 0.01 USDC. The exact fee is shown on the review card before you sign, so there is no surprise after.",
+      "BatchPay charges a protocol fee of 0.2% of the batch total, with a minimum fee of 0.01 USDC. The exact fee is shown on the review card before you sign.",
       "Other tools in the app may carry their own fee. Where a fee applies, it is stated on the screen before you confirm. If a screen does not state a VibeFlow fee, VibeFlow does not take one for that action, though network fees still apply.",
     ],
   },
@@ -66,7 +66,7 @@ const SECTIONS = [
     ],
   },
   {
-    heading: "Service as it is",
+    heading: "No warranty: service as it is",
     body: [
       "VibeFlow is provided as it is and as available. Features can change, pause, or be removed. The app depends on networks, wallet providers, and other services outside VibeFlow's control, and those can fail or change without notice.",
       "To the extent the law allows, VibeFlow is not liable for losses from transactions you signed, lost access to your accounts or keys, network failures, or third-party services. Nothing in these terms removes rights you have under applicable law that cannot be removed by agreement.",
@@ -81,7 +81,7 @@ const SECTIONS = [
   {
     heading: "Contact",
     body: [
-      "Questions about these terms: reach VibeFlow on X at @The_Last_Dip. There is no support desk that can recover wallets or reverse payments, so please do not send your password, key, or codes to anyone claiming to help.",
+      "Questions about these terms: contact the founder, Haroon, on X at @The_Last_Dip (x.com/The_Last_Dip). There is no support desk that can recover wallets or reverse payments, so please do not send your password, key, or codes to anyone claiming to help.",
     ],
   },
 ];

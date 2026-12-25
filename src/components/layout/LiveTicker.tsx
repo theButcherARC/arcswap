@@ -54,10 +54,10 @@ export function LiveTicker() {
           href={"https://explorer.arc.io/tx/" + t.txHash}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2 px-5 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+          className="flex items-center gap-2 px-5 font-mono text-xs text-[var(--fg-faint)] transition-colors hover:text-[var(--fg)]"
           tabIndex={keyPrefix === "b" ? -1 : 0}
         >
-          <span className="font-semibold text-[var(--fg)]">${money(t.amount)}</span>
+          <span className="font-semibold text-[var(--fg-muted)]">${money(t.amount)}</span>
           <span>USDC</span>
           <span className="text-[var(--fg-faint)]">
             {short(t.from)} {"->"} {short(t.to)}

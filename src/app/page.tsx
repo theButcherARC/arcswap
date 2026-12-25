@@ -569,34 +569,34 @@ export default function VibeFlowLanding() {
             <div>
               <h4 className="mono-label mb-4 !text-[var(--fg-muted)]">Product</h4>
               <ul className="space-y-3">
-                <li><Link href={ROUTES.BULK_PAY} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Bulk Payments</Link></li>
-                <li><Link href={ROUTES.DASHBOARD} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Dashboard</Link></li>
-                <li><Link href={ROUTES.SOCIAL_PROFILE} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">VibeID</Link></li>
-                <li><Link href={ROUTES.ROADMAP} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Roadmap</Link></li>
+                <li><Link href={ROUTES.BULK_PAY} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Bulk Payments</Link></li>
+                <li><Link href={ROUTES.DASHBOARD} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Dashboard</Link></li>
+                <li><Link href={ROUTES.SOCIAL_PROFILE} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">VibeID</Link></li>
+                <li><Link href={ROUTES.ROADMAP} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Roadmap</Link></li>
               </ul>
             </div>
 
             <div>
               <h4 className="mono-label mb-4 !text-[var(--fg-muted)]">Built On</h4>
               <ul className="space-y-3">
-                <li><a href="https://arc.network" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Arc Blockchain</a></li>
-                <li><a href="https://circle.com" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Circle USDC</a></li>
+                <li><a href="https://arc.network" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Arc Blockchain</a></li>
+                <li><a href="https://circle.com" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Circle USDC</a></li>
               </ul>
             </div>
 
             <div>
               <h4 className="mono-label mb-4 !text-[var(--fg-muted)]">Resources</h4>
               <ul className="space-y-3">
-                <li><Link href={ROUTES.TERMS} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Terms of Service</Link></li>
-                <li><Link href={ROUTES.PRIVACY} className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Privacy Policy</Link></li>
-                <li><a href="https://github.com/theButcherARC/arcswap" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">GitHub</a></li>
+                <li><Link href={ROUTES.TERMS} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Terms of Service</Link></li>
+                <li><Link href={ROUTES.PRIVACY} className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Privacy Policy</Link></li>
+                <li><a href="https://github.com/theButcherARC/arcswap" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">GitHub</a></li>
               </ul>
             </div>
 
             <div>
               <h4 className="mono-label mb-4 !text-[var(--fg-muted)]">Connect</h4>
               <ul className="space-y-3">
-                <li><a href="https://x.com/The_Last_Dip" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-faint)] transition-colors duration-200 hover:text-[var(--fg)]">Butcher (Haroon)</a></li>
+                <li><a href="https://x.com/The_Last_Dip" target="_blank" rel="noopener noreferrer" className="link-sweep text-sm text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]">Butcher (Haroon)</a></li>
               </ul>
             </div>
           </div>

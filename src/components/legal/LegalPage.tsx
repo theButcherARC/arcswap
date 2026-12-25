@@ -52,13 +52,13 @@ export function LegalPage({
         <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <Link
             href={ROUTES.TERMS}
-            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]"
+            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--fg-muted)] underline underline-offset-4"
           >
             Terms of Service
           </Link>
           <Link
             href={ROUTES.PRIVACY}
-            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--accent)]"
+            className="inline-flex min-h-[44px] items-center font-semibold text-[var(--fg-muted)] underline underline-offset-4"
           >
             Privacy Policy
           </Link>
