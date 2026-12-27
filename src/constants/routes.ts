@@ -20,6 +20,8 @@ export const ROUTES = {
   SECURITY: "/settings/security",
   TERMS: "/terms",
   PRIVACY: "/privacy",
+  GET_PAID: "/get-paid",
+  PROOF: "/proof",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

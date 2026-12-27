@@ -86,3 +86,4 @@ Mobile first; the owner's phone is the acceptance test. Tap targets at least 44p
 ## 9. Agent prompt guide
 
 Build to this file first, then the code tokens. Where this file is silent, apply Vercel's Web Interface Guidelines (accessibility, focus, forms, loading and error states) and restrained taste: low variance, low motion, low density. Never invent a stat, a partner, or a feature state. Site copy is plain English; errors tell the user how to fix the problem. If a component needs a new color, size, or pattern, stop and extend this file instead of improvising.
+- Get Paid Link (2026-12-27): /get-paid is an app-interior screen, create form and link cards in the interior system, Saboot Pack card with Urdu PRC guidance. /pay/<slug> is public, no sign-in gate to view, handle and reference lead, full quote before any sign-in step, honest card-not-live copy, receipt and status history on the same link. /proof lists only live mainnet proof.
