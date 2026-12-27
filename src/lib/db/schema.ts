@@ -198,3 +198,45 @@ export const consentRecords = pgTable('consent_records', {
   version:   text('version').notNull(),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
+
+// Get Paid Link v1 (2026-12-27). Created on first use.
+export const payLinks = pgTable('pay_links', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  referenceCode: text('referenceCode').notNull().unique(),
+  ownerUserId: text('ownerUserId').notNull().references(() => user.id),
+  freelancerName: text('freelancerName').notNull(),
+  handle: text('handle'),
+  recipientWallet: text('recipientWallet').notNull(),
+  clientName: text('clientName'),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  scope: text('scope'),
+  terms: text('terms'),
+  invoiceNumber: text('invoiceNumber'),
+  amount: text('amount').notNull(),
+  fee: text('fee').notNull().default('0'),
+  status: text('status').notNull().default('active'),
+  dueAt: timestamp('dueAt'),
+  expiresAt: timestamp('expiresAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+export const payLinkPayments = pgTable('pay_link_payments', {
+  id: text('id').primaryKey(),
+  payLinkId: text('payLinkId').notNull(),
+  txHash: text('txHash').notNull().unique(),
+  payerWallet: text('payerWallet').notNull(),
+  amount: text('amount').notNull(),
+  chainId: integer('chainId').notNull(),
+  blockNumber: text('blockNumber'),
+  paidAt: timestamp('paidAt').notNull().defaultNow(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
+export const payLinkEvents = pgTable('pay_link_events', {
+  id: text('id').primaryKey(),
+  payLinkId: text('payLinkId').notNull(),
+  kind: text('kind').notNull(),
+  detail: text('detail'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+})
