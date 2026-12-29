@@ -34,6 +34,10 @@ const APP_PREFIXES = [
   "/add-funds",
   "/settings",
   "/get-paid",
+  "/agents",
+  "/swap",
+  "/gigs",
+  "/give",
 ];
 
 function isAppPath(pathname: string): boolean {

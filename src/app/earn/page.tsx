@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import Link from "next/link";
+import { BountyDraftForm } from "@/components/v11/DraftForms";
+import { ROUTES } from "@/constants/routes";
 
 export const metadata: Metadata = {
   title: "Earn",
@@ -27,6 +30,15 @@ const RULES = [
   "Testnet money is never presented as real money, anywhere on this page",
 ];
 
+const ESCROW_RULES = [
+  ["States, in order", "Draft, funded, open, submitted, approved or disputed, paid or refunded. A bounty cannot skip funded: no escrow transaction, no listing."],
+  ["Funding", "The poster funds the full reward in one transaction they sign themselves. The explorer link is the proof, shown on the bounty before anyone starts."],
+  ["Deadline and refund", "If the deadline passes with no approved submission, the escrow refunds the poster by the contract rule, not by asking support."],
+  ["Dispute window", "After submission the poster has a fixed review window stated on the bounty. Silence past the window cannot hold the worker hostage: the contract rule decides, and it is shown before work starts."],
+  ["No platform key", "VibeFlow cannot move escrowed funds. Release and refund follow the contract rules locked at funding."],
+  ["Where it stands", "The escrow contract is not live yet. Drafts below are private and lock nothing. This page will say live only when a funded bounty can be checked on the explorer."],
+] as const;
+
 export default function EarnPage() {
   return (
     <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
@@ -34,7 +46,7 @@ export default function EarnPage() {
         <PageHeader
           title="Earn"
           subtitle="Real work, paid in USDC on Arc. This is the plan, stated plainly, while the escrow rails are being built. Nothing here is listed yet, and no numbers on this page are invented."
-          badge="V1 SOON"
+          badge="Escrow not live yet, drafts open"
         />
 
         <div className="mb-10 grid gap-4 sm:grid-cols-2 sm:gap-6">
@@ -93,6 +105,25 @@ export default function EarnPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="vf-card mt-4 p-5 sm:p-7">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--fg)]">Escrow rules, contract-ready</h2>
+          <div className="mt-2 divide-y divide-[var(--line)]">
+            {ESCROW_RULES.map(([t, b]) => (
+              <div key={t} className="py-3.5">
+                <h3 className="text-sm font-semibold text-[var(--fg)]">{t}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">{b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <BountyDraftForm />
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={ROUTES.GIGS} className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] px-5 text-sm font-semibold text-[var(--fg-muted)]">Creator gigs</Link>
+          <Link href={ROUTES.GIVE} className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] px-5 text-sm font-semibold text-[var(--fg-muted)]">VibeGive</Link>
         </div>
 
         <p className="mt-8 text-xs leading-relaxed text-[var(--fg-faint)]">

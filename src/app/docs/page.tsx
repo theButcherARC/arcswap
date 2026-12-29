@@ -39,8 +39,20 @@ const SECTIONS = [
     body: "Private committees for people you trust, invite only by VibeID, 3 to 8 members in v1, rules locked at creation, no fee and no yield in v1. It is in testnet rehearsal first. Mainnet pools open only after the rehearsal passes and the owner signs his own test pool. Until then the Pools page says rehearsal, not live.",
   },
   {
+    title: "For judges and reviewers",
+    body: "Check us the fast way: the proof page lists live mainnet contracts and transactions, the roadmap states what is live and what is not, and this guide names the gates. Get Paid Link, Saboot Pack, VibeID claim, BatchPay and CCTP bridge-in are live. Earn escrow, Vibe Circle mainnet, card payment, automated execution and swap are gated, each page says so at the top. Drafts and guard checks that are open are labelled drafts and dry-run, never live money.",
+  },
+  {
+    title: "FAQ",
+    body: "Do I need crypto to get paid? You sign in with X or Google and a wallet is created for you. Can my client pay by card? Not yet, the pay page says so plainly until card payment actually finishes end to end. What does it cost? Get Paid Link is free in v1 with the fee line showing 0.00, Bulk Pay is 0.2 percent capped at 1,000 USDC shown before signing. What if my X account is suspended? Your backup login and backup password keep your account, which is why both are asked for early. I forgot my password: the reset code goes to your verified email and expires in 15 minutes, and it only opens the app account, never the wallet keys. Email sending switches on with the mail provider keys in production, and the security page states honestly when it is off.",
+  },
+  {
+    title: "What we refuse to do",
+    body: "We refuse to call a planned thing live, to show a rate or a balance that is not real, to hold your keys, to move escrowed or pooled funds with a platform key, and to promise fiat payout without a licensed partner. If a page here ever says live, it works in production today and the proof page can show it.",
+  },
+  {
     title: "What is not live yet",
-    body: "Card payment, Earn escrow bounties, automated scheduled execution, agent rails, swap, embeds and creator gigs are planned, in that order on the roadmap. Mobile app, fiat last mile through licensed partners, and VibeMarket come later. Bringing USDC in from another chain through Circle CCTP bridge-in is live in Add funds. Nothing on this page calls a planned thing live.",
+    body: "Card payment, Earn escrow funding, automated scheduled execution, agent execution, swap quotes, creator gig listings and VibeGive donations are gated, each with its reason on its own page. What is open today: bounty and campaign drafts, creator applications, automation limits with revoke, the agent guard dry-run, and Get Paid Link embeds. Mobile app, fiat last mile through licensed partners, and VibeMarket come later. Bringing USDC in from another chain through Circle CCTP bridge-in is live in Add funds. Nothing on this page calls a gated thing live.",
   },
 ] as const;
 
