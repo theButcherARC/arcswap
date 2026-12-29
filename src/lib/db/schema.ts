@@ -240,3 +240,49 @@ export const payLinkEvents = pgTable('pay_link_events', {
   detail: text('detail'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })
+
+// V1.1 sections (2026-12-29). Draft and policy surfaces only:
+// no table here moves money. Created on first use, same pattern
+// as pay_links, so no manual migration ships with the code.
+export const earnBounties = pgTable('earn_bounties', {
+  id: text('id').primaryKey(),
+  ownerUserId: text('ownerUserId').notNull().references(() => user.id),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  rewardAmount: text('rewardAmount').notNull(),
+  status: text('status').notNull().default('draft'), // draft only until escrow contract is live
+  deadlineAt: timestamp('deadlineAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+export const scheduledAutomation = pgTable('scheduled_automation', {
+  id: text('id').primaryKey(),
+  ownerUserId: text('ownerUserId').notNull().references(() => user.id),
+  perRunCap: text('perRunCap').notNull(),
+  monthlyCap: text('monthlyCap').notNull(),
+  status: text('status').notNull().default('active'), // active | revoked | expired (derived)
+  expiresAt: timestamp('expiresAt').notNull(),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+export const creatorApplications = pgTable('creator_applications', {
+  id: text('id').primaryKey(),
+  ownerUserId: text('ownerUserId').notNull().references(() => user.id),
+  handle: text('handle').notNull(),
+  pitch: text('pitch').notNull(),
+  links: text('links').notNull().default('[]'), // JSON array of https URLs, max 3
+  status: text('status').notNull().default('pending'), // pending | approved | rejected (manual review)
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+export const giveCampaigns = pgTable('give_campaigns', {
+  id: text('id').primaryKey(),
+  ownerUserId: text('ownerUserId').notNull().references(() => user.id),
+  title: text('title').notNull(),
+  cause: text('cause').notNull(),
+  goalAmount: text('goalAmount').notNull(),
+  status: text('status').notNull().default('draft'), // draft only until donation rails are live
+  endsAt: timestamp('endsAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})

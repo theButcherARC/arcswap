@@ -24,6 +24,11 @@ export const ROUTES = {
   PROOF: "/proof",
   DOCS: "/docs",
   POOLS: "/pools",
+  AGENTS: "/agents",
+  SWAP: "/swap",
+  EMBED: "/embed",
+  GIGS: "/gigs",
+  GIVE: "/give",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

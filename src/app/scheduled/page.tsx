@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ScheduledPayments } from "@/components/dashboard/ScheduledPayments";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { AutomationPolicyCard } from "@/components/v11/PolicyTools";
 
 export const metadata: Metadata = {
   title: "Scheduled Payments",
@@ -25,6 +26,7 @@ export default function ScheduledPage() {
           }
         />
         <ScheduledPayments />
+        <AutomationPolicyCard />
       </div>
     </main>
   );
