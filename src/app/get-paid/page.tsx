@@ -162,6 +162,10 @@ export default function GetPaidPage() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <button className="vf-btn-primary vf-btn-primary-auto pressable min-h-[44px]"
                   onClick={() => navigator.clipboard?.writeText(url)}>Copy link</button>
+                <a className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] px-4 text-sm font-semibold" target="_blank" rel="noreferrer"
+                  href={"https://wa.me/?text=" + encodeURIComponent("Payment link for " + l.title + ": " + url)}>WhatsApp</a>
+                <a className="pressable inline-flex min-h-[44px] items-center rounded-full border border-[var(--line)] px-4 text-sm font-semibold" target="_blank" rel="noreferrer"
+                  href={"https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("Payment link for " + l.title)}>Telegram</a>
                 {l.status === "paused"
                   ? <button className="pressable min-h-[44px] rounded-full border border-[var(--line)] px-4 text-sm font-semibold" onClick={() => act(l.id, "resume")}>Resume</button>
                   : <button className="pressable min-h-[44px] rounded-full border border-[var(--line)] px-4 text-sm font-semibold" onClick={() => act(l.id, "pause")}>Pause</button>}

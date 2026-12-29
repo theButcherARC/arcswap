@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ROUTES } from "@/constants/routes";
 import { useAccount } from "wagmi";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -352,12 +353,12 @@ export default function DashboardPage() {
                 <span>Sync</span>
               </button>
               {syncError && (
-                <div className="text-xs text-[var(--danger)] max-w-xs truncate">
+                <div role="alert" className="text-xs text-[var(--danger)] max-w-xs truncate">
                   Error: {syncError}
                 </div>
               )}
               {syncUpdated && !syncError && (
-                <div className="text-xs text-[var(--data)]">
+                <div aria-live="polite" className="text-xs text-[var(--data)]">
                   Updated just now
                 </div>
               )}
@@ -412,7 +413,8 @@ export default function DashboardPage() {
           </section>
         ) : (
           <>
-            {/* Stats */}
+            {/* Stats: hidden when empty so zero cards do not fill space */}
+            {(isLoading || payments.length > 0) && (
             <section aria-label="Key statistics" className="animate-settle-in delay-100">
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 {stats.map((stat) => (
@@ -437,7 +439,10 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            {/* Volume chart */}
+            )}
+
+            {/* Volume chart: only when there is volume to show */}
+            {(isLoading || payments.length > 0) && (
             <section
               aria-label="Volume over the last 7 days"
               className="animate-settle-in delay-200 glass-panel p-5 sm:p-7"
@@ -457,7 +462,8 @@ export default function DashboardPage() {
                   </span>
                 }
               />
-              <div className="h-64 w-full sm:h-72">
+              <p className="sr-only">Total volume in the last 7 days: {formatUsdc(volumeData.reduce((sum, d) => sum + d.volume, 0))} USDC.</p>
+              <div className="h-64 w-full sm:h-72" aria-hidden="true">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={volumeData}
@@ -503,6 +509,8 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             </section>
+
+            )}
 
             {/* Last bulk payment breakdown */}
             <section
@@ -561,9 +569,13 @@ export default function DashboardPage() {
                   <p className="text-sm font-medium text-[var(--fg)]">
                     No bulk payments yet
                   </p>
-                  <p className="mt-1 text-xs text-[var(--fg-muted)]">
-                    Create your first bulk payment to get started
+                  <p className="mt-1 text-sm text-[var(--fg-muted)]">
+                    Pay a team in one signature, or create a link and get paid from abroad.
                   </p>
+                  <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link href={ROUTES.BULK_PAY} className="vf-btn-primary pressable">Pay your team</Link>
+                    <Link href={ROUTES.GET_PAID} className="vf-btn-ghost pressable">Create a Get Paid Link</Link>
+                  </div>
                 </div>
               ) : (
                 <div className="overflow-x-auto">

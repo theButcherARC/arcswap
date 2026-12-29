@@ -18,8 +18,8 @@ const FEATURES = [
   {
     fig: "FIG 01",
     sys: "SYS.AGENT",
-    title: "Agentic Payments",
-    body: "Describe a payment in plain words and the agent builds it: recipients, amounts, token, ready to review. Later, hire agents inside the hub and let them pay within limits you set.",
+    title: "AI",
+    body: "Describe a payment in plain words and the AI drafts it: recipients, amounts and token, ready for you to review. Nothing moves until you sign.",
     tag: "Live now",
     accent: "accent" as const,
   },
@@ -186,7 +186,7 @@ export default function VibeFlowLanding() {
 
             <div className="glass-live relative rounded-lg">
               <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-4 sm:px-8">
-                <span className="mono-label">SYS.BATCH / JULY PAYROLL</span>
+                <span className="mono-label">EXAMPLE BATCH</span>
                 <span className="mono-label border border-[var(--line)] px-2.5 py-1 !text-[var(--accent)]">1 signature</span>
               </div>
               <div className="divide-y divide-[var(--line)] px-6 sm:px-8">
@@ -334,7 +334,7 @@ export default function VibeFlowLanding() {
               <div aria-hidden="true" className="absolute inset-0 rotate-[1.5deg] rounded-lg border border-[var(--line)] bg-white" />
               <div className="glass-live relative rounded-lg">
                 <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-4">
-                  <span className="mono-label">SYS.BATCH / TEAM PAYOUT</span>
+                  <span className="mono-label">EXAMPLE TEAM PAYOUT</span>
                   <span className="mono-label !text-[var(--accent)]">1,000 max</span>
                 </div>
                 <div className="divide-y divide-[var(--line)] px-6">
@@ -450,7 +450,7 @@ export default function VibeFlowLanding() {
       <section id="features" className="relative px-5 py-28 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto mb-14 max-w-2xl text-center">
-            <span className="mono-label !text-[var(--accent)]">SYS.FEATURES / 06</span>
+            <span className="mono-label !text-[var(--accent)]">FEATURES</span>
             <h2 className="mt-4 text-balance text-3xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">
               One hub. Every way money moves.
             </h2>
@@ -458,10 +458,6 @@ export default function VibeFlowLanding() {
           <Reveal className="rv-group grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] md:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div key={f.fig} className="rv-item group relative bg-white/60 p-8 transition-colors duration-300 hover:bg-[var(--glass-strong)]">
-                <div className="mb-10 flex items-center justify-between">
-                  <span className="mono-label">{f.fig}</span>
-                  <span className={`mono-label ${f.accent === "accent" ? "!text-[var(--accent)]" : "!text-[var(--data)]"}`}>{f.sys}</span>
-                </div>
                 <h3 className="mb-3 text-xl font-semibold tracking-tight text-[var(--fg)]">{f.title}</h3>
                 <p className="mb-8 text-sm leading-relaxed text-[var(--fg-muted)]">{f.body}</p>
                 <div className="flex items-center justify-between border-t border-[var(--line)] pt-4">
@@ -481,7 +477,7 @@ export default function VibeFlowLanding() {
       <section id="how-it-works" className="relative px-5 py-28 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto mb-16 max-w-2xl text-center">
-            <span className="mono-label !text-[var(--accent)]">SYS.FLOW / 03</span>
+            <span className="mono-label !text-[var(--accent)]">HOW IT WORKS</span>
             <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-4xl md:text-5xl">
               Three steps. One signature.
             </h2>
@@ -513,7 +509,6 @@ export default function VibeFlowLanding() {
         <div className="mx-auto max-w-6xl">
           <div className="relative overflow-hidden bg-[var(--fg)] px-8 py-16 text-center text-white sm:px-16 sm:py-20">
             <div className="relative">
-              <span className="mono-label mb-6 block !text-white/60">SYS.INIT / VIBEFLOW.HUB</span>
               <h2 className="mx-auto mb-5 max-w-2xl text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl md:text-5xl">
                 The people layer of Arc is open.
               </h2>
