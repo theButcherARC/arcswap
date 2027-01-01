@@ -306,9 +306,13 @@ export const kartProducts = pgTable('kart_products', {
   fileName: text('fileName').notNull(),
   fileType: text('fileType').notNull().default('text/markdown'),
   deliveryContent: text('deliveryContent').notNull(),
+  deliveryLink: text('deliveryLink'), // Drive or Dropbox, buyer gets it after payment
   fileHash: text('fileHash').notNull(),
   status: text('status').notNull().default('pending_review'), // draft | pending_review | approved | rejected
   reviewNote: text('reviewNote'),
+  scanStatus: text('scanStatus'), // pass | flag | null, AI basic scan, not a guarantee
+  scanNote: text('scanNote'),
+  scannedAt: timestamp('scannedAt'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
@@ -325,6 +329,18 @@ export const kartOrders = pgTable('kart_orders', {
   payerWallet: text('payerWallet'),
   downloadCount: integer('downloadCount').notNull().default(0),
   paidAt: timestamp('paidAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+
+// Buyer ratings, only after a paid order (2027-01-01).
+export const kartReviews = pgTable('kart_reviews', {
+  id: text('id').primaryKey(),
+  productId: text('productId').notNull(),
+  buyerUserId: text('buyerUserId').notNull().references(() => user.id),
+  buyerHandle: text('buyerHandle'),
+  rating: integer('rating').notNull(),
+  comment: text('comment').notNull().default(''),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })

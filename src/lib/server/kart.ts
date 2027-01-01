@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { createPublicClient, formatUnits, http } from "viem";
 import { arc } from "@/constants/chains";
 import { db } from "@/lib/db";
-import { kartOrders, kartProducts, privyLinks, vibeidClaims } from "@/lib/db/schema";
+import { kartOrders, kartProducts, kartReviews, privyLinks, vibeidClaims } from "@/lib/db/schema";
 
 /**
  * VibeKart by VibeFlow (Haroon Option 1, 2027-01-01).
@@ -51,6 +51,19 @@ export function ensureKartTables(): Promise<void> {
         "paidAt" timestamp,
         "createdAt" timestamp NOT NULL DEFAULT now(),
         "updatedAt" timestamp NOT NULL DEFAULT now())`);
+      await db.execute(sql`ALTER TABLE kart_products
+        ADD COLUMN IF NOT EXISTS "deliveryLink" text,
+        ADD COLUMN IF NOT EXISTS "scanStatus" text,
+        ADD COLUMN IF NOT EXISTS "scanNote" text,
+        ADD COLUMN IF NOT EXISTS "scannedAt" timestamp`);
+      await db.execute(sql`CREATE TABLE IF NOT EXISTS kart_reviews (
+        id text PRIMARY KEY, "productId" text NOT NULL,
+        "buyerUserId" text NOT NULL, "buyerHandle" text,
+        rating integer NOT NULL, comment text NOT NULL DEFAULT '',
+        "createdAt" timestamp NOT NULL DEFAULT now(),
+        "updatedAt" timestamp NOT NULL DEFAULT now())`);
+      await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS
+        kart_reviews_product_buyer ON kart_reviews ("productId", "buyerUserId")`);
     })().catch((e) => { ready = null; throw e; });
   }
   return ready;
@@ -74,7 +87,7 @@ export type KartProductRow = typeof kartProducts.$inferSelect;
 export type KartOrderRow = typeof kartOrders.$inferSelect;
 
 /** Public shape. Delivery content never leaves through here. */
-export function serializeProduct(p: KartProductRow, owner = false) {
+export function serializeProduct(p: KartProductRow, owner = false, rating?: { avg: number; count: number }) {
   const split = splitPrice(p.priceUsdc);
   return {
     id: p.id,
@@ -91,11 +104,17 @@ export function serializeProduct(p: KartProductRow, owner = false) {
     fileName: p.fileName,
     fileType: p.fileType,
     fileSizeBytes: Buffer.byteLength(p.deliveryContent, "utf8"),
+    deliveryType: p.deliveryLink ? "link" : "file",
     fileHash: p.fileHash,
     sellerHandle: p.sellerHandle,
     sellerWallet: p.sellerWallet,
     status: p.status,
     reviewNote: owner ? p.reviewNote : undefined,
+    scanStatus: owner ? p.scanStatus : undefined,
+    scanNote: owner ? p.scanNote : undefined,
+    scannedAt: owner && p.scannedAt ? p.scannedAt.toISOString() : undefined,
+    ratingAvg: rating && rating.count ? Math.round(rating.avg * 10) / 10 : null,
+    ratingCount: rating ? rating.count : 0,
     createdAt: p.createdAt.toISOString(),
   };
 }
@@ -126,7 +145,12 @@ export async function kartIdentity(userId: string) {
     .catch(() => [undefined]);
   const handle = (claim?.handle ?? link?.xUsername ?? null)?.toLowerCase() ?? null;
   const wallet = link?.embeddedWalletAddress ?? null;
-  return { handle, wallet, isOwner: handle === KART_OWNER_HANDLE };
+  const hasX = Boolean(link?.xUsername);
+  const hasVibeId = Boolean(claim?.handle);
+  return {
+    handle, wallet, isOwner: handle === KART_OWNER_HANDLE,
+    hasX, hasVibeId, canUseKart: hasX && hasVibeId,
+  };
 }
 
 /**
@@ -172,3 +196,150 @@ export async function verifyKartTx(
     paidAt: block ? new Date(Number(block.timestamp) * 1000) : new Date(),
   };
 }
+
+export type KartReviewRow = typeof kartReviews.$inferSelect;
+export function serializeReview(r: KartReviewRow) {
+  return { id: r.id, rating: r.rating, comment: r.comment,
+    buyerHandle: r.buyerHandle, createdAt: r.createdAt.toISOString() };
+}
+/** Rating summary per product id, one query for a list. */
+export async function kartRatingMap(productIds: string[]) {
+  const map = new Map<string, { avg: number; count: number }>();
+  if (!productIds.length) return map;
+  const rows = await db.select().from(kartReviews)
+    .where(sql`${kartReviews.productId} IN (${sql.join(productIds.map((i) => sql`${i}`), sql`, `)})`)
+    .catch(() => [] as KartReviewRow[]);
+  for (const r of rows) {
+    const cur = map.get(r.productId) ?? { avg: 0, count: 0 };
+    cur.avg = (cur.avg * cur.count + r.rating) / (cur.count + 1);
+    cur.count += 1; map.set(r.productId, cur);
+  }
+  return map;
+}
+
+export interface KartScanInput {
+  title: string; description: string; category: string;
+  previewText: string; deliveryContent: string; fileHash: string;
+  deliveryLink?: string | null;
+  sellerUserId: string;
+}
+/**
+ * Basic AI scan before listing (Haroon 2027-01-01: auto approve,
+ * no rola). Deterministic checks first, then the existing Groq
+ * route key for a small classification. Pass means auto list.
+ * Flag means owner queue. This is a basic scan, NOT a copyright
+ * or quality guarantee; buyer ratings carry the rest, and the
+ * owner can take any product down from the admin dashboard.
+ */
+const KART_LINK_HOSTS = new Set([
+  "drive.google.com", "docs.google.com", "dropbox.com",
+  "www.dropbox.com", "dl.dropboxusercontent.com",
+]);
+/** Link must open publicly and show what it is. Band ya ghalat
+ *  link reject hota hai, queue mai nahi jata. */
+export async function checkDeliveryLink(
+  link: string,
+): Promise<{ ok: boolean; note: string; evidence: string }> {
+  let url: URL;
+  try { url = new URL(link); } catch {
+    return { ok: false, note: "Delivery link is not a valid link. Use a Google Drive or Dropbox share link.", evidence: "" };
+  }
+  if (url.protocol !== "https:" || !KART_LINK_HOSTS.has(url.hostname.toLowerCase())) {
+    return { ok: false, note: "Delivery link must be a Google Drive or Dropbox https link.", evidence: "" };
+  }
+  try {
+    const res = await fetch(url.toString(), {
+      redirect: "follow",
+      headers: { "User-Agent": "VibeFlowKartScan/1.0", Range: "bytes=0-65535" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok && res.status !== 206) {
+      return { ok: false, note: "Delivery link does not open (status " + res.status + "). Share it as anyone with the link, then try again.", evidence: "" };
+    }
+    const type = res.headers.get("content-type") ?? "";
+    const disposition = res.headers.get("content-disposition") ?? "";
+    const finalUrl = res.url;
+    let text = "";
+    if (/text|html|json|markdown|csv/.test(type)) {
+      text = (await res.text().catch(() => "")).slice(0, 20000);
+    }
+    if (/sign in|request access|you need access|accounts\.google\.com/i.test(text.slice(0, 4000)) && /accounts\.google|ServiceLogin/.test(finalUrl + text.slice(0, 2000))) {
+      return { ok: false, note: "Delivery link asks for sign in or access. Share it as anyone with the link, then try again.", evidence: "" };
+    }
+    const title = text.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
+    const clean = text.replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const evidence = [title, disposition, finalUrl, type, clean.slice(0, 3000)]
+      .filter(Boolean).join(" | ");
+    if (!title && !disposition && clean.length < 20 && !/zip|pdf|octet/.test(type)) {
+      return { ok: false, note: "Delivery link opens but shows nothing we can check. Use a share link that shows the file name.", evidence };
+    }
+    return { ok: true, note: "link opens", evidence };
+  } catch {
+    return { ok: false, note: "Delivery link could not be opened. Check the link and sharing, then try again.", evidence: "" };
+  }
+}
+
+export async function aiScanKartProduct(
+  input: KartScanInput,
+): Promise<{ status: "pass" | "flag" | "reject"; note: string }> {
+  const flags: string[] = [];
+  let content = input.deliveryContent.trim();
+  let linkEvidence = "";
+  if (input.deliveryLink) {
+    const checked = await checkDeliveryLink(input.deliveryLink);
+    if (!checked.ok) return { status: "reject", note: checked.note };
+    linkEvidence = checked.evidence;
+    if (!content) content = checked.evidence;
+  }
+  const words = content.split(/\s+/).filter(Boolean).length;
+  if (!input.deliveryLink && words < 30) flags.push("delivery file looks too thin, " + words + " words");
+  if (/lorem ipsum|todo:|placeholder|coming soon|sample text/i.test(content)) {
+    flags.push("placeholder text in delivery file");
+  }
+  if (/seed phrase|private key|send .* to unlock|double your|guaranteed profit/i.test(content + " " + input.description)) {
+    flags.push("scam pattern words found");
+  }
+  const dup = await db.select({ id: kartProducts.id }).from(kartProducts)
+    .where(sql`${kartProducts.fileHash} = ${input.fileHash}
+      AND ${kartProducts.sellerUserId} <> ${input.sellerUserId}
+      AND ${kartProducts.status} = 'approved'`).limit(1).catch(() => []);
+  if (dup.length) flags.push("same file already listed by another seller");
+  if (flags.length) return { status: "flag", note: flags.join("; ") };
+
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return { status: "flag", note: "AI scan unavailable, owner check needed" };
+  }
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+      body: JSON.stringify({
+        model: "openai/gpt-oss-120b", temperature: 0, max_tokens: 300,
+        messages: [
+          { role: "system", content: "You scan a digital product listing for a small marketplace. Reply ONLY JSON: {\"verdict\":\"pass\"|\"flag\",\"reasons\":[\"short\"]}. Flag if: delivery content looks copied from a known paid course or book, empty or filler, scam, or description promises far more than content delivers. Pass normal original skills, prompt packs, templates, guides. You cannot verify copyright ownership, only obvious signs." },
+          { role: "user", content: "Title: " + input.title + "\nCategory: " + input.category + "\nDescription: " + input.description.slice(0, 1200) + "\nPreview: " + input.previewText.slice(0, 600) + "\nDelivery content start:\n" + (input.deliveryLink ? "Delivery link evidence (page title, file name, text start): " + linkEvidence.slice(0, 4000) + "\nFlag if this evidence does not match the title and description, or shows a different product." : "Delivery content start:\n" + content.slice(0, 6000)) },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) return { status: "flag", note: "AI scan failed, owner check needed" };
+    const data = await res.json().catch(() => null);
+    const raw = String(data?.choices?.[0]?.message?.content ?? "")
+      .replace(/```json/gi, "").replace(/```/g, "").trim();
+    const parsed = JSON.parse(raw);
+    const reasons = Array.isArray(parsed?.reasons)
+      ? parsed.reasons.map((r: unknown) => String(r).slice(0, 120)).slice(0, 3) : [];
+    if (parsed?.verdict === "pass") {
+      return { status: "pass", note: "AI basic scan pass" + (reasons.length ? ": " + reasons.join("; ") : "") };
+    }
+    return { status: "flag", note: "AI scan flag: " + (reasons.join("; ") || "owner check needed") };
+  } catch {
+    return { status: "flag", note: "AI scan failed, owner check needed" };
+  }
+}
+
+export const KART_IDENTITY_ERROR =
+  "VibeKart needs your VibeID and X login. Connect X and claim your VibeID first, then sell or buy here.";

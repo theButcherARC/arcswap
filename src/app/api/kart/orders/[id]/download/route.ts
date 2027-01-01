@@ -35,6 +35,12 @@ export async function GET(
     downloadCount: sql`${kartOrders.downloadCount} + 1`,
     updatedAt: new Date(),
   }).where(eq(kartOrders.id, order.id));
+  if (product.deliveryLink) {
+    return NextResponse.json({
+      deliveryLink: product.deliveryLink,
+      note: "Your delivery link. Keep it private, it is for your purchase.",
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
   return new NextResponse(product.deliveryContent, {
     headers: {
       "Content-Type": product.fileType + "; charset=utf-8",
