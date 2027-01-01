@@ -90,3 +90,5 @@ Build to this file first, then the code tokens. Where this file is silent, apply
 - V1.1 sections (2026-12-27): /docs is a public interior guide, honest not-live list included. /pools is the Vibe Circle rehearsal surface, badge says Testnet rehearsal until mainnet pools actually open.
 
 - V1.1 sections (2026-12-29): /earn carries escrow rules and private bounty drafts, /scheduled carries automation limits with expiry and revoke, /agents is the dry-run guard, /swap is the honest App Kit gate, /embed serves Get Paid Link snippets, /gigs takes creator applications, /give takes campaign drafts. Every gated surface names its gate in the badge and first card. Draft, dry-run and not-live labels are never softened.
+
+- Mobile hero and header (Haroon, 2027-01-01): the hero coin is a static face with gentle float, never a 3D spin that can show an empty rim while the image loads. On narrow phones the header volume pill hides below 560px so Sign in and Sign up stay on one line each, never wrapping.

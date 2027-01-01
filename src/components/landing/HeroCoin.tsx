@@ -1,80 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-// A real CSS 3D coin: two faces plus a segmented rim, so it keeps real
-// thickness while it turns. Spins slowly and continuously, the way the
-// reference shots move. Size is measured, so it works at any scale.
+// Hero coin drawn in code as SVG (Haroon, 2027-01-01). The old version
+// loaded /hero-coin.webp, but production served that file as base64 text,
+// not a real image, so the face was an empty ring on PC and mobile both.
+// Code cannot break that way: the face always shows, at any size.
 export default function HeroCoin({
-  thickness = 16,
-  duration = 16,
   className,
 }: {
   thickness?: number;
   duration?: number;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setSize(el.clientWidth));
-    ro.observe(el);
-    setSize(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-
-  const R = size / 2;
-  const T = thickness;
-  const N = 28;
-  const segLen = Math.ceil((2 * Math.PI * R) / N) + 2;
-
   return (
-    <div ref={ref} className={className} style={{ perspective: "1200px" }} aria-hidden="true">
-      <div className="relative aspect-square w-full" style={{ transform: "rotateX(9deg) rotateZ(-5deg)", transformStyle: "preserve-3d" }}>
-        <div className="coin-spin absolute inset-0" style={{ animationDuration: `${duration}s`, transformStyle: "preserve-3d" }}>
-          {/* front face */}
-          <div
-            className="absolute inset-0 overflow-hidden rounded-full"
-            style={{ transform: `translateZ(${T / 2}px)`, backfaceVisibility: "hidden" }}
-          >
-            <img src="/hero-coin.webp" alt="" width={680} height={694} className="h-full w-full object-cover" draggable={false} />
-          </div>
-          {/* back face */}
-          <div
-            className="absolute inset-0 overflow-hidden rounded-full"
-            style={{ transform: `rotateY(180deg) translateZ(${T / 2}px)`, backfaceVisibility: "hidden" }}
-          >
-            <img src="/hero-coin.webp" alt="" width={680} height={694} className="h-full w-full object-cover" draggable={false} />
-          </div>
-          {/* rim segments */}
-          {size > 0 &&
-            Array.from({ length: N }, (_, i) => {
-              const a = (360 / N) * i;
-              return (
-                <span
-                  key={i}
-                  className="absolute"
-                  style={{
-                    width: T,
-                    height: segLen,
-                    left: "50%",
-                    top: "50%",
-                    marginLeft: -T / 2,
-                    marginTop: -segLen / 2,
-                    transform: `rotateZ(${a}deg) rotateY(-90deg) translateZ(${-R}px)`,
-                    background:
-                      i % 2 === 0
-                        ? "linear-gradient(180deg, #8fc1ee, #2775ca 45%, #174e85)"
-                        : "linear-gradient(180deg, #6aa7e2, #1f66b4 45%, #123f70)",
-                  }}
-                />
-              );
-            })}
-        </div>
-      </div>
+    <div className={className} aria-hidden="true">
+      <svg viewBox="0 0 400 400" className="h-auto w-full drop-shadow-[0_24px_36px_rgba(39,117,202,0.35)]" role="img">
+        <defs>
+          <radialGradient id="vf-coin-face" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stopColor="#7db8ec" />
+            <stop offset="55%" stopColor="#2775ca" />
+            <stop offset="100%" stopColor="#174e85" />
+          </radialGradient>
+          <linearGradient id="vf-coin-rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#a8d0f5" />
+            <stop offset="50%" stopColor="#2775ca" />
+            <stop offset="100%" stopColor="#123f70" />
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="192" fill="url(#vf-coin-rim)" />
+        <circle cx="200" cy="200" r="178" fill="url(#vf-coin-face)" />
+        <circle cx="200" cy="200" r="158" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="3" />
+        <circle cx="200" cy="200" r="148" fill="none" stroke="rgba(11,13,22,0.18)" strokeWidth="2" />
+        <ellipse cx="140" cy="105" rx="95" ry="48" fill="rgba(255,255,255,0.20)" transform="rotate(-24 140 105)" />
+        <text x="200" y="158" textAnchor="middle" fontFamily="inherit" fontSize="54" fontWeight="700" letterSpacing="4" fill="#ffffff">USDC</text>
+        <text x="200" y="305" textAnchor="middle" fontFamily="inherit" fontSize="150" fontWeight="700" fill="#ffffff">$</text>
+      </svg>
     </div>
   );
 }
