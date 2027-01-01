@@ -308,28 +308,14 @@ export async function aiScanKartProduct(
   if (dup.length) flags.push("same file already listed by another seller");
   if (flags.length) return { status: "flag", note: flags.join("; ") };
 
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
+  const system = "You scan a digital product listing for a small marketplace. Reply ONLY JSON: {\"verdict\":\"pass\"|\"flag\",\"reasons\":[\"short\"]}. Flag if: delivery content looks copied from a known paid course or book, empty or filler, scam, or description promises far more than content delivers. Pass normal original skills, prompt packs, templates, guides. You cannot verify copyright ownership, only obvious signs.";
+  const userText = "Title: " + input.title + "\nCategory: " + input.category + "\nDescription: " + input.description.slice(0, 1200) + "\nPreview: " + input.previewText.slice(0, 600) + "\n" + (input.deliveryLink ? "Delivery link evidence (page title, file name, text start): " + linkEvidence.slice(0, 4000) + "\nFlag if this evidence does not match the title and description, or shows a different product." : "Delivery content start:\n" + content.slice(0, 6000));
+  const raw = await kartAiClassify(system, userText);
+  if (raw === null) {
     return { status: "flag", note: "AI scan unavailable, owner check needed" };
   }
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
-      body: JSON.stringify({
-        model: "openai/gpt-oss-120b", temperature: 0, max_tokens: 300,
-        messages: [
-          { role: "system", content: "You scan a digital product listing for a small marketplace. Reply ONLY JSON: {\"verdict\":\"pass\"|\"flag\",\"reasons\":[\"short\"]}. Flag if: delivery content looks copied from a known paid course or book, empty or filler, scam, or description promises far more than content delivers. Pass normal original skills, prompt packs, templates, guides. You cannot verify copyright ownership, only obvious signs." },
-          { role: "user", content: "Title: " + input.title + "\nCategory: " + input.category + "\nDescription: " + input.description.slice(0, 1200) + "\nPreview: " + input.previewText.slice(0, 600) + "\nDelivery content start:\n" + (input.deliveryLink ? "Delivery link evidence (page title, file name, text start): " + linkEvidence.slice(0, 4000) + "\nFlag if this evidence does not match the title and description, or shows a different product." : "Delivery content start:\n" + content.slice(0, 6000)) },
-        ],
-      }),
-      signal: AbortSignal.timeout(20000),
-    });
-    if (!res.ok) return { status: "flag", note: "AI scan failed, owner check needed" };
-    const data = await res.json().catch(() => null);
-    const raw = String(data?.choices?.[0]?.message?.content ?? "")
-      .replace(/```json/gi, "").replace(/```/g, "").trim();
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw.replace(/```json/gi, "").replace(/```/g, "").trim());
     const reasons = Array.isArray(parsed?.reasons)
       ? parsed.reasons.map((r: unknown) => String(r).slice(0, 120)).slice(0, 3) : [];
     if (parsed?.verdict === "pass") {
@@ -343,3 +329,59 @@ export async function aiScanKartProduct(
 
 export const KART_IDENTITY_ERROR =
   "VibeKart needs your VibeID and X login. Connect X and claim your VibeID first, then sell or buy here.";
+
+/**
+ * AI classification for the scan. Google Gemini first when its
+ * key is in the server env (GOOGLE_GEMINI_API_KEY or
+ * GEMINI_API_KEY, set in Vercel, never in code or chat), Groq
+ * fallback after. Null means no AI available, scan flags for
+ * owner check instead of auto listing.
+ */
+async function kartAiClassify(system: string, userText: string): Promise<string | null> {
+  const geminiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    try {
+      const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+      const res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ parts: [{ text: userText }] }],
+            generationConfig: { temperature: 0, maxOutputTokens: 300 },
+          }),
+          signal: AbortSignal.timeout(20000),
+        },
+      );
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const text = data?.candidates?.[0]?.content?.parts
+          ?.map((part: { text?: string }) => part.text ?? "").join("");
+        if (text) return text;
+      }
+    } catch { /* fall through to Groq */ }
+  }
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!groqKey) return null;
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + groqKey },
+      body: JSON.stringify({
+        model: "openai/gpt-oss-120b", temperature: 0, max_tokens: 300,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: userText },
+        ],
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    return String(data?.choices?.[0]?.message?.content ?? "") || null;
+  } catch {
+    return null;
+  }
+}
