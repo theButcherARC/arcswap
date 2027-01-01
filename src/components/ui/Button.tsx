@@ -1,3 +1,7 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
+import { springSnappy } from "@/lib/motionTokens";
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -39,8 +43,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const reduceMotion = useReducedMotion();
     return (
-      <button
+      <motion.button
+        whileTap={reduceMotion || disabled || isLoading ? undefined : { scale: 0.97 }}
+        whileHover={reduceMotion || disabled || isLoading ? undefined : { y: -1 }}
+        transition={springSnappy}
         ref={ref}
         disabled={disabled || isLoading}
         className={[
@@ -51,13 +59,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           sizeClasses[size],
           className,
         ].join(" ")}
-        {...props}
+        {...(props as Record<string, unknown>)}
       >
         {isLoading && (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
         )}
         {children}
-      </button>
+      </motion.button>
     );
   }
 );

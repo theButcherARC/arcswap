@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, useReducedMotion } from "framer-motion";
+import { animate, useReducedMotion } from "motion/react";
 
 /**
  * AnimatedNumber, adapted from Vengeance UI's Animated Number
@@ -58,4 +58,31 @@ export default function AnimatedNumber({
   }, [value, reduceMotion]);
 
   return <span className={className}>{format(display)}</span>;
+}
+
+// NumberFlow (barvian, MIT), Haroon order 2027-01-01: poore number
+// mechanical counter ki tarah scroll hote hain jab live value badle.
+// Formatted figures ($1.2M) upar wale tween par rehte hain.
+import NumberFlow from "@number-flow/react";
+
+export function FlowNumber({
+  value,
+  prefix,
+  className,
+}: {
+  value: number;
+  prefix?: string;
+  className?: string;
+}) {
+  return (
+    <NumberFlow
+      value={Math.round(value)}
+      prefix={prefix}
+      locales="en-US"
+      className={className}
+      transformTiming={{ duration: 600, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }}
+      spinTiming={{ duration: 600, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }}
+      opacityTiming={{ duration: 300, easing: "ease-out" }}
+    />
+  );
 }

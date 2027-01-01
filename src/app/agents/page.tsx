@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AgentGuardChecker } from "@/components/v11/PolicyTools";
 import { ROUTES } from "@/constants/routes";
+import { AgentProgress } from "@/components/motion/MotionKit";
 
 export const metadata: Metadata = { title: "Agent rails", robots: { index: false, follow: false } };
 
@@ -30,6 +31,16 @@ export default function AgentsPage() {
             ))}
           </div>
           <Link href={ROUTES.SCHEDULED} className="mt-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-[var(--accent-strong)]">Set your automation limits</Link>
+        </div>
+        <div className="vf-card mt-4 p-5 sm:p-7">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--fg)]">How a proposal moves</h2>
+          <div className="mt-4">
+            <AgentProgress steps={[
+              { label: "Agent proposes a payment", state: "done" },
+              { label: "Guard checks your limits, dry-run only", state: "active" },
+              { label: "You review and sign, execution stays yours", state: "waiting" },
+            ]} />
+          </div>
         </div>
         <AgentGuardChecker />
       </div>
