@@ -19,6 +19,7 @@ const LIVE = [
   ["VibeSquare", "The community feed where money is attached: tips and pay requests in USDC."],
   ["Dashboard", "Every batch, schedule and settlement, with explorer proof."],
   ["Get Paid Link", "Named payment links for freelancers: terms up front, partial payments, expiry, pause, receipts verified onchain, Saboot Pack income proof."],
+  ["VibeKart", "Digital products and AI agent skills for USDC: approved sellers, manual review, 5 percent fee shown up front, download after onchain verification. First products in review."],
   ["VibeWallet", "Your wallet inside the app, created at sign-in. Backup password, backup login and passkey keep you in control."],
 ] as const;
 
@@ -52,7 +53,7 @@ export default function RoadmapPage() {
               </span>
               <h2 className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">Live now</h2>
             </div>
-            <span className="hidden shrink-0 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)] md:inline">SYS.LIVE / 10</span>
+            <span className="hidden shrink-0 rounded-full bg-[var(--glass-strong)] px-3.5 py-2 text-xs font-semibold text-[var(--fg-muted)] md:inline">SYS.LIVE / 11</span>
           </div>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {LIVE.map(([title, body]) => (
