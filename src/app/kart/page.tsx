@@ -18,6 +18,17 @@ export default function KartPage() {
           badge="USDC checkout, card not live yet"
         />
         <KartHome />
+        <section className="vf-card mt-8 p-5 sm:p-7">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--fg)]">First product checklist</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+            Seller and buyer both need a VibeID with X login. Share a Google Drive or Dropbox
+            link that opens without sign-in and holds exactly what the listing promises, the
+            basic AI scan opens it and a mismatch or closed link is rejected. Write the license,
+            version and refund terms in the listing, add a preview buyers can judge, and price in
+            USDC. Fee is 5 percent, you receive 95 percent in the same transaction, and the buyer
+            gets your link only after onchain verification.
+          </p>
+        </section>
       </div>
     </main>
   );

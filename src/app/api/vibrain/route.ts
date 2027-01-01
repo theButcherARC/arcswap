@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { rateLimited } from "@/lib/server/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,11 @@ async function rpcBatch(calls: Call[]): Promise<any[]> {
 // stats only, no account data. The landing live numbers strip and
 // header ticker read this signed out; the app-only Vibrain panels
 // (freezes, history) are gated.
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (rateLimited("vibrain:" + ip, 120, 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Try again later." }, { status: 429 });
+  }
   const globalPromise = globalUsdcTotal();
   try {
     const [latestHex] = await rpcBatch([["eth_blockNumber", []]]);
