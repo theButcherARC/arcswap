@@ -29,6 +29,7 @@ export const ROUTES = {
   EMBED: "/embed",
   GIGS: "/gigs",
   GIVE: "/give",
+  KART: "/kart",
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

@@ -286,3 +286,45 @@ export const giveCampaigns = pgTable('give_campaigns', {
   createdAt: timestamp('createdAt').notNull().defaultNow(),
   updatedAt: timestamp('updatedAt').notNull().defaultNow(),
 })
+
+// VibeKart by VibeFlow (2027-01-01). Digital products, approved
+// sellers only, manual copyright review before a product lists.
+// deliveryContent is never returned by a public route; only a
+// buyer with a verified paid order can download it.
+export const kartProducts = pgTable('kart_products', {
+  id: text('id').primaryKey(),
+  sellerUserId: text('sellerUserId').notNull().references(() => user.id),
+  sellerHandle: text('sellerHandle'),
+  sellerWallet: text('sellerWallet').notNull(),
+  title: text('title').notNull(),
+  description: text('description').notNull(),
+  category: text('category').notNull().default('AI skill'),
+  priceUsdc: text('priceUsdc').notNull(),
+  license: text('license').notNull(),
+  refundPolicy: text('refundPolicy').notNull(),
+  previewText: text('previewText').notNull().default(''),
+  fileName: text('fileName').notNull(),
+  fileType: text('fileType').notNull().default('text/markdown'),
+  deliveryContent: text('deliveryContent').notNull(),
+  fileHash: text('fileHash').notNull(),
+  status: text('status').notNull().default('pending_review'), // draft | pending_review | approved | rejected
+  reviewNote: text('reviewNote'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
+export const kartOrders = pgTable('kart_orders', {
+  id: text('id').primaryKey(),
+  productId: text('productId').notNull(),
+  buyerUserId: text('buyerUserId').notNull().references(() => user.id),
+  sellerUserId: text('sellerUserId').notNull(),
+  priceUsdc: text('priceUsdc').notNull(),
+  feeUsdc: text('feeUsdc').notNull(),
+  sellerNetUsdc: text('sellerNetUsdc').notNull(),
+  status: text('status').notNull().default('created'), // created | paid
+  txHash: text('txHash').unique(),
+  payerWallet: text('payerWallet'),
+  downloadCount: integer('downloadCount').notNull().default(0),
+  paidAt: timestamp('paidAt'),
+  createdAt: timestamp('createdAt').notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
+})
