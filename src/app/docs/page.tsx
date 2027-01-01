@@ -31,6 +31,22 @@ const SECTIONS = [
     body: "Get Paid Link charges no fee in v1, and the fee line on the pay page shows 0.00. Bulk Pay carries a published 0.2 percent fee with a 1,000 USDC cap, shown in the review before you sign. Network fees on Arc are paid in USDC and estimated live before signing, never hardcoded.",
   },
   {
+    title: "Pakistan guide, from USDC to proof",
+    body: "Get paid through your link, keep the receipt and reference code, and download your income statement from Saboot Pack. When money reaches your bank through your own route, ask the bank for the PRC and check purpose code 9186 for IT and software services with your bank or tax adviser. VibeFlow does not issue the PRC and does not convert USDC to rupees. There is no PayPal step in this flow, and no licensed fiat partner is live yet, so any rupee conversion route is your own choice and its fee is not ours.",
+  },
+  {
+    title: "Wrong amount payments",
+    body: "If a client pays less than the invoice, the link stays open and shows the remaining balance, and the client can top up on the same link. If a client pays more, the extra is never silently kept: the receipt shows the overpayment, and the refund goes back to the paying wallet or is recorded as credit, agreed with the client. A USDC payment cannot be reversed by a bank chargeback, so check the amount and recipient before signing.",
+  },
+  {
+    title: "VibeKart, digital products",
+    body: "VibeKart sells digital products and AI agent skills for USDC. Seller and buyer both need a VibeID with X login, so identity is visible before money moves. The seller shares a Google Drive or Dropbox link, a basic AI scan checks the link opens and matches the listing, and a pass lists it automatically. The buyer gets the link only after onchain payment verification. Fee is 5 percent, the seller receives 95 percent in the same transaction. Card payment is not live yet.",
+  },
+  {
+    title: "Bridge security, how we treat it",
+    body: "Bringing USDC in from another chain uses Circle CCTP in Add funds. Our rule for any bridge or relay: paid is decided by onchain proof, never by a frontend message or webhook alone, caps stay small on new routes, one key never controls large funds, and a route can be paused when something looks wrong. Bridge hacks in crypto history came from fake messages being trusted, so we verify amount, token, chain and recipient before anything is marked paid.",
+  },
+  {
     title: "Security",
     body: "Backup password, backup login, passkey and optional two-factor authentication protect your account. Key export is gated behind your password and shows the key only inside the wallet provider secure window. VibeFlow never sees or stores your key. If your X account is ever suspended, your backup login is how you keep your wallet.",
   },
@@ -52,7 +68,7 @@ const SECTIONS = [
   },
   {
     title: "What is not live yet",
-    body: "Card payment, Earn escrow funding, automated scheduled execution, agent execution, swap quotes, creator gig listings and VibeGive donations are gated, each with its reason on its own page. What is open today: bounty and campaign drafts, creator applications, automation limits with revoke, the agent guard dry-run, and Get Paid Link embeds. Mobile app, fiat last mile through licensed partners, and VibeMarket come later. Bringing USDC in from another chain through Circle CCTP bridge-in is live in Add funds. Nothing on this page calls a gated thing live.",
+    body: "Card payment, Earn escrow funding, automated scheduled execution, agent execution, swap quotes, creator gig listings and VibeGive donations are gated, each with its reason on its own page. What is open today: bounty and campaign drafts, creator applications, automation limits with revoke, the agent guard dry-run, and Get Paid Link embeds. Mobile app and fiat last mile through licensed partners come later. VibeKart is live for listings, its first real sale is still ahead. Bringing USDC in from another chain through Circle CCTP bridge-in is live in Add funds. Nothing on this page calls a gated thing live.",
   },
 ] as const;
 

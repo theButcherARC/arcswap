@@ -1308,7 +1308,7 @@ export default function BulkPayForm() {
                         />
                       </svg>
                       {showReview
-                        ? "Confirm and sign"
+                        ? "Confirm and sign, send to " + summaryData.validCount + " wallet" + (summaryData.validCount !== 1 ? "s" : "")
                         : "Send " +
                           summaryData.validCount +
                           " payment" +
@@ -1326,6 +1326,35 @@ export default function BulkPayForm() {
                   </span>
                 )}
               </button>
+
+              <button
+                type="button"
+                disabled={summaryData.validCount === 0}
+                onClick={() => {
+                  const rows = [["address", "amount", "token", "status"]];
+                  const seen = new Set<string>();
+                  recipients.forEach((r) => {
+                    const addr = (r.address || "").trim();
+                    const dup = addr !== "" && seen.has(addr.toLowerCase());
+                    if (addr) seen.add(addr.toLowerCase());
+                    rows.push([addr, String(r.amount ?? ""), selectedSymbol, !addr ? "invalid" : dup ? "duplicate" : "ready"]);
+                  });
+                  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(blob);
+                  a.download = "vibeflow-batch-preview.csv";
+                  a.click();
+                  URL.revokeObjectURL(a.href);
+                }}
+                className="pressable inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--line)] px-5 text-sm font-semibold text-[var(--fg-muted)] disabled:opacity-50"
+              >
+                Download CSV preview
+              </button>
+              {summaryData.total >= 500 ? (
+                <p className="rounded-lg border border-[var(--line)] px-4 py-3 text-xs leading-relaxed text-[var(--fg-muted)]">
+                  Large payout: have a second person check the recipient list before you sign. A built-in second approval and cancel window are planned, not live yet, so this check is yours today.
+                </p>
+              ) : null}
               <p className="text-center text-xs text-[var(--fg-faint)]">
                 Powered by Arc
               </p>
