@@ -139,6 +139,7 @@ export function ProductClient({ id }: { id: string }) {
         <p className="text-xs font-semibold text-[var(--fg-muted)]">
           {product.category}
           {product.sellerHandle ? " · seller @" + product.sellerHandle : ""}
+          {product.ratingCount ? " · " + product.ratingAvg + " stars (" + product.ratingCount + " buyer ratings)" : " · no buyer ratings yet"}
           {!onSale ? " · " + product.status.replace("_", " ") : ""}
         </p>
         <h1 className="mt-2 text-[30px] font-bold leading-tight tracking-tight">
@@ -189,7 +190,7 @@ export function ProductClient({ id }: { id: string }) {
           You approve exactly the total, never more. One transaction pays the
           seller and the fee together. The small Arc network fee is shown by
           your wallet before you confirm. Card payment is not live yet, you
-          need USDC in your VibeFlow wallet.{" "}
+          need USDC in your VibeFlow wallet. Buying needs your VibeID and X login.{" "}
           <Link className="font-semibold text-[var(--accent-strong)]" href="/add-funds">
             Add funds
           </Link>
@@ -221,13 +222,105 @@ export function ProductClient({ id }: { id: string }) {
           </button>
         ) : (
           <p className="mt-5 rounded-[14px] bg-[var(--warn-soft)] p-4 text-sm">
-            This product is not on sale yet. It lists only after manual review.
+            This product is not on sale yet. It lists after the scan passes or the owner approves it.
           </p>
         )}
         {step && busy && (
           <p className="mt-3 text-sm text-[var(--fg-muted)]" role="status">{step}</p>
         )}
       </section>
+
+      {onSale && <KartReviews productId={product.id} refreshKey={paidOrderId ?? ""} />}
     </div>
+  );
+}
+
+interface KartReview {
+  id: string; rating: number; comment: string;
+  buyerHandle: string | null; createdAt: string;
+}
+
+function KartReviews({ productId, refreshKey }: { productId: string; refreshKey: string }) {
+  const [reviews, setReviews] = useState<KartReview[]>([]);
+  const [avg, setAvg] = useState<number | null>(null);
+  const [canReview, setCanReview] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await authFetch("/api/kart/products/" + productId + "/reviews");
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return;
+    setReviews(data.reviews); setAvg(data.ratingAvg);
+    setCanReview(Boolean(data.canReview));
+    if (data.mine) { setRating(data.mine.rating); setComment(data.mine.comment); }
+  }, [productId]);
+  useEffect(() => { void load(); }, [load, refreshKey]);
+
+  async function submit() {
+    setBusy(true);
+    const res = await authFetch("/api/kart/products/" + productId + "/reviews", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rating, comment }),
+    });
+    const data = await res.json().catch(() => null);
+    setBusy(false);
+    if (!res.ok) { toast.error(data?.error || "Could not save your rating."); return; }
+    toast.success("Rating saved. Thank you.");
+    void load();
+  }
+
+  return (
+    <section className="vf-card p-5 sm:p-7" aria-label="Buyer ratings">
+      <h2 className="text-lg font-semibold tracking-tight">
+        Buyer ratings{avg ? " · " + avg + " stars (" + reviews.length + ")" : ""}
+      </h2>
+      {reviews.length === 0 ? (
+        <p className="mt-2 text-sm text-[var(--fg-muted)]">
+          No buyer ratings yet. Only buyers who paid can rate, so every
+          rating here is from a real purchase.
+        </p>
+      ) : (
+        <div className="mt-4 divide-y divide-[var(--line)]">
+          {reviews.map((r) => (
+            <div key={r.id} className="py-3">
+              <p className="text-sm font-semibold">
+                {"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}
+                {r.buyerHandle ? " · @" + r.buyerHandle : " · buyer"}
+              </p>
+              {r.comment && (
+                <p className="mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">{r.comment}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {canReview && (
+        <div className="mt-5 border-t border-[var(--line)] pt-4">
+          <p className="text-sm font-semibold">Your rating, you bought this</p>
+          <div className="mt-2 flex gap-1" role="radiogroup" aria-label="Stars">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} type="button" role="radio" aria-checked={rating === n}
+                aria-label={n + " stars"} onClick={() => setRating(n)}
+                className="min-h-[44px] min-w-[44px] rounded-full border border-[var(--line)] text-lg">
+                {n <= rating ? "★" : "☆"}
+              </button>
+            ))}
+          </div>
+          <label className="mt-3 block text-sm font-semibold" htmlFor="kart-comment">
+            Comment (optional)
+          </label>
+          <textarea id="kart-comment" className="vf-input mt-1.5 w-full" rows={3}
+            value={comment} maxLength={1000}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Was it worth the USDC? What worked, what did not." />
+          <button type="button" onClick={submit} disabled={busy}
+            className="mt-3 min-h-[44px] rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-white disabled:opacity-50">
+            {busy ? "Saving..." : "Save rating"}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

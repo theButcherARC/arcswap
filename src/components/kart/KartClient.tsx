@@ -20,6 +20,8 @@ export interface KartProduct {
   fileSizeBytes: number; fileHash: string;
   sellerHandle: string | null; sellerWallet: string;
   status: string; reviewNote?: string | null; createdAt: string;
+  scanStatus?: string | null; scanNote?: string | null;
+  ratingAvg?: number | null; ratingCount?: number; deliveryType?: string;
 }
 interface KartOrder {
   id: string; productId: string; productTitle: string | null;
@@ -40,6 +42,12 @@ export async function downloadOrder(orderId: string) {
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     toast.error(data?.error || "Download failed. Try again.");
+    return;
+  }
+  if ((res.headers.get("Content-Type") || "").includes("application/json")) {
+    const data = await res.json().catch(() => null);
+    if (data?.deliveryLink) { window.open(data.deliveryLink, "_blank", "noopener"); return; }
+    toast.error("Delivery link missing. Contact the seller.");
     return;
   }
   const blob = await res.blob();
@@ -63,6 +71,7 @@ export function KartHome() {
   const [orders, setOrders] = useState<KartOrder[]>([]);
   const [sales, setSales] = useState<KartOrder[]>([]);
   const [review, setReview] = useState<KartProduct[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
 
   const load = useCallback(async () => {
     const pub = await getJson("/api/kart/products");
@@ -72,7 +81,7 @@ export function KartHome() {
     const ord = await getJson("/api/kart/orders");
     if (ord.ok) { setOrders(ord.data.orders); setSales(ord.data.sales); }
     const rev = await getJson("/api/kart/products?review=1");
-    if (rev.ok) setReview(rev.data.products);
+    if (rev.ok) { setIsOwner(true); setReview(rev.data.products.filter((x: KartProduct) => x.status === "pending_review")); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -83,7 +92,7 @@ export function KartHome() {
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) { toast.error(data?.error || "Could not update."); return; }
-    toast.success("Updated: " + (statusLabel[data.product.status] ?? data.product.status));
+    toast.success(data.product.status === "approved" ? "Live now. The AI scan passed." : data.product.status === "pending_review" ? "Sent for owner check. " + (data.product.scanNote ?? "") : "Updated: " + (statusLabel[data.product.status] ?? data.product.status));
     void load();
   }
 
@@ -99,8 +108,10 @@ export function KartHome() {
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
           Card payment is not live yet. Buyers need USDC in their VibeFlow wallet.
-          Every product is checked by a human before it lists, so copied work
-          does not get sold here.
+          Selling and buying both need your VibeID and X login, no VibeID means no listing and no purchase. A basic AI scan checks new products for empty files, copied work
+          signs, and scam patterns. Pass lists automatically, flagged
+          products wait for the owner. The scan is basic, not a guarantee,
+          buyer ratings carry the rest.
         </p>
       </section>
 
@@ -111,9 +122,8 @@ export function KartHome() {
         ) : products.length === 0 ? (
           <div className="vf-card mt-4 p-5 sm:p-7">
             <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
-              No products are live yet. The first approved products will appear
-              here after review. Selling something? Add it below, it goes to
-              review first, nothing lists without a human check.
+              No products are live yet. Selling something? Add it below, a
+              basic AI scan checks it and it lists automatically if it passes.
             </p>
           </div>
         ) : (
@@ -127,6 +137,7 @@ export function KartHome() {
                     {p.category}
                     {p.sellerHandle ? " · @" + p.sellerHandle : ""}
                     {" · "}{p.fileName}
+                    {p.ratingCount ? " · " + p.ratingAvg + " stars (" + p.ratingCount + ")" : ""}
                   </span>
                 </span>
                 <span className="shrink-0 font-mono text-sm font-semibold">
@@ -183,7 +194,7 @@ export function KartHome() {
                   <span className="block truncate font-semibold">{p.title}</span>
                   <span className="text-sm text-[var(--fg-muted)]">
                     {p.priceUsdc} USDC · you receive {p.sellerNetUsdc} USDC per sale
-                    {p.reviewNote ? " · " + p.reviewNote : ""}
+                    {p.reviewNote ? " · " + p.reviewNote : ""}{p.scanNote ? " · " + p.scanNote : ""}{p.ratingCount ? " · " + p.ratingAvg + " stars (" + p.ratingCount + ")" : ""}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
@@ -253,6 +264,7 @@ function SellForm({ onDone }: { onDone: () => void }) {
   const [previewText, setPreviewText] = useState("");
   const [fileName, setFileName] = useState("skill.md");
   const [content, setContent] = useState("");
+  const [deliveryLink, setDeliveryLink] = useState("");
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -264,16 +276,16 @@ function SellForm({ onDone }: { onDone: () => void }) {
         body: JSON.stringify({
           title, description, category, priceUsdc: Number(price),
           license, refundPolicy, previewText, fileName,
-          deliveryContent: content, rightsConfirmed: rights, draft,
+          deliveryContent: "", deliveryLink, rightsConfirmed: rights, draft,
         }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) { toast.error(data?.error || "Could not save."); return; }
       toast.success(draft
         ? "Draft saved. Only you can see it."
-        : "Sent to review. A human checks it before it lists.");
+        : data.product.status === "approved" ? "Live now. The AI scan passed." : "Flagged by the scan, owner will check it.");
       setTitle(""); setDescription(""); setPrice("");
-      setPreviewText(""); setContent(""); setRights(false);
+      setPreviewText(""); setContent(""); setDeliveryLink(""); setRights(false);
       onDone();
     } catch {
       toast.error("Could not save. Check your connection and try again.");
@@ -288,11 +300,9 @@ function SellForm({ onDone }: { onDone: () => void }) {
     <section className="vf-card p-5 sm:p-7" aria-label="Sell a digital product">
       <h2 className="text-lg font-semibold tracking-tight">Sell a digital product</h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-        Approved sellers only in this first version: every product is reviewed by
-        a human for copyright before it lists. You receive 95 percent of every
+        A basic AI scan checks every product first for empty files, copied work signs, and scam patterns. Pass lists automatically, flagged waits for the owner. The scan is basic, not a guarantee. You receive 95 percent of every
         sale in USDC, in the same transaction the buyer signs. No minimum payout,
-        no hold. First version delivery is a text file up to 200 KB, which fits
-        skills, prompt packs, templates and guides.
+        no hold. Delivery is your Google Drive or Dropbox link, no upload here, so big files are fine. The scan opens the link and checks it matches your description. A closed or wrong link is rejected.
       </p>
       <div className="mt-5 space-y-4">
         <div><label className={labelCls} htmlFor="k-title">Title</label>
@@ -331,14 +341,15 @@ function SellForm({ onDone }: { onDone: () => void }) {
         <div><label className={labelCls} htmlFor="k-refund">Refund policy</label>
           <textarea id="k-refund" className="vf-input w-full" rows={2} value={refundPolicy}
             onChange={(e) => setRefundPolicy(e.target.value)} maxLength={500} /></div>
-        <div><label className={labelCls} htmlFor="k-file">Delivery file name</label>
-          <input id="k-file" className="vf-input w-full" value={fileName}
-            onChange={(e) => setFileName(e.target.value)} maxLength={120}
-            placeholder="skill.md" /></div>
-        <div><label className={labelCls} htmlFor="k-content">Delivery file content (private until paid)</label>
-          <textarea id="k-content" className="vf-input w-full font-mono" rows={8} value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Paste the full skill, pack, template or guide. Only a buyer with a verified payment can download this. Its sha256 hash is shown on the product page." /></div>
+        <div><label className={labelCls} htmlFor="k-link">Delivery link, Google Drive or Dropbox (private until paid)</label>
+          <input id="k-link" className="vf-input w-full" value={deliveryLink}
+            onChange={(e) => setDeliveryLink(e.target.value)} maxLength={1000}
+            placeholder="https://drive.google.com/file/d/... or https://www.dropbox.com/..." />
+          <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
+            Share it as anyone with the link. Buyers get this link only after
+            payment verifies. The scan opens it first, a closed link or a link
+            to something else is rejected.
+          </p></div>
         <label className="flex min-h-[44px] items-start gap-3 text-sm">
           <input type="checkbox" checked={rights} className="mt-1 h-5 w-5"
             onChange={(e) => setRights(e.target.checked)} />

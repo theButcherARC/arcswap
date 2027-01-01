@@ -5,7 +5,8 @@ import { db } from "@/lib/db";
 import { kartOrders, kartProducts } from "@/lib/db/schema";
 import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 import {
-  ensureKartTables, serializeOrder, splitPrice,
+  ensureKartTables, kartIdentity, serializeOrder, splitPrice,
+  KART_IDENTITY_ERROR,
   KART_BATCHPAY, KART_FEE_RECIPIENT, KART_USDC,
 } from "@/lib/server/kart";
 import { rateLimited } from "@/lib/server/rateLimit";
@@ -55,6 +56,10 @@ export async function POST(req: NextRequest) {
   if (!product || product.status !== "approved") {
     return NextResponse.json(
       { error: "This product is not on sale." }, { status: 404 });
+  }
+  const me = await kartIdentity(session.appUserId);
+  if (!me.canUseKart) {
+    return NextResponse.json({ error: KART_IDENTITY_ERROR }, { status: 403 });
   }
   if (product.sellerUserId === session.appUserId) {
     return NextResponse.json(

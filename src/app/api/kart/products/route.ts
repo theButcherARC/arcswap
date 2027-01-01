@@ -5,7 +5,8 @@ import { db } from "@/lib/db";
 import { kartProducts } from "@/lib/db/schema";
 import { requireAppSession, unauthorized } from "@/lib/server/appSession";
 import {
-  ensureKartTables, hashContent, kartIdentity, serializeProduct,
+  aiScanKartProduct, ensureKartTables, hashContent, kartIdentity,
+  kartRatingMap, serializeProduct, KART_IDENTITY_ERROR,
   KART_CATEGORIES,
 } from "@/lib/server/kart";
 import { rateLimited } from "@/lib/server/rateLimit";
@@ -29,8 +30,9 @@ export async function GET(req: NextRequest) {
     const rows = await db.select().from(kartProducts)
       .where(eq(kartProducts.status, "approved"))
       .orderBy(desc(kartProducts.createdAt)).limit(60);
+    const ratings = await kartRatingMap(rows.map((r) => r.id));
     return NextResponse.json({
-      products: rows.map((r) => serializeProduct(r)),
+      products: rows.map((r) => serializeProduct(r, false, ratings.get(r.id))),
       feePercent: 5, cardLive: false,
     });
   }
@@ -42,17 +44,19 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Review queue is owner only." }, { status: 403 });
     }
     const rows = await db.select().from(kartProducts)
-      .where(eq(kartProducts.status, "pending_review"))
-      .orderBy(desc(kartProducts.createdAt)).limit(60);
+      .orderBy(desc(kartProducts.createdAt)).limit(120);
+    const ratings = await kartRatingMap(rows.map((r) => r.id));
     return NextResponse.json({
-      products: rows.map((r) => serializeProduct(r, true)),
+      isOwner: true,
+      products: rows.map((r) => serializeProduct(r, true, ratings.get(r.id))),
     });
   }
   const rows = await db.select().from(kartProducts)
     .where(eq(kartProducts.sellerUserId, session.appUserId))
     .orderBy(desc(kartProducts.createdAt)).limit(60);
+  const ratings = await kartRatingMap(rows.map((r) => r.id));
   return NextResponse.json({
-    products: rows.map((r) => serializeProduct(r, true)),
+    products: rows.map((r) => serializeProduct(r, true, ratings.get(r.id))),
   });
 }
 
@@ -70,9 +74,10 @@ export async function POST(req: NextRequest) {
   const license = cleanText(body?.license, 500);
   const refundPolicy = cleanText(body?.refundPolicy, 500);
   const previewText = cleanText(body?.previewText, 2000);
-  const fileName = cleanText(body?.fileName, 120).replace(/[^\w.\- ]/g, "");
+  const fileName = cleanText(body?.fileName, 120).replace(/[^\w.\- ]/g, "") || "delivery-link";
   const content = typeof body?.deliveryContent === "string"
     ? body.deliveryContent : "";
+  const deliveryLink = cleanText(body?.deliveryLink, 1000);
   const price = body?.priceUsdc;
   if (title.length < 4) return bad("Give the product a clear title.");
   if (description.length < 40) {
@@ -86,11 +91,11 @@ export async function POST(req: NextRequest) {
   }
   if (license.length < 10) return bad("Write the license in plain words.");
   if (refundPolicy.length < 10) return bad("Write the refund policy in plain words.");
-  if (!fileName || !/\.(md|txt|json|csv)$/i.test(fileName)) {
-    return bad("File name must end in .md, .txt, .json or .csv in this first version.");
+  if (!deliveryLink && content.trim().length < 20) {
+    return bad("Add a Google Drive or Dropbox delivery link. Buyers get the link after paying.");
   }
-  if (content.trim().length < 20) {
-    return bad("Paste the delivery file content. Buyers download exactly this after paying.");
+  if (deliveryLink && !/^https:\/\/(drive\.google\.com|docs\.google\.com|www\.dropbox\.com|dropbox\.com|dl\.dropboxusercontent\.com)\//i.test(deliveryLink)) {
+    return bad("Delivery link must be a Google Drive or Dropbox https link.");
   }
   if (Buffer.byteLength(content, "utf8") > 200_000) {
     return bad("Delivery content is capped at 200 KB in this first version.");
@@ -100,10 +105,24 @@ export async function POST(req: NextRequest) {
   }
   await ensureKartTables();
   const me = await kartIdentity(session.appUserId);
+  if (!me.canUseKart) return bad(KART_IDENTITY_ERROR);
   if (!me.wallet || !/^0x[0-9a-fA-F]{40}$/.test(me.wallet)) {
     return bad("Sign in with X or Google first so your VibeFlow wallet can receive sales.");
   }
-  const status = body?.draft === true ? "draft" : "pending_review";
+  const fileHash = hashContent(deliveryLink || content);
+  let status = body?.draft === true ? "draft" : "pending_review";
+  let scanStatus: string | null = null;
+  let scanNote: string | null = null;
+  if (status === "pending_review") {
+    const scan = await aiScanKartProduct({
+      title, description, category, previewText,
+      deliveryContent: content, fileHash, sellerUserId: session.appUserId,
+      deliveryLink: deliveryLink || null,
+    });
+    scanStatus = scan.status; scanNote = scan.note;
+    if (scan.status === "pass") status = "approved";
+    if (scan.status === "reject") status = "rejected";
+  }
   const id = randomUUID();
   const [row] = await db.insert(kartProducts).values({
     id,
@@ -120,8 +139,11 @@ export async function POST(req: NextRequest) {
         ? "text/csv"
         : "text/markdown",
     deliveryContent: content,
-    fileHash: hashContent(content),
+    deliveryLink: deliveryLink || null,
+    fileHash,
     status,
+    scanStatus, scanNote,
+    scannedAt: scanStatus ? new Date() : null,
   }).returning();
   return NextResponse.json(
     { ok: true, product: serializeProduct(row, true) }, { status: 201 });

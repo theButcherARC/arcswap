@@ -14,7 +14,7 @@ export default function KartPage() {
       <div className="relative mx-auto w-full max-w-3xl">
         <PageHeader
           title="VibeKart by VibeFlow"
-          subtitle="Digital products and AI agent skills for USDC. Approved sellers, manual review, download after onchain verification."
+          subtitle="Digital products and AI agent skills for USDC. Basic AI scan, auto listing on pass, download after onchain verification."
           badge="USDC checkout, card not live yet"
         />
         <KartHome />
