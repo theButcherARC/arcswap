@@ -12,7 +12,7 @@ export function Header() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-[var(--header-h)] items-center justify-between gap-3 sm:gap-6">
           {/* Logo */}
-          <Link href={ROUTES.HOME} className="flex items-center gap-2.5 group">
+          <Link href={ROUTES.HOME} className="flex shrink-0 items-center gap-2.5 group">
             <span className="transition-opacity duration-300 group-hover:opacity-80">
               <LogoMark size={40} />
             </span>
@@ -22,12 +22,12 @@ export function Header() {
           </Link>
 
           {/* Live Arc volume (Haroon, Oct 29: replaces the Home button) */}
-          <div className="flex flex-1 justify-center">
+          <div className="hidden flex-1 justify-center min-[560px]:flex">
             <HeaderVolume />
           </div>
 
           {/* Right Side */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <a
               href="https://x.com/The_Last_Dip"
               target="_blank"
@@ -44,13 +44,13 @@ export function Header() {
                 the mode so the screen copy matches the intent. */}
             <Link
               href={ROUTES.WELCOME}
-              className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] pressable sm:px-3"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-2 text-sm font-semibold text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)] pressable sm:px-3"
             >
               Sign in
             </Link>
             <Link
               href={ROUTES.WELCOME + "?mode=signup"}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--fg)] px-4 text-sm font-semibold text-[var(--bg-raised)] transition-opacity hover:opacity-85 pressable sm:px-5"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full bg-[var(--fg)] px-4 text-sm font-semibold text-[var(--bg-raised)] transition-opacity hover:opacity-85 pressable sm:px-5"
             >
               Sign up
             </Link>

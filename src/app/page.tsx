@@ -115,7 +115,7 @@ export default function VibeFlowLanding() {
             <span className="mono-label !text-[var(--accent-strong)]">VibeFlow · USDC payments on Arc · Live on mainnet</span>
           </div>
 
-          <h1 className="mx-auto mt-8 max-w-4xl text-6xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-7xl lg:mx-0 xl:text-8xl">
+          <h1 className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-bold leading-[0.98] tracking-[-0.03em] sm:text-7xl lg:mx-0 xl:text-8xl">
             <span className="hi-line"><span style={{ animationDelay: "100ms" }}>The people</span></span>
             <span className="hi-line"><span style={{ animationDelay: "220ms" }}>layer of <span className="text-[var(--accent)]">Arc.</span></span></span>
           </h1>
@@ -485,7 +485,7 @@ export default function VibeFlowLanding() {
           <Reveal className="rv-group grid gap-12 md:grid-cols-3 md:gap-10">
             {STEPS.map((s, i) => (
               <div key={s.fig} className="rv-item">
-                <p className="font-mono text-6xl font-bold tracking-tight text-[var(--fg)]/10">
+                <p className="font-mono text-[2.9rem] font-bold tracking-tight text-[var(--fg)]/10">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <h3 className="mt-4 text-xl font-semibold tracking-tight">{s.title}</h3>
