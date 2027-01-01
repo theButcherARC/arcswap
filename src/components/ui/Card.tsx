@@ -7,7 +7,7 @@ export function Card({ children, className = "" }: CardProps) {
   return (
     <div
       className={[
-        "rounded-2xl border border-[var(--line)] bg-[var(--bg-raised)] p-6",
+        "vf-card-hover rounded-2xl border border-[var(--line)] bg-[var(--bg-raised)] p-6",
         className,
       ].join(" ")}
     >

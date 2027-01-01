@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AnimatedNumber from "@/components/ui/AnimatedNumber";
+import AnimatedNumber, { FlowNumber } from "@/components/ui/AnimatedNumber";
 
 type Stats = {
   latestBlock: number;
@@ -56,6 +56,7 @@ export function LiveStats() {
     raw: number | null;
     format: (n: number) => string;
     label: string;
+    flowPrefix?: string;
   }[] = [
     {
       raw: data?.issued ? data.issued.total : null,
@@ -66,6 +67,7 @@ export function LiveStats() {
       raw: data ? data.latestBlock : null,
       format: (n) => "#" + fmtInt(Math.round(n)),
       label: "Latest Arc Block, Live",
+      flowPrefix: "#",
     },
     {
       raw: data ? data.stats.totalMoved : null,
@@ -76,6 +78,7 @@ export function LiveStats() {
       raw: data ? data.stats.transferCount : null,
       format: (n) => fmtInt(Math.round(n)),
       label: "USDC Transfers, Last ~10 Min",
+      flowPrefix: "",
     },
   ];
 
@@ -98,13 +101,20 @@ export function LiveStats() {
                     "..."
                   )}
                 </span>
-              ) : (
-                <AnimatedNumber
-                  value={s.raw}
-                  format={s.format}
-                  className="font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
-                />
+              ) : s.flowPrefix !== undefined ? (
+                  <FlowNumber
+                    value={s.raw}
+                    prefix={s.flowPrefix}
+                    className="font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
+                  />
+                ) : (
+                  <AnimatedNumber
+                    value={s.raw}
+                    format={s.format}
+                    className="font-mono text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl"
+                  />
               )}
+              
               <span className="mono-label mt-3">{s.label}</span>
             </div>
           ))}

@@ -865,3 +865,54 @@ a, button, [role="button"] {
 }
 @media (min-width: 640px) { .onboarding-stack:has(> *)::before { padding: 0 1.5rem; } }
 .onboarding-stack > *:not(:first-child) { display: none; }
+
+/* Motion apply, Haroon order 2027-01-01: 9 libraries baqi pages par.
+   Button feedback, card hover, seg aur input transition ek scale par:
+   150ms chota, 250ms darmiyana, settle curve, overshoot nahi. */
+.vf-btn-primary,
+.vf-btn-ghost,
+.vf-btn-dashed,
+.vf-seg-btn {
+  transition-property: transform, color, background-color, border-color, opacity, box-shadow;
+  transition-duration: 120ms, 200ms, 200ms, 200ms, 200ms, 250ms;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1), ease, ease, ease, ease, var(--ease-settle);
+}
+.vf-btn-primary:active:not(:disabled),
+.vf-btn-ghost:active:not(:disabled),
+.vf-btn-dashed:active:not(:disabled),
+.vf-seg-btn:active {
+  transform: scale(0.97);
+}
+.vf-card,
+.glass-panel,
+.vf-card-sub {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-settle);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vf-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(11, 13, 22, 0.08);
+  }
+  .vf-btn-ghost:hover:not(:disabled),
+  .vf-btn-dashed:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+input,
+textarea,
+select {
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vf-btn-primary:active:not(:disabled),
+  .vf-btn-ghost:active:not(:disabled),
+  .vf-btn-dashed:active:not(:disabled),
+  .vf-seg-btn:active,
+  .vf-card-hover:hover {
+    transform: none;
+  }
+}
