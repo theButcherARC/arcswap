@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Swap", robots: { index: false, follo
 
 export default function SwapPage() {
   return (
-    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
         <PageHeader title="Swap" subtitle="USDC and EURC on Arc through Circle App Kit. The gate is honest: no quote is shown until the key is in production and the route is verified." badge="Not switched on yet" />
         <SwapQuoteChecker />

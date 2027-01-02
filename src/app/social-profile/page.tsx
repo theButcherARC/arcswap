@@ -250,7 +250,7 @@ export default function SocialProfilePage() {
   const publicUrl = publicHandle ? 'arcswap-lac.vercel.app/u/' + publicHandle : ''
 
   return (
-    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
         <PageHeader
           title="Profile"

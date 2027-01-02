@@ -17,7 +17,7 @@ const RULES = [
 
 export default function AgentsPage() {
   return (
-    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
         <PageHeader title="Agent rails" subtitle="Let an agent propose payments inside limits you set, while the signature stays yours. Guard checks are live, execution is not." badge="Guard live, execution off" />
         <div className="vf-card p-5 sm:p-7">
