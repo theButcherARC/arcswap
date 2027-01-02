@@ -294,7 +294,7 @@ export default function VibeFlowLanding() {
           </div>
           <Reveal className="rv-group mt-14 grid gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] md:grid-cols-3">
             {[
-              ["The usual apps are not here", "PayPal does not operate in Pakistan. The world's freelancers get paid through workarounds, not products built for them."],
+              ["The usual apps are not here", "PayPal is missing in many countries. Freelancers around the world get paid through workarounds, not products built for them."],
               ["4 to 5% quietly disappears", "Fees and exchange rates take a cut at every hop on the common routes home. On a $1,000 payment, that is days of work, gone."],
               ["Days of waiting, and freezes", "Payouts crawl for days through custodial accounts that can hold a balance without warning. Your money, someone else's permission."],
             ].map(([title, body]) => (

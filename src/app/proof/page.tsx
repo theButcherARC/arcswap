@@ -40,7 +40,7 @@ export default function ProofPage() {
             <li>VibeWallet: wallet created at X or Google sign-in, backup password, backup login, passkey, optional two-factor.</li>
             <li>VibeID claim: your X username claimed onchain as your payment name.</li>
             <li><Link className="font-semibold text-[var(--accent-strong)]" href="/get-paid">Get Paid Link</Link>: named payment links with terms, partial payments, expiry, pause, and receipts verified onchain.</li>
-            <li>Saboot Pack: income statement download with reference codes and transaction proof, plus Pakistan PRC and purpose code 9186 guidance.</li>
+            <li>Proof Pack: income statement download with reference codes and transaction proof, plus income record guidance for your bank and tax file.</li>
             <li>Bulk Pay and Scheduled Payments with exact-total approval, simulated before signing.</li>
           </ul>
           <p className="mt-4 text-sm text-[var(--fg-muted)]">

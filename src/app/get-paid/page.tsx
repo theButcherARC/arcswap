@@ -54,7 +54,7 @@ export default function GetPaidPage() {
     load();
   }
 
-  function downloadSaboot() {
+  function downloadProofPack() {
     const rows = [["Reference", "Title", "Amount USDC", "Paid USDC", "Status", "Tx", "Paid at"]];
     for (const l of links) {
       if (!l.payments.length) rows.push([l.referenceCode, l.title, l.amount, l.paidAmount, l.status, "", ""]);
@@ -63,7 +63,7 @@ export default function GetPaidPage() {
     const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "vibeflow-saboot-pack.csv";
+    a.download = "vibeflow-proof-pack.csv";
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -125,8 +125,8 @@ export default function GetPaidPage() {
         {note && <p className="text-sm text-[var(--fg-muted)]" role="status">{note}</p>}
       </form>
 
-      <section className="vf-card mt-6 p-6" aria-label="Saboot Pack">
-        <h2 className="text-lg font-semibold">Saboot Pack</h2>
+      <section className="vf-card mt-6 p-6" aria-label="Proof Pack">
+        <h2 className="text-lg font-semibold">Proof Pack</h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
           Total verified received through your links:{" "}
           <span className="font-mono font-semibold text-[var(--fg)]">{totalPaid.toFixed(2)} USDC</span>.
@@ -138,7 +138,7 @@ export default function GetPaidPage() {
           ki aamdani ka code hai. Ghalat code par tax zyada kat sakta hai. Ye rehnumai hai,
           tax mashwara nahi, apne bank ya tax advisor se confirm karain.
         </p>
-        <button onClick={downloadSaboot} className="vf-btn-primary vf-btn-primary-auto pressable mt-4 min-h-[44px]">
+        <button onClick={downloadProofPack} className="vf-btn-primary vf-btn-primary-auto pressable mt-4 min-h-[44px]">
           Download income statement (CSV)
         </button>
       </section>
