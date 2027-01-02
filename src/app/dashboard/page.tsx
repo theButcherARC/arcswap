@@ -310,7 +310,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="relative mx-auto flex w-full max-w-5xl flex-col gap-6">
         {/* Header */}
         <header className="animate-settle-in flex flex-col gap-2">

@@ -12,7 +12,7 @@ const RULES = [
 
 export default function GivePage() {
   return (
-    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+    <main className="relative min-h-screen bg-[var(--bg)] px-4 pb-16 pt-28 sm:px-6 lg:px-8">
       <div className="relative mx-auto w-full max-w-3xl">
         <PageHeader title="VibeGive" subtitle="Giving campaigns in USDC on Arc, with receipts anyone can verify. Drafts are open, donations are not live yet." badge="Drafts open, donations off" />
         <div className="vf-card p-5 sm:p-7">
