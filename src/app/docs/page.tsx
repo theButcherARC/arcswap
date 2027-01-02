@@ -6,7 +6,7 @@ import { ROUTES } from "@/constants/routes";
 export const metadata: Metadata = {
   title: "Docs - VibeFlow",
   description:
-    "How VibeFlow works: Get Paid Link, Saboot Pack, VibeID, fees, security, and the proof behind every claim.",
+    "How VibeFlow works: Get Paid Link, Proof Pack, VibeID, fees, security, and the proof behind every claim.",
 };
 
 const SECTIONS = [
@@ -23,8 +23,8 @@ const SECTIONS = [
     body: "Today your client pays in USDC on Arc, signing in with Google or X to get a wallet, or paying from a wallet they already have. Card payment is not live yet, and the pay page says so plainly. We will not label card payment live until a client can actually finish it.",
   },
   {
-    title: "Saboot Pack, your income proof",
-    body: "Every payment gets a reference code and an onchain receipt. Your income statement downloads as a file with dates, amounts and transaction proof. For Pakistan, the guide inside Get Paid explains the PRC and purpose code 9186 in Urdu: the bank issues the PRC, VibeFlow keeps your record and guidance ready. That is guidance, not tax advice.",
+    title: "Proof Pack, your income proof",
+    body: "Every payment gets a reference code and an onchain receipt. Your income statement downloads as a file with dates, amounts and transaction proof. For Pakistan, the guide inside Get Paid explains the PRC and purpose code 9186: the bank issues the PRC, VibeFlow keeps your record and guidance ready. That is guidance, not tax advice.",
   },
   {
     title: "Fees, in plain words",
@@ -32,7 +32,7 @@ const SECTIONS = [
   },
   {
     title: "Pakistan guide, from USDC to proof",
-    body: "Get paid through your link, keep the receipt and reference code, and download your income statement from Saboot Pack. When money reaches your bank through your own route, ask the bank for the PRC and check purpose code 9186 for IT and software services with your bank or tax adviser. VibeFlow does not issue the PRC and does not convert USDC to rupees. There is no PayPal step in this flow, and no licensed fiat partner is live yet, so any rupee conversion route is your own choice and its fee is not ours.",
+    body: "Get paid through your link, keep the receipt and reference code, and download your income statement from Proof Pack. When money reaches your bank through your own route, ask the bank for the PRC and check purpose code 9186 for IT and software services with your bank or tax adviser. VibeFlow does not issue the PRC and does not convert USDC to rupees. There is no PayPal step in this flow, and no licensed fiat partner is live yet, so any rupee conversion route is your own choice and its fee is not ours.",
   },
   {
     title: "Wrong amount payments",
@@ -56,7 +56,7 @@ const SECTIONS = [
   },
   {
     title: "For judges and reviewers",
-    body: "Check us the fast way: the proof page lists live mainnet contracts and transactions, the roadmap states what is live and what is not, and this guide names the gates. Get Paid Link, Saboot Pack, VibeID claim, BatchPay and CCTP bridge-in are live. Earn escrow, Vibe Circle mainnet, card payment, automated execution and swap are gated, each page says so at the top. Drafts and guard checks that are open are labelled drafts and dry-run, never live money.",
+    body: "Check us the fast way: the proof page lists live mainnet contracts and transactions, the roadmap states what is live and what is not, and this guide names the gates. Get Paid Link, Proof Pack, VibeID claim, BatchPay and CCTP bridge-in are live. Earn escrow, Vibe Circle mainnet, card payment, automated execution and swap are gated, each page says so at the top. Drafts and guard checks that are open are labelled drafts and dry-run, never live money.",
   },
   {
     title: "FAQ",

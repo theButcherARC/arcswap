@@ -18,7 +18,7 @@ const LIVE = [
   ["Vibrain", "Arc mainnet, live: blocks, USDC transfers, the largest moves, and the USDC freeze watch."],
   ["VibeSquare", "The community feed where money is attached: tips and pay requests in USDC."],
   ["Dashboard", "Every batch, schedule and settlement, with explorer proof."],
-  ["Get Paid Link", "Named payment links for freelancers: terms up front, partial payments, expiry, pause, receipts verified onchain, Saboot Pack income proof."],
+  ["Get Paid Link", "Named payment links for freelancers: terms up front, partial payments, expiry, pause, receipts verified onchain, Proof Pack income proof."],
   ["VibeKart", "Digital products and AI agent skills for USDC: approved sellers, manual review, 5 percent fee shown up front, download after onchain verification. First products in review."],
   ["VibeWallet", "Your wallet inside the app, created at sign-in. Backup password, backup login and passkey keep you in control."],
 ] as const;
